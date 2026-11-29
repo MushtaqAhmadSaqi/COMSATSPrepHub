@@ -68,11 +68,7 @@ export function GpaCalculator() {
   const toast = useToast();
 
   const [activeTab, setActiveTab] = useState('semester');
-  const [courses, setCourses] = useState(() => [
-    createCourse(1, { name: 'Data Structures', credits: '4', grade: 'A-' }),
-    createCourse(2, { name: 'Discrete Structures', credits: '3', grade: 'A' }),
-    createCourse(3, { name: 'Database Systems', credits: '4', grade: 'B+' }),
-  ]);
+  const [courses, setCourses] = useState(() => [createCourse(1)]);
   const [includeHistory, setIncludeHistory] = useState(false);
   const [prevCgpa, setPrevCgpa] = useState('3.38');
   const [prevCredits, setPrevCredits] = useState('60');
@@ -115,6 +111,8 @@ export function GpaCalculator() {
   const [sessionalSubjectName, setSessionalSubjectName] = useState('');
   const [scanImageName, setScanImageName] = useState('');
   const [isScanningSubject, setIsScanningSubject] = useState(false);
+  const [hasScannedSubject, setHasScannedSubject] = useState(false);
+  const [scanMarkSummary, setScanMarkSummary] = useState(null);
   const sessionalImageInputRef = useRef(null);
 
   const sessionalResult = calcSessionalCourseResult(sessionalInputs);
@@ -238,7 +236,7 @@ export function GpaCalculator() {
 
   const sgpaProgress = sgpa === null ? 0 : Math.min(100, Math.max(0, (sgpa / 4) * 100));
 
-  let statusText = 'Select a grade for each course to calculate your semester GPA.';
+  let statusText = 'Enter each course’s credits and grade to see your semester GPA.';
   if (courses.length === 0) {
     statusText = 'Add your first course to get started.';
   } else if (hasInvalidCredits) {
@@ -314,6 +312,7 @@ export function GpaCalculator() {
     }
 
     setScanImageName(file.name);
+    setHasScannedSubject(false);
     setIsScanningSubject(true);
 
     try {
@@ -344,8 +343,14 @@ export function GpaCalculator() {
       const assignments = sumMarkEntries(theory.assignments);
 
       setSessionalSubjectName(payload.subjectName || '');
+      setScanMarkSummary({ quizzes, assignments, mid: theory.mid, final: theory.final });
       setSessionalInputs((current) => ({
         ...current,
+        hasLab: false,
+        quizTotal: '15',
+        assignTotal: '10',
+        midTotal: '25',
+        finalTotal: '50',
         quizObtained: scaleMarks(quizzes, 15),
         assignObtained: scaleMarks(assignments, 10),
         midObtained: scaleMarks(theory.mid, 25),
@@ -353,11 +358,10 @@ export function GpaCalculator() {
         creditHours:
           Number.isInteger(payload.creditHours) && payload.creditHours > 0
             ? String(payload.creditHours)
-            : current.creditHours,
+            : '3',
       }));
-      toast.success(
-        payload.subjectName ? `${payload.subjectName} marks added.` : 'Screenshot marks added.'
-      );
+      setHasScannedSubject(true);
+      toast.success(payload.subjectName ? `${payload.subjectName} marks analyzed.` : 'Screenshot marks analyzed.');
     } catch (error) {
       toast.error(error.message || 'Could not analyze this screenshot.');
     } finally {
@@ -366,8 +370,12 @@ export function GpaCalculator() {
   }
 
   function handleApplySessionalToCourses() {
-    const credits = sessionalInputs.hasLab ? '4' : '3';
+    const credits = sessionalInputs.creditHours;
     const subjectName = sessionalSubjectName.trim();
+    if (!isValidCourseCredits(parseNumber(credits))) {
+      toast.error(`Enter credit hours between ${COURSE_CREDIT_MIN} and ${COURSE_CREDIT_MAX} before adding this subject.`);
+      return;
+    }
     const hasSingleEmptyRow =
       courses.length === 1 && courses[0].name.trim() === '' && courses[0].grade === '';
 
@@ -384,6 +392,8 @@ export function GpaCalculator() {
       addCourse({ name: subjectName, credits, grade: sessionalResult.letter });
     }
     setActiveTab('semester');
+    setHasScannedSubject(false);
+    setScanMarkSummary(null);
     toast.success(`Added Grade ${sessionalResult.letter} (${credits} cr) to semester courses.`);
   }
 
@@ -418,6 +428,12 @@ export function GpaCalculator() {
       : Math.min(100, Math.max(0, (targetResult.requiredSgpa / 4) * 100));
 
   const sessionalPct = Math.min(100, Math.max(0, Number(sessionalResult.combinedPct) || 0));
+  const scanHasCompleteMarks = Boolean(
+    scanMarkSummary?.quizzes?.total > 0 &&
+    scanMarkSummary?.assignments?.total > 0 &&
+    scanMarkSummary?.mid?.total > 0 &&
+    scanMarkSummary?.final?.total > 0
+  );
 
   return (
     <div className="grade-workspace">
@@ -425,7 +441,7 @@ export function GpaCalculator() {
         <div className="grade-workspace__title-group">
           <h1>GPA &amp; academic calculator</h1>
           <p className="grade-workspace__intro">
-            Calculate semester GPA with retakes, plan target CGPA, estimate subject marks, and check COMSATS NTS NAT aggregate.
+            Add your course credits and grades for a live semester GPA. You can also plan a target CGPA, estimate marks, or check your NTS NAT aggregate.
           </p>
         </div>
 
@@ -480,12 +496,121 @@ export function GpaCalculator() {
                 <div className="grade-workspace__panel-head">
                   <div>
                     <h2 id={`${componentId}-courses-title`}>Semester courses</h2>
-                    <p>Enter your credit hours and expected or earned letter grades.</p>
+                    <p>Add each course’s credit hours and expected or earned letter grade. Your GPA updates as you enter grades.</p>
                   </div>
                   <p className="grade-workspace__meta tabular-nums">
                     {courses.length} {courses.length === 1 ? 'course' : 'courses'}
                     {totalCredits > 0 ? ` · ${totalCredits} cr` : ''}
                   </p>
+                </div>
+
+                <div className="grade-workspace__image-import">
+                  <div className="grade-workspace__image-import-copy">
+                    <span className="grade-workspace__image-import-icon" aria-hidden="true">
+                      <AppIcon name="upload_file" size={21} />
+                    </span>
+                    <div>
+                      <h3>Import marks from a screenshot</h3>
+                      <p>Upload a clear CUOnline marks screenshot. We’ll read the subject, marks, and credits, then let you review the grade before adding it.</p>
+                    </div>
+                  </div>
+                  <input
+                    ref={sessionalImageInputRef}
+                    className="grade-workspace__file-input"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleSessionalImageScan}
+                    aria-label="Upload a subject marks screenshot"
+                  />
+                  <button
+                    type="button"
+                    className="grade-workspace__btn-secondary grade-workspace__image-import-button"
+                    onClick={() => sessionalImageInputRef.current?.click()}
+                    disabled={isScanningSubject}
+                  >
+                    <AppIcon
+                      name={isScanningSubject ? 'progress_activity' : 'upload'}
+                      className={isScanningSubject ? 'is-spinning' : ''}
+                      size={18}
+                    />
+                    <span>{isScanningSubject ? 'Analyzing screenshot…' : 'Choose screenshot'}</span>
+                  </button>
+
+                  {isScanningSubject ? (
+                    <p className="grade-workspace__image-import-status" role="status">Reading the marks table. This may take a few seconds.</p>
+                  ) : null}
+
+                  {!isScanningSubject && scanImageName ? (
+                    <small className="grade-workspace__image-import-hint grade-workspace__file-name" title={scanImageName}>
+                      Screenshot: {scanImageName}
+                    </small>
+                  ) : null}
+
+                  {hasScannedSubject ? (
+                    <div className="grade-workspace__image-import-review" aria-live="polite">
+                      <div className="grade-workspace__image-review-field">
+                        <label htmlFor={`${componentId}-scan-subject`}>Subject name</label>
+                        <input
+                          id={`${componentId}-scan-subject`}
+                          type="text"
+                          value={sessionalSubjectName}
+                          onChange={(event) => setSessionalSubjectName(event.target.value)}
+                          maxLength={100}
+                          aria-label="Review detected subject name"
+                        />
+                      </div>
+                      <div className="grade-workspace__image-review-field">
+                        <span>Estimated grade</span>
+                        <strong className="tabular-nums">
+                          {scanHasCompleteMarks ? `${sessionalResult.letter} · ${sessionalResult.combinedPct}%` : 'Incomplete marks'}
+                        </strong>
+                      </div>
+                      <div className="grade-workspace__image-review-field">
+                        <label htmlFor={`${componentId}-scan-credits`}>Credit hours</label>
+                        <input
+                          id={`${componentId}-scan-credits`}
+                          type="number"
+                          min={COURSE_CREDIT_MIN}
+                          max={COURSE_CREDIT_MAX}
+                          step="1"
+                          inputMode="numeric"
+                          value={sessionalInputs.creditHours}
+                          onChange={(event) =>
+                            setSessionalInputs((current) => ({ ...current, creditHours: event.target.value }))
+                          }
+                          aria-invalid={!isValidCourseCredits(parseNumber(sessionalInputs.creditHours))}
+                        />
+                      </div>
+                      <dl className="grade-workspace__image-import-marks tabular-nums">
+                        {[
+                          ['Quiz marks', scanMarkSummary?.quizzes],
+                          ['Assignment marks', scanMarkSummary?.assignments],
+                          ['Midterm marks', scanMarkSummary?.mid],
+                          ['Final exam marks', scanMarkSummary?.final],
+                        ].map(([label, marks]) => (
+                          <div key={label}>
+                            <dt>{label}</dt>
+                            <dd>{marks && marks.total > 0 ? `${marks.obtained} / ${marks.total}` : 'Not detected'}</dd>
+                          </div>
+                        ))}
+                      </dl>
+                      <p>
+                        {scanHasCompleteMarks
+                          ? 'Check the detected marks. Edit the subject name or credit hours if needed before adding.'
+                          : 'Some mark groups were not detected. Upload a screenshot showing quizzes, assignments, midterm, and final marks to calculate a reliable grade.'}
+                      </p>
+                      <button
+                        type="button"
+                        className="grade-workspace__btn-primary"
+                        onClick={handleApplySessionalToCourses}
+                        disabled={!scanHasCompleteMarks || !isValidCourseCredits(parseNumber(sessionalInputs.creditHours))}
+                      >
+                        <AppIcon name="playlist_add" size={18} />
+                        <span>Add subject to semester</span>
+                      </button>
+                    </div>
+                  ) : null}
+                  <small className="grade-workspace__image-import-hint">PNG, JPEG, or WebP · up to 3 MB</small>
                 </div>
 
                 {courses.length > 0 ? (
@@ -554,7 +679,7 @@ export function GpaCalculator() {
                                   aria-label={`Course ${index + 1} grade`}
                                   onChange={(event) => updateCourse(course.id, 'grade', event.target.value)}
                                 >
-                                  <option value="">Select</option>
+                                  <option value="">Choose grade</option>
                                   {GRADING_SCALE.map((grade) => (
                                     <option key={grade.letter} value={grade.letter}>
                                       {grade.letter} · {grade.point.toFixed(2)}

@@ -457,8 +457,8 @@
 .grade-workspace__icon-btn {
   display: grid;
   place-items: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   padding: 0;
   border: 0;
   border-radius: var(--gw-radius-sm);
@@ -692,6 +692,139 @@
   border: 1px solid var(--gw-line);
   border-radius: 0.75rem;
   background: var(--gw-subtle);
+}
+
+.grade-workspace__image-import {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.9rem 1rem;
+  align-items: center;
+  margin-bottom: 1.25rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--gw-brand) 24%, var(--gw-line));
+  border-radius: var(--gw-radius-md);
+  background: var(--gw-soft);
+}
+
+.grade-workspace__image-import-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.grade-workspace__image-import-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: 0 0 auto;
+  border: 1px solid color-mix(in srgb, var(--gw-brand) 20%, var(--gw-line));
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface);
+  color: var(--gw-brand);
+}
+
+.grade-workspace__image-import-copy h3 {
+  margin: 0;
+  color: var(--gw-text);
+  font-size: var(--gw-text-body);
+  font-weight: 700;
+}
+
+.grade-workspace__image-import-copy p,
+.grade-workspace__image-import-review > p,
+.grade-workspace__image-import-status {
+  margin: 0.25rem 0 0;
+  color: var(--gw-muted);
+  font-size: var(--gw-text-sm);
+  line-height: 1.5;
+}
+
+.grade-workspace__image-import-button {
+  min-height: 2.75rem;
+}
+
+.grade-workspace__image-import-hint {
+  grid-column: 1 / -1;
+  color: var(--gw-muted);
+  font-size: var(--gw-text-sm);
+}
+
+.grade-workspace__image-import-status {
+  grid-column: 1 / -1;
+  margin-top: 0;
+}
+
+.grade-workspace__image-import-review {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--gw-line);
+}
+
+.grade-workspace__image-review-field {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.grade-workspace__image-review-field > span,
+.grade-workspace__image-review-field > label {
+  color: var(--gw-muted);
+  font-size: var(--gw-text-sm);
+  font-weight: 600;
+}
+
+.grade-workspace__image-review-field > strong {
+  display: flex;
+  min-height: 2.625rem;
+  align-items: center;
+  color: var(--gw-brand);
+  font-size: 1.1rem;
+}
+
+.grade-workspace__image-import-marks {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.grade-workspace__image-import-marks > div {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: var(--gw-radius-sm);
+  background: var(--gw-surface);
+}
+
+.grade-workspace__image-import-marks dt {
+  color: var(--gw-muted);
+  font-size: var(--gw-text-sm);
+}
+
+.grade-workspace__image-import-marks dd {
+  margin: 0;
+  color: var(--gw-text);
+  font-size: var(--gw-text-body);
+  font-weight: 700;
+}
+
+.grade-workspace__image-import-review > p,
+.grade-workspace__image-import-review > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.grade-workspace__image-import-review > p {
+  margin-top: 0;
 }
 
 .grade-workspace__subject-fields {
@@ -1376,6 +1509,25 @@ html.dark .grade-workspace {
     align-items: end;
   }
 
+  .grade-workspace__course-row {
+    margin: 0.25rem 0;
+    padding: 0.9rem;
+    border: 1px solid var(--gw-line);
+    border-radius: var(--gw-radius-md);
+    background: var(--gw-subtle);
+  }
+
+  .grade-workspace__course-row:last-child {
+    border-bottom: 1px solid var(--gw-line);
+  }
+
+  .grade-workspace__icon-btn {
+    width: 2.75rem;
+    height: 2.75rem;
+    background: var(--gw-surface);
+    border: 1px solid var(--gw-line);
+  }
+
   .grade-workspace__name-field {
     grid-column: 1 / -1;
   }
@@ -1403,10 +1555,20 @@ html.dark .grade-workspace {
   }
 
   .grade-workspace__subject-analyzer,
+  .grade-workspace__image-import,
   .grade-workspace__subject-fields,
   .grade-workspace__form-grid,
   .grade-workspace__lab-row {
     grid-template-columns: 1fr;
+  }
+
+  .grade-workspace__image-import-button {
+    width: 100%;
+  }
+
+  .grade-workspace__image-import-review,
+  .grade-workspace__image-import-marks {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .grade-workspace__lab-title {
