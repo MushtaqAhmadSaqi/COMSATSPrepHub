@@ -180,18 +180,6 @@ html.dark .nav-glass-pill {
   font-weight: 700;
 }
 
-.nav-link-btn.active::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  bottom: 0.22rem;
-  width: 1.125rem;
-  height: 2px;
-  transform: translateX(-50%);
-  border-radius: 999px;
-  background: var(--brand);
-}
-
 /* ─── Right Actions ────────────────────────────────────────────── */
 .nav-right-actions {
   display: flex;
