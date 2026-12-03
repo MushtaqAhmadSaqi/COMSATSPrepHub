@@ -35,6 +35,11 @@ The initial total sums the entry script, stylesheet, and three module preloads i
 
 ## Phase 1 · Current app audit
 
-- Pending the fresh guest walkthrough at 360, 768, and 1280 px in both themes and the live-site comparison.
-- Start with the 360 px timed-quiz scroll, then recheck the rest of the November audit against the current branch. The planning-pass browser harness timed out and the live site was unreachable. Retry before classifying any browser-dependent issue.
+- Completed: 126 production preview route-state renders at 360, 768, and 1280 px in both themes. No document-level horizontal overflow, browser exceptions, or console errors in this sweep.
+- Completed: 360 px timed-quiz scroll, curated-bank provenance, eight-course GPA layout and numeric credit inputs, and long-maths page containment. The curated-bank explanation is still absent. Kept 16 representative [before captures](docs/ui-upgrade/before).
+- Completed: practice and timed guest quizzes both reached results and review at 360 px in light mode. Setup used pointer controls, and answering and advancing used keyboard shortcuts.
+- Completed: public deployment comparison for Home, Subjects, and GPA at 360 px in both themes. The deployment and local preview use different entry JS assets.
+- Updated the browser harness for current combobox, native dialog, Study Hub tab, and GPA markup. The keyboard run confirmed Home search, auth opener restoration, command palette navigation, reduced-motion scrolling, AI form radios, and Study Hub tabs. A generic modal reverse-Tab test lost document focus in headless Edge. A later repeated AI-route navigation timed out. Recheck both in a normal browser before changing the UI.
+- Still pending: full interactive guest walkthrough at all widths and themes. Open coverage includes keyboard-only quiz setup, missed-question retry, paper bookmark and notes persistence, completing a fallback quiz, flashcard and daily activity persistence, GPA save and OCR recovery, and actual browser offline recovery. Signed-in and admin workflows require a test account.
+- Validation: audit script syntax, npm lint, all 78 test suites, and the production build passed.
 - Design decision: retain the existing visual identity and shared components. Reuse current browser fixtures to check saved data, fallback behavior, long equations, and GPA entry.
