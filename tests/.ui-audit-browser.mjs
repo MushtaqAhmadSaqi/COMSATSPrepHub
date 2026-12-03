@@ -142,14 +142,16 @@ try {
     await wait("!document.querySelector('#upload-file-error')");
   });
   await navigate('');
-  await check('Home suggestions remain visible during native Tab navigation', async () => {
+  await check('Home combobox uses arrows and keeps suggestions open through Explore focus', async () => {
     await wait("document.querySelector('input[type=search]')");
     await evaluate("window.__auditFocusEvents = []; for (const type of ['focusin', 'focusout']) document.addEventListener(type, event => window.__auditFocusEvents.push({ type, tag: event.target.tagName, label: event.target.getAttribute('aria-label') }), true); document.querySelector('.brand-logo').focus(); document.querySelector('main input[type=search]').focus()");
     await wait("document.querySelector('[aria-label=\"Course suggestions\"]')");
+    await key('ArrowDown');
+    await wait("document.getElementById(document.activeElement.getAttribute('aria-activedescendant'))?.getAttribute('aria-selected') === 'true'");
     await key('Tab');
+    assert.equal(await evaluate("document.activeElement.classList.contains('home-search-submit')"), true);
+    assert.equal(await evaluate("Boolean(document.querySelector('[aria-label=\"Course suggestions\"]'))"), true);
     await key('Tab');
-    assert.equal(await evaluate("Boolean(document.activeElement.closest('[aria-label=\"Course suggestions\"]'))"), true);
-    await evaluate("document.querySelector('.brand-logo').focus()");
     await wait("!document.querySelector('[aria-label=\"Course suggestions\"]')");
   });
   await check('Auth modes preserve opener and restore focus on Escape', async () => {
@@ -158,18 +160,18 @@ try {
     await evaluate("document.querySelector('.auth-switch-btn').click()");
     await wait("document.querySelector('.auth-title').textContent.includes('Account')");
     await key('Escape');
-    await wait("!document.querySelector('.auth-modal-card')");
+    await wait("!document.querySelector('.auth-modal-dialog[open]')");
     assert.equal(await evaluate("document.activeElement.classList.contains('signin-gradient-btn')"), true);
   });
   await check('Command palette active selection follows keyboard with input focus', async () => {
     await evaluate("document.querySelector('.cmd-trigger-btn').click()");
-    await wait("document.querySelector('[role=combobox]') && document.activeElement.getAttribute('role') === 'combobox'");
+    await wait("document.activeElement.closest('dialog[open]') && document.activeElement.getAttribute('role') === 'combobox'");
     await key('ArrowDown');
     await wait("document.querySelectorAll('[role=option]')[1]?.getAttribute('aria-selected') === 'true'");
-    const selected = await evaluate("(() => { const input = document.querySelector('[role=combobox]'); return { inputFocus: document.activeElement === input, target: Boolean(document.getElementById(input.getAttribute('aria-activedescendant'))) }; })()");
+    const selected = await evaluate("(() => { const input = document.querySelector('dialog[open] [role=combobox]'); return { inputFocus: document.activeElement === input, target: Boolean(document.getElementById(input.getAttribute('aria-activedescendant'))) }; })()");
     assert.deepEqual(selected, { inputFocus: true, target: true });
     await key('Escape');
-    await wait("!document.querySelector('[role=combobox]')");
+    await wait("!document.querySelector('dialog[open] [role=combobox]')");
   });
   for (const outcome of ['accepted', 'dismissed']) {
     await check(`Mock install prompt is hidden after ${outcome} outcome`, async () => {
@@ -209,15 +211,14 @@ try {
   await send('Emulation.setEmulatedMedia', { features: [] });
   await check('Generic report Modal inside main overlays navigation, traps focus and restores opener', async () => {
     await evaluate("(async () => { const {default:React} = await import('/node_modules/.vite/deps/react.js'); const {default:ReactDOM} = await import('/node_modules/.vite/deps/react-dom_client.js'); const {default:Modal} = await import('/src/components/ui/Modal.jsx'); document.querySelector('.brand-logo').focus(); const host = document.createElement('div'); host.id = 'ui-audit-modal'; document.querySelector('main').appendChild(host); const root = ReactDOM.createRoot(host); window.__auditModalRoot = root; window.__auditModalClose = () => root.render(React.createElement(Modal, {isOpen:false, onClose:window.__auditModalClose})); root.render(React.createElement(Modal, {isOpen:true, title:'Isolated report dialog check', onClose:window.__auditModalClose}, React.createElement('textarea', {'aria-label':'Isolated report description'}))); })()");
-    await wait("document.querySelector('[aria-modal=true]') && document.activeElement.getAttribute('aria-label') === 'Close dialog'");
-    assert.equal(await evaluate("getComputedStyle(document.querySelector('main')).zIndex"), '1000');
-    assert.equal(await evaluate("Boolean(document.elementFromPoint(10, 10).closest('[aria-modal=true]'))"), true);
+    await wait("document.querySelector('.ui-modal-dialog:modal') && document.activeElement.getAttribute('aria-label') === 'Close dialog'");
+    assert.equal(await evaluate("Boolean(document.elementFromPoint(10, 10).closest('.ui-modal-dialog:modal'))"), true);
     await key('Tab', 'Tab', 8);
     assert.equal(await evaluate("document.activeElement.getAttribute('aria-label')"), 'Isolated report description');
     await key('Tab');
     assert.equal(await evaluate("document.activeElement.getAttribute('aria-label')"), 'Close dialog');
     await key('Escape');
-    await wait("!document.querySelector('[aria-modal=true]')");
+    await wait("!document.querySelector('.ui-modal-dialog:modal')");
     assert.equal(await evaluate("document.activeElement.classList.contains('brand-logo')"), true);
     await evaluate("window.__auditModalRoot.unmount(); document.querySelector('#ui-audit-modal').remove()");
   });
@@ -236,8 +237,8 @@ try {
     await wait("document.querySelector('#study-tab-daily')");
     await evaluate("document.querySelector('#study-tab-daily').focus()");
     await key('ArrowLeft');
-    await wait("document.querySelector('#study-tab-cheatsheets').getAttribute('aria-selected') === 'true'");
-    assert.equal(await evaluate("document.querySelector('#study-hub-panel').getAttribute('aria-labelledby')"), 'study-tab-cheatsheets');
+    await wait("document.querySelector('#study-tab-revision').getAttribute('aria-selected') === 'true'");
+    assert.equal(await evaluate("document.querySelector('#study-hub-panel').getAttribute('aria-labelledby')"), 'study-tab-revision');
     await key('ArrowRight');
     await wait("document.querySelector('#study-tab-daily').getAttribute('aria-selected') === 'true'");
   });
@@ -405,15 +406,30 @@ try {
       await wait("!document.querySelector('main [aria-busy=true]')");
       const fallback = await evaluate("(() => ({badge:document.querySelector('.ai-quiz-topic-badge')?.textContent.trim(),hasExplanatoryNotice:Boolean(document.querySelector('[data-curated-bank-notice]'))}))()");
       report.measurements.push({ area: 'curated-bank-fallback', ...fallback });
+      assert.match(fallback.badge || '', /Curated Bank/);
       await screenshot(`curated-bank-${stage}-360`);
     });
     await check('GPA course table remains usable with many courses', async () => {
       await navigate('gpa');
       for (let index = 0; index < 7; index += 1) {
-        await evaluate("document.querySelector('.grade-workspace__add').click()");
+        await evaluate("[...document.querySelectorAll('.grade-workspace button')].find(button => button.textContent.trim() === 'Add course').click()");
       }
-      const layout = await evaluate("(() => { const rows=Array.from(document.querySelectorAll('.grade-workspace__course')); const panel=document.querySelector('.grade-workspace__panel').getBoundingClientRect(); return {rows:rows.length,documentScrollWidth:document.documentElement.scrollWidth,viewportWidth:innerWidth,panel:{left:panel.left,right:panel.right},inputModes:Array.from(document.querySelectorAll('.grade-workspace__course input[type=number]')).map(input=>input.inputMode)}; })()");
+      const layout = await evaluate(`(() => {
+        const rows = [...document.querySelectorAll('.grade-workspace__course-row')];
+        const panel = document.querySelector('.grade-workspace__panel').getBoundingClientRect();
+        return {
+          rows: rows.length,
+          documentScrollWidth: document.documentElement.scrollWidth,
+          viewportWidth: innerWidth,
+          panel: { left: panel.left, right: panel.right },
+          inputModes: rows.map(row => row.querySelector('input[id$="-credits"]')?.inputMode)
+        };
+      })()`);
       report.measurements.push({ area: 'gpa-many-courses', ...layout });
+      assert.equal(layout.rows, 8);
+      assert.ok(layout.documentScrollWidth <= layout.viewportWidth);
+      assert.ok(layout.panel.left >= 0 && layout.panel.right <= layout.viewportWidth);
+      assert.deepEqual(layout.inputModes, Array(8).fill('numeric'));
       await screenshot(`gpa-many-courses-${stage}-360`);
     });
     await check('Long display math scrolls inside its container', async () => {

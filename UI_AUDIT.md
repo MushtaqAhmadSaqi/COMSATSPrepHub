@@ -2,6 +2,23 @@
 
 Audit run: 16–17 November 2026
 
+## Current baseline · 3 December 2026
+
+Rechecked the production build from `96be60d` in an isolated Edge profile with sample guest data and a simulated API outage. All 126 route-state renders completed (21 routes × three widths × two themes). At 360, 768, and 1280 px there was no document-level horizontal overflow, uncaught exception, or console error. These renders check layout and route availability. Interactive and assistive-technology coverage is tracked separately in [UI_UPGRADE_PROGRESS.md](UI_UPGRADE_PROGRESS.md). Representative local captures are in [the before folder](docs/ui-upgrade/before).
+
+The deployment also rendered Home, Subjects, and GPA at 360 px in both themes. The tested Home layout matched locally, but the deployment served a different entry JS asset. Use the local build for before-and-after measurements on this branch.
+
+| Priority | Finding | Proposed work and verification |
+| --- | --- | --- |
+| High | **GPA · New since November.** At 768 px in dark mode, screenshot import shows both the native file field and the styled Choose screenshot button. The large import panel also pushes manual entry down. | Present one keyboard-reachable file chooser, keep selected-file and error feedback visible, and put manual entry first. Test keyboard selection, invalid file, service unavailable, and review-before-add. |
+| High | **AI quiz · Reproduced.** A 503 opens a five-question quiz labelled Curated Bank, but the player still has no explanation for the change of source. Navigator buttons were about 38 × 38 px at 360 px. | Add one calm explanation at quiz entry and bring the navigator to the project's 44 px target. Verify the notice with a simulated outage and complete the resulting quiz. |
+| High | **Course papers · Reproduced.** Bookmark controls are 38 × 38 px at 360 px. The general Subjects screen already exposes applied filters as removable chips. | Expand bookmark hit areas and reuse the visible filter summary for course papers. Check clearing and reloading deep links. |
+| Medium | **Home · Partial fix.** Search is prominent and Browse Past Papers fits on the mobile screen. The search input itself measures about 36 px high at 360 px. Regular practice has no primary navigation item and depends on the feature card or another entry. | Enlarge the input hit area while preserving keyboard combobox semantics. Recheck the number of actions from Home and a paper to regular practice. |
+| Verified | **Timed quiz · Fixed for the 360 px scroll case.** The timer stayed in view and held its measured 100 px width while scrolling long content. Both practice and timed attempts reached results and review after pointer setup and keyboard answer entry. | Retain these regression checks. Separately verify changes across digit counts, actual expiry, and a keyboard-only attempt from setup onward. |
+| Verified | **GPA · Existing layout issues superseded.** Semester GPA leads the current tab layout, Print / PDF is contained at 768 px, and 8 course rows fit at 360 px with numeric credit inputs. | Keep the eight-course check as the screenshot import layout is refined. |
+| Verified | **Paper reader · Containment preserved.** The long-maths fixture did not widen the page at 360 px, and the formula container has internal horizontal overflow enabled. | Verify keyboard and touch scrolling with an equation measured wider than its container. |
+| Follow-up | **Home showcase · Development diagnostics.** React reported `fetchPriority` and forwarded-ref warnings while rendering the showcase in the development build. | Check the showcase behavior and loading cost during the performance pass. No corresponding console errors were reported in the production route sweep. |
+
 ## Scope and method
 
 - Reviewed the existing React/Vite UI, shared components, global styles, page styles, route handling, and current design tokens.
