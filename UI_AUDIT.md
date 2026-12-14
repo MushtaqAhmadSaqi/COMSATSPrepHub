@@ -1,8 +1,64 @@
 # COMSATSPrepHub UI Audit
 
+## Phase 1 · 14 December 2026
+
+Use this section for v2 planning. The December 3 and November entries below are historical. The app at `2bef400` already has responsive tokens, route splitting, native dialogs, a sticky timed quiz header, a quiz status legend and policy prioritization. Retain those improvements. This pass changes only audit tooling and documentation.
+
+### Creative direction
+
+**Make the next study action visible.** A student looking for CSC211 should be able to search, open a paper, work through a question and return to their notes without learning a different interface at each step. Keep the navy and sky palette, the existing mark, Space Grotesk headings and Inter body. Reserve monospace for course identifiers and code. Use tabular figures in results, credits and timers. Keep Urdu text in its existing RTL face with room for its line height.
+
+| Student task | Hierarchy and behavior | Acceptance check for the owning phase |
+| --- | --- | --- |
+| Find a course | On Home lead with the course field, a short code example and one browse action. Place relevant recent work ahead of the showcase. In the shell use the existing palette and mobile navigation. | Search for CSC211 by keyboard, open a paper, return with Back and launch regular practice without hunting through feature cards. No fabricated progress for new visitors. |
+| Read a paper | Align title, exam and marks above a single reading surface. Move secondary metadata and keyboard help out of the first reading position. Keep zoom, notes and bookmark reachable. | At 360 px bring the first question closer to the top. Keep prose within 65ch, allow wide math to scroll locally, preserve print output, and verify focus after closing notes or a report. |
+| Practise and review | Let the question and options dominate. Show source once. Keep result, explanation and retry together. Reserve strong warning treatment for genuine exam risk. | Distinguish answered, current, flagged and incorrect without relying on color. Verify keyboard setup through retry and actual expiry. Announce the reason for a fallback without interrupting play. |
+| Plan a semester | Lead with credits, grade and live result. Keep optional import secondary and use subtle inset styling on editable fields only. | On a small phone show a manual entry field before import instructions. Use one reachable chooser per active tool. Verify review before adding scanned marks and unchanged calculations after errors. |
+| Resume study | Use simple lists and explicit counts for work due, saved and completed. Use small illustrations sparingly in genuinely empty states. | A star leaves the current card available. A rating moves the due queue forward. Daily score and saved work survive a refresh. |
+
+Use opaque surfaces and dividers for long sessions, restrained translucency only on navigation or overlays, and a solid fallback behind text. Align related fields using the existing 4 px spacing scale. Prefer small control radii and one clear section boundary over nested panels. Keep animation tied to navigation or feedback and honor reduced motion. No new framework, font, icon library or paid service is needed.
+
+### Findings and ownership
+
+| Phase | Observed evidence and next action |
+| --- | --- |
+| 2 · Shared foundation | Start in `src/index.css`, `src/App.css`, `src/components/ui/`, `PageHeader/` and `Breadcrumbs/`. Reuse the existing type, status, focus, radius and layer tokens, SVG icons and state components. Check both themes, focus visibility, 44 px project targets, text contrast and reduced motion. Keep compact visual icons inside generous targets. Avoid global rules that change native or hidden file controls. |
+| 3–4 · Shell and Home | `components/Navbar/Navbar.jsx` omits practice from both nav arrays. `utils/fuzzySearch.js` already offers it in `CommandPalette`. Desktop primary links measured 40 px tall. At 360 px the Home input measured 36.2 px high. Keep combobox keyboard behavior and check the five mobile labels against the rounded bar edges. |
+| 5 · Papers | `pages/SubjectPapers` bookmarks measured 38 × 38 px. Reuse the applied-filter treatment from `Subjects`. In the [360 px reader](docs/ui-upgrade/before/paper-view-dark-360-chrome.png), actions, shortcuts and exam details fill the first 1,000 px. Keep `PaperView`, `MathText` and existing selections and notes connected. The guest sign-in prompt implies that notes and cross-device bookmarks require sign-in. Guest saves worked locally and the current storage contract is device-local. Correct that copy. |
+| 6 · Quizzes | The [curated player](docs/ui-upgrade/before/take-ai-quiz-dark-360-chrome.png) shows the bank name without a reason for the switch. Its navigator measured 37.6 × 37.6 px. `TakeAiQuiz.jsx` also hardcodes “AI-generated” in share text. Carry accurate source wording through results and sharing. No share was sent. |
+| 7 · GPA | [Two chooser controls](docs/ui-upgrade/before/gpa-light-360-chrome.png) appear before any course input. In `GpaCalculator.css`, the more specific `.grade-workspace input:not([type="checkbox"])` sets block display despite `.grade-workspace__file-input` requesting none. Check the Semester GPA and Subject marks panels. Tool tabs measured 40 px and multiple fields 42 px high. |
+| 8 · Study Hub | [First star](docs/ui-upgrade/before/first-star-light-768-before.png) showed zero due and zero reviewed in all six configurations. The card returned with its star after reload. In `studyTracker.js`, an unsaved default queue is recreated with fresh review timestamps on first star. `StudyHub.jsx` refreshes cards but still compares them with its earlier clock value until the next 30 s tick. Recheck immediately after starring, without waiting or reloading. Preserve rating intervals and stored cards. |
+| 9 · Performance and PWA | At 360 px on fresh Home, Resource Timing recorded 200,690 encoded bytes of entry JS/CSS plus 122,845 for `ExamLoopPlayer` before interaction or scrolling. The seven assets totaled 325,635 transfer bytes including browser-reported overhead. This excludes HTML, images and fonts. `Home.jsx` mounts the lazy player immediately. Consider reserving its footprint and loading on approach or intent. Recheck first-task bytes and layout shift. |
+| 9–10 · Offline and focus | A warmed [offline GPA page](docs/ui-upgrade/before/offline-gpa-dark-1280-before.png) recovered saved history and announced reconnection. Chrome reported offline failures for the theme initializer, logo, manifest and Google Fonts. `public/sw.js` precaches logo and manifest but only handles navigations and hashed assets for these requests. Check same-origin shell recovery without caching API or auth traffic. The actual report dialog moved from Close to Submit with Shift+Tab. Tab then left document focus in headless Chrome. Escape restored the opener. Recheck browser chrome and screen reader behavior before changing native dialog handling. |
+
+Source paths in the table are relative to `src/` unless shown otherwise. Keep `App.jsx` hash aliases, history and session selections, `services/`, `utils/studyTracker.js`, math safety, API validation, admin guards and Supabase policies as compatibility boundaries. The route sweep checked guest guards only. It does not establish authenticated access or database behavior.
+
+### Repeat the audit
+
+Use Node with global WebSocket support (tested on 26.15.0), the locked dependencies and a local production preview. Run the browser commands separately from the preview server. Each invocation uses a new temporary browser profile and prints its output folder. Set `UI_AUDIT_BROWSER` to override the platform executable. The guest mode resets local storage only in that isolated profile. Use an unconfigured guest build.
+
+```sh
+npm ci --no-audit --no-fund
+npm run build
+npm run preview -- --host 127.0.0.1 --port 4173 --strictPort
+```
+
+```sh
+export UI_AUDIT_BASE_URL=http://127.0.0.1:4173
+export UI_AUDIT_STAGE=before
+UI_AUDIT_ROUTES=1 node tests/.ui-audit-browser.mjs
+UI_AUDIT_GUEST=1 node tests/.ui-audit-browser.mjs
+```
+
+The route pass checks 21 states at 360, 390, 768, 1280 and 1440 px per theme. The guest pass checks seven workflows in six theme/width combinations and one warmed offline recovery. Inputs include sample session selections, simulated 503s, synthetic files and browser network emulation. Inspect `results.json` for measurement warnings even when assertions pass. The first-star measurement is separate from the subsequent reload and persistence checks. For implementation phases rerun with `UI_AUDIT_STAGE=after` and compare the same states. See [the progress log](UI_UPGRADE_PROGRESS.md) for results and [manual checks](QA_SMOKE_CHECKLIST.md) for remaining coverage.
+
+---
+
+## Historical audits
+
 Audit run: 16–17 November 2026
 
-## Current baseline · 3 December 2026
+## Baseline · 3 December 2026
 
 Rechecked the production build from `96be60d` in an isolated Edge profile with sample guest data and a simulated API outage. All 126 route-state renders completed (21 routes × three widths × two themes). At 360, 768, and 1280 px there was no document-level horizontal overflow, uncaught exception, or console error. These renders check layout and route availability. Interactive and assistive-technology coverage is tracked separately in [UI_UPGRADE_PROGRESS.md](UI_UPGRADE_PROGRESS.md). Representative local captures are in [the before folder](docs/ui-upgrade/before).
 
@@ -152,7 +208,7 @@ Severity labels:
 1. **bug — Back to Home is about 36.7 px high.** **Proposed fix:** normalize it to 44 px.
 2. **polish — Preserve the concise recovery path and recognizable shared shell.
 
-## Implementation order
+## November implementation order (superseded)
 
 1. Fix functional and responsive bugs: sticky/stable quiz timer, GPA order and 768 px overflow, legal content priority.
 2. Apply shared foundations: 44 px targets, visible focus, reduced-motion coverage, and shared breadcrumb/icon-button behavior.

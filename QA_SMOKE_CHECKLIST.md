@@ -1,25 +1,27 @@
-# Smoke Test Checklist
+# Smoke test checklist
 
-Run this checklist after each major frontend change.
+Run against the local production preview after each UI phase. Use an isolated profile, sample guest data, light and dark themes, and 360, 768 and 1280 px viewports. See [the audit procedure](UI_AUDIT.md#repeat-the-audit) for the automated subset. Record manual gaps separately.
 
-## Core pages
-- `index.html` loads and layout injects header/footer/mobile nav.
-- `subjects.html` and `subject-papers.html` fetch and render content.
-- `quiz.html` loads quiz cards and completes quiz flow.
-- `paper-view.html` loads paper/questions and reveals model answers.
-- `dashboard.html` redirects unauthenticated users.
+## Core student tasks
 
-## Security and auth
-- Admin pages redirect non-admin users: `admin-paste.html`, `admin-generate-quizzes.html`.
-- DB-driven text does not execute HTML/JS payloads in quiz/paper views.
-- Mermaid diagrams render without enabling loose security mode.
+- Open Home, search for a course by code, and use the keyboard to open a suggestion. Check the command palette with Ctrl/Cmd+K and Escape.
+- Browse `#subjects`, open `#subject-papers?code=CSC211`, filter, clear and refresh. Open a paper from the results. Check the no-selection recovery path in a new tab.
+- In `#paper-view`, reveal solutions, scroll wide equations, print, and reload after bookmarking and saving a note. Verify the guest preview limit where applicable.
+- At `#quiz`, complete practice and timed attempts, flag a question, confirm submission, review answers and retry missed questions. Check timer visibility, expiry and restoration of navigation.
+- From `#ai-quiz-generator`, verify a simulated outage takes the student through a clearly attributed curated quiz, results and review. Keep external share actions unsent.
+- In `#gpa`, verify a three-credit A and a one-credit B give 3.75. Check history after reload, retakes, target CGPA, marks and NAT. Confirm invalid or unavailable screenshot import leaves manual work intact.
+- At `#study-hub`, star the first card in a fresh guest workspace, check the due queue, reveal and rate a card, complete the daily challenge, then reload and verify progress.
+- Open `#dashboard` as a guest. Verify local history and bookmarks remain accessible and distinct from synced activity.
 
-## Mobile stability
-- Swipe gestures do not trigger accidental route changes from interactive controls.
-- Header and bottom nav hide/show smoothly while scrolling.
-- Quiz mode hides bottom nav during active questions and restores after completion.
+## Security and authentication
 
-## Accessibility baseline
-- Quiz options can be selected and announced correctly after render.
-- Buttons/links remain reachable and visible with keyboard focus.
+- Open `#admin-paste` and `#admin-generate` as a guest. Both should show a sign-in guard. Check restricted access with an authorized non-admin test account when available.
+- Check account switching and recovery only with designated test accounts. Verify workspace isolation. Keep the existing auth and database protections in place.
+- Check text-safe rendering of quiz and paper content, strict Mermaid rendering and math fallbacks. Run `npm run test:security` after building.
 
+## Layout, accessibility and resilience
+
+- Verify visible keyboard focus, logical tab order, dialog focus return, announced status changes, readable Urdu text, reduced motion and 200% zoom.
+- Check header and mobile navigation clearance while scrolling and typing. The active timed exam hides the shell. Practice keeps navigation available.
+- Test touch targets and swipe gestures on a touch device. Check that equations can scroll independently without widening the page.
+- Revisit a previously loaded route offline with the service worker active, then reconnect. Check saved work, the banner and shell assets. Test an uncached route separately.

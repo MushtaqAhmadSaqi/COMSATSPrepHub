@@ -6,21 +6,27 @@ import assert from 'node:assert/strict';
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'comsatsprephub-ui-audit-'));
 const polish = process.env.UI_AUDIT_POLISH === '1';
+const guest = process.env.UI_AUDIT_GUEST === '1';
 const routeSweep = process.env.UI_AUDIT_ROUTES === '1';
 const scenarios = process.env.UI_AUDIT_SCENARIOS === '1';
 const stage = process.env.UI_AUDIT_STAGE || 'after';
 const target = process.env.UI_AUDIT_TARGET || 'all';
 const baseUrl = process.env.UI_AUDIT_BASE_URL || 'http://localhost:3000';
 const baseOrigin = new URL(baseUrl).origin;
-const output = path.resolve(process.env.UI_AUDIT_OUTPUT || 'tests/ui-verification-2026-11-16');
+const output = path.resolve(process.env.UI_AUDIT_OUTPUT || fs.mkdtempSync(path.join(os.tmpdir(), 'comsatsprephub-results-')));
+console.log('Audit output', output);
 fs.mkdirSync(output, { recursive: true });
-const browser = spawn('C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', [
+const executable = process.env.UI_AUDIT_BROWSER || ({
+  win32: 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  darwin: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
+}[process.platform] || 'chromium');
+const browser = spawn(executable, [
   '--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`,
   '--no-first-run', '--no-default-browser-check', '--disable-background-networking',
   '--disable-component-update', '--disable-sync', 'about:blank'
 ], { stdio: 'ignore' });
 let socket;
-const report = { browser: 'Isolated headless Microsoft Edge', checks: [], screenshots: [], blockedRequests: [], networkErrors: [], consoleErrors: [], exceptions: [] };
+const report = { browser: path.basename(executable), checks: [], screenshots: [], blockedRequests: [], networkErrors: [], consoleErrors: [], exceptions: [] };
 try {
   const portFile = path.join(profile, 'DevToolsActivePort');
   await new Promise((resolve, reject) => {
@@ -80,6 +86,7 @@ try {
       report.consoleErrors.push(message.params.args.filter(a => a.type === 'string').map(a => a.value).join(' ').slice(0, 300));
     }
   });
+  report.browser = (await send('Browser.getVersion')).product;
   await send('Page.enable');
   await send('Runtime.enable');
   await send('Network.enable');
@@ -92,14 +99,15 @@ try {
   };
   const wait = condition => evaluate(`(async () => { const start = performance.now(); while (!(${condition})) { if (performance.now() - start > 12000) throw new Error('UI condition timed out: ' + ${JSON.stringify(condition)}); await new Promise(requestAnimationFrame); } await new Promise(requestAnimationFrame); return true; })()`);
   const key = async (key, code = key, modifiers = 0) => {
-    await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, modifiers, windowsVirtualKeyCode: ({ Tab: 9, Enter: 13, Escape: 27, Home: 36, End: 35, ArrowRight: 39, ArrowLeft: 37, ArrowDown: 40, ArrowUp: 38 })[key] });
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, modifiers, text: key === 'Enter' ? '\r' : undefined, windowsVirtualKeyCode: ({ Tab: 9, Enter: 13, Escape: 27, Home: 36, End: 35, ArrowRight: 39, ArrowLeft: 37, ArrowDown: 40, ArrowUp: 38 })[key] });
     await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, modifiers });
   };
   const selectors = { upload: '.upload-container', terms: '.terms-container', privacy: '.terms-container', disclaimer: '.terms-container', gpa: '.grade-workspace', 'ai-quiz-generator': '[role=radiogroup]', 'take-ai-quiz': '.take-ai-container', 'study-hub': '.study-hub-container', dashboard: '.study-dashboard', account: '.account-clear-data', about: '.about-container', subjects: '.subjects-container', 'subject-papers': '.papers-container', 'paper-view': '.paperview-container', quiz: '.quiz-container', faq: 'main h1', auth: '.auth-page-container', '': '.home-page-wrapper' };
   let navigationId = 0;
   const navigate = async route => {
     await send('Page.navigate', { url: `${baseUrl}/?ui-audit=${++navigationId}#${route || 'home'}` });
-    await wait(`document.querySelector(${JSON.stringify(selectors[route] || 'main > div > *:not(.route-loading)')}) && !document.querySelector('.route-loading')`);
+    const selector = selectors[route] || (route.startsWith('admin-') ? '.guard-shell' : '.notfound-shell');
+    await wait(`document.querySelector(${JSON.stringify(selector)}) && !document.querySelector('.route-loading-grid')`);
     await wait("getComputedStyle(document.querySelector('main').firstElementChild).opacity === '1' && (!document.querySelector('main h1') || getComputedStyle(document.querySelector('main h1')).opacity === '1')");
   };
   const check = async (name, fn) => {
@@ -118,7 +126,7 @@ try {
     report.screenshots.push(file);
   };
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  if (!routeSweep && !scenarios && (!polish || process.env.UI_AUDIT_FULL === '1')) {
+  if (!guest && !routeSweep && !scenarios && (!polish || process.env.UI_AUDIT_FULL === '1')) {
   await navigate('upload');
   await wait("document.querySelector('#upload-tab-upload')");
   await check('Upload tabs: End, Home and panel association', async () => {
@@ -273,7 +281,7 @@ try {
     }
   }
   }
-  if (!routeSweep && !scenarios && polish) {
+  if (!guest && !routeSweep && !scenarios && polish) {
     report.stage = stage;
     report.target = target;
     report.measurements = [];
@@ -441,6 +449,21 @@ try {
       await screenshot(`long-latex-${stage}-360`);
     });
   }
+  if (guest || routeSweep) {
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `try {
+        localStorage.setItem('pph_analytics_consent', 'declined');
+        sessionStorage.setItem('pph_install_dismissed', 'true');
+        sessionStorage.setItem('pph_selectedSubject', JSON.stringify({ name: 'Data Structures & Algorithms', code: 'CSC211', department: 'Computer Science' }));
+        sessionStorage.setItem('pph_selectedPaper', JSON.stringify({ id: 'ui-audit-paper', title: 'Data Structures Midterm 2025', subjectName: 'Data Structures & Algorithms', subjectCode: 'CSC211', department: 'Computer Science', term: 'Midterm', semester: 'Fall', year: 2025, totalMarks: 30, isSample: true }));
+        sessionStorage.setItem('pph_aiQuizParams', JSON.stringify({ topic: 'Data Structures', subjectCode: 'CSC211', difficulty: 'Medium', numQuestions: 5, questionType: 'mcq' }));
+      } catch {}`
+    });
+  }
+  if (guest) {
+    const { auditGuest } = await import('./ui-guest-audit.mjs');
+    await auditGuest({ send, check, navigate, evaluate, wait, key, screenshot, report, stage, baseOrigin });
+  }
   if (routeSweep) {
     report.stage = stage;
     report.target = 'all-routes';
@@ -453,15 +476,6 @@ try {
     ];
     const widths = [360, 390, 768, 1280, 1440];
     const settlingRoutes = new Set(['subjects', 'subject-papers', 'quiz', 'take-ai-quiz']);
-    await send('Page.addScriptToEvaluateOnNewDocument', {
-      source: `try {
-        localStorage.setItem('pph_analytics_consent', 'declined');
-        sessionStorage.setItem('pph_install_dismissed', 'true');
-        sessionStorage.setItem('pph_selectedSubject', JSON.stringify({ name: 'Data Structures & Algorithms', code: 'CSC211', department: 'Computer Science' }));
-        sessionStorage.setItem('pph_selectedPaper', JSON.stringify({ id: 'ui-audit-paper', title: 'Data Structures Midterm 2025', subjectName: 'Data Structures & Algorithms', subjectCode: 'CSC211', department: 'Computer Science', term: 'Midterm', semester: 'Fall', year: 2025, totalMarks: 30, isSample: true }));
-        sessionStorage.setItem('pph_aiQuizParams', JSON.stringify({ topic: 'Data Structures', subjectCode: 'CSC211', difficulty: 'Medium', numQuestions: 5, questionType: 'mcq' }));
-      } catch {}`
-    });
     for (const theme of ['light', 'dark']) {
       await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
       await navigate('');
@@ -520,6 +534,8 @@ try {
               };
             })()`);
             report.measurements.push({ route: route || 'home', theme, width, ...geometry });
+            assert.equal(await evaluate("document.documentElement.classList.contains('dark')"), dark);
+            assert.ok(geometry.documentScrollWidth <= geometry.viewportWidth, 'Document overflows viewport');
             if ([360, 1440].includes(width)) {
               await screenshot(`${route || 'home'}-${theme}-${width}-${stage}`);
             }
