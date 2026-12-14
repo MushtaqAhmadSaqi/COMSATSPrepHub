@@ -139,6 +139,7 @@
 }
 
 .papers-container .paper-title-btn {
+  min-height: var(--target-size);
   display: block;
   width: 100%;
   margin: 0;
@@ -238,7 +239,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 42px;
+  min-height: var(--target-size);
   padding: 0.65rem 1.125rem;
   border: none;
   border-radius: 11px;
@@ -248,7 +249,7 @@
   font-weight: 700;
   white-space: nowrap;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(37, 67, 161, 0.2);
+  box-shadow: var(--shadow-1);
   transition:
     background 180ms ease,
     transform 180ms ease,
@@ -372,8 +373,6 @@
   .papers-container .btn-bookmark-paper {
     grid-area: bookmark;
     align-self: start;
-    width: 38px;
-    height: 38px;
   }
 
   .papers-container .btn-view-paper {

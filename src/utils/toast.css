@@ -24,14 +24,15 @@
   gap: 0.625rem;
   padding: 0.875rem 1rem;
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: var(--surface-elevated);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-3);
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text);
   line-height: 1.4;
-  min-width: 280px;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .toast__icon {
@@ -51,7 +52,9 @@
   border: none;
   color: var(--text-subtle);
   cursor: pointer;
-  padding: 2px;
+  min-width: var(--target-size);
+  min-height: var(--target-size);
+  margin: -0.75rem -0.75rem -0.75rem 0;
   border-radius: 4px;
   display: flex;
   align-items: center;
@@ -66,29 +69,26 @@
 /* Variants */
 .toast--success {
   border-color: var(--alert-success-border);
-  background: linear-gradient(135deg, var(--success-soft) 0%, var(--surface) 100%);
 }
 
 .toast--success .toast__icon {
-  color: var(--success);
+  color: var(--success-ink);
 }
 
 .toast--error {
   border-color: var(--danger-border);
-  background: linear-gradient(135deg, var(--danger-soft) 0%, var(--surface) 100%);
 }
 
 .toast--error .toast__icon {
-  color: var(--danger);
+  color: var(--danger-ink);
 }
 
 .toast--info {
   border-color: var(--nav-active-border);
-  background: linear-gradient(135deg, var(--brand-soft) 0%, var(--surface) 100%);
 }
 
 .toast--info .toast__icon {
-  color: var(--info);
+  color: var(--info-ink);
 }
 
 /* Mobile: center at bottom above nav */
@@ -103,6 +103,7 @@
     right: 0.75rem;
     left: 0.75rem;
     bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+    width: auto;
     max-width: none;
     align-items: stretch;
   }

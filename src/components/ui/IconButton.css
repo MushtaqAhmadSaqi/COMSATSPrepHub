@@ -1,0 +1,20 @@
+.ui-icon-button {
+  position: relative;
+  min-width: var(--target-size);
+  min-height: var(--target-size);
+}
+
+.ui-icon-hint {
+  position: absolute;
+  inset-block-start: 100%;
+  inset-inline-end: 0;
+  z-index: var(--z-popover);
+  width: max-content;
+  max-width: min(12rem, 56vw);
+  padding: var(--space-2) var(--space-3);
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: var(--shadow-2);
+  border-radius: var(--radius-sm);
+  font: 500 var(--fs-data)/1.4 var(--font-body);
+}

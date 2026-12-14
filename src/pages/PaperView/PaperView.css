@@ -127,9 +127,9 @@
   padding: clamp(1.25rem, 4vw, 3rem);
   border: 1px solid var(--border);
   border-top: 4px solid var(--brand);
-  border-radius: 22px;
-  background: var(--surface);
-  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.045);
+  border-radius: var(--radius-lg);
+  background: var(--paper-surface);
+  box-shadow: var(--shadow-1);
 }
 
 /* Paper header */

@@ -9,8 +9,6 @@
 
 .cmd-palette-dialog[open]::backdrop {
   background: var(--backdrop-scrim);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
 }
 
 .cmd-palette-panel {

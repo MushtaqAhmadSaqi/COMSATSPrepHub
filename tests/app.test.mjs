@@ -469,7 +469,8 @@ await runTest('Accessibility: Contact labels, FAQ disclosure, and mobile nav sem
   assert.ok(palette.includes('inputRef.current?.focus()'), 'Empty-result Tab must return focus to the search input');
 
   const navbarCss = readFileSync(new URL('../src/components/Navbar/Navbar.css', import.meta.url), 'utf8');
-  assert.ok(navbarCss.includes('grid-template-columns: repeat(5, 1fr)'));
+  assert.match(navbarCss, /\.mobile-grid\s*\{[^}]*grid-template-columns: repeat\(5, auto\)/,
+    'Five mobile tracks must accommodate different label widths');
   const navbarJsx = readFileSync(new URL('../src/components/Navbar/Navbar.jsx', import.meta.url), 'utf8');
   assert.ok(navbarJsx.includes("id: 'dashboard'"), 'Mobile bottom nav must include one-hand Dashboard access');
 });

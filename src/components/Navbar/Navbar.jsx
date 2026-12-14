@@ -1,3 +1,4 @@
+import IconButton from '../ui/IconButton';
 import React, { useState, useEffect, useCallback } from 'react';
 import AppIcon from '../ui/AppIcon';
 import './Navbar.css';
@@ -122,26 +123,20 @@ export default function Navbar({
                 <kbd className="cmd-trigger-kbd">Ctrl K</kbd>
               </button>
 
-              <button
-                type="button"
+              <IconButton
                 onClick={onToggleLanguage}
                 className="icon-circle-btn lang-toggle-btn"
-                aria-label={lang === 'ur' ? 'Switch explanations to English' : 'Switch explanations to Urdu'}
-                title={lang === 'ur' ? 'Language: اردو (Click for EN)' : 'Language: EN (Click for اردو)'}
+                label={lang === 'ur' ? 'Switch explanations to English' : 'Switch explanations to Urdu'}
               >
                 <span translate="no">{lang === 'ur' ? 'اردو' : 'EN'}</span>
-              </button>
+              </IconButton>
 
-              <button
-                type="button"
+              <IconButton
                 onClick={onToggleDarkMode}
                 className="icon-circle-btn"
-                aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-                aria-pressed={isDark}
-                title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              >
-                <AppIcon name={isDark ? 'light_mode' : 'dark_mode'} size={18} />
-              </button>
+                label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                icon={isDark ? 'light_mode' : 'dark_mode'}
+              />
 
               {user ? (
                 <button

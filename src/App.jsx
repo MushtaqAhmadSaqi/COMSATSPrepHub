@@ -89,7 +89,8 @@ function AdminGuardView({ user, onOpenAuth, onNavigate, children }) {
     return (
       <div className="guard-shell">
         <div className="card guard-card">
-          <EmptyState heading="h1"
+          <EmptyState
+            heading="h1"
             icon="lock"
             title="Authentication Required"
             description="Please sign in with an authorized administrator account to access this tool."
@@ -105,7 +106,8 @@ function AdminGuardView({ user, onOpenAuth, onNavigate, children }) {
     return (
       <div className="guard-shell">
         <div className="card guard-card">
-          <EmptyState heading="h1"
+          <EmptyState
+            heading="h1"
             icon="admin_panel_settings"
             title="Admin Access Restricted"
             description={`Signed in as "${user.email}". This email is not in the administrator allowlist (VITE_ADMIN_EMAILS) or Supabase admin role.`}
@@ -470,7 +472,8 @@ export default function App() {
         return (
           <div className="notfound-shell">
             <div className="card notfound-card">
-              <EmptyState heading="h1"
+              <EmptyState
+                heading="h1"
                 icon="explore_off"
                 title="Page Not Found (404)"
                 description={`The page "#${activePath}" could not be found. Use the navigation bar or return to the home workspace.`}

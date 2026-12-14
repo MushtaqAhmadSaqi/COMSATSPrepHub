@@ -332,7 +332,7 @@ export default function AuthModal({
             </div>
           )}
 
-          <button type="submit" className="auth-submit-btn" disabled={loading}>
+          <button type="submit" className="auth-submit-btn" disabled={loading} aria-busy={loading}>
             {loading && (
               <AppIcon name="progress_activity" className="auth-submit-spinner" size={18} />
             )}

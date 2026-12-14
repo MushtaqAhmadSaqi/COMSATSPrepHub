@@ -12,20 +12,14 @@
 .header-sticky.header-scrolled .nav-glass-pill {
   background: var(--nav-glass-bg);
   border-color: var(--nav-glass-border);
-  box-shadow: var(--shadow-2);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
-}
-
-html.dark .header-sticky.header-scrolled .nav-glass-pill {
-  background: var(--nav-glass-bg);
-  border-color: var(--nav-glass-border);
-  box-shadow: var(--shadow-2);
+  box-shadow: var(--glass-highlight), var(--shadow-2);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
 }
 
 /* ─── Container ────────────────────────────────────────────────── */
 .nav-container {
-  max-width: 80rem;
+  max-width: var(--container-max);
   margin: 0 auto;
   padding: 0.5rem 0.625rem;
 }
@@ -145,7 +139,7 @@ html.dark .nav-glass-pill {
 
 /* ─── Nav Link Button ──────────────────────────────────────────── */
 .nav-link-btn {
-  min-height: 2.5rem;
+  min-height: var(--target-size);
   padding: 0.45rem 0.725rem;
   border-radius: 9999px;
   font-size: var(--fs-sm);
@@ -233,8 +227,8 @@ html.dark .nav-glass-pill {
 }
 
 html.dark .icon-circle-btn {
-  background: rgba(30, 41, 59, 0.8);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface-2);
+  border-color: var(--border);
   color: var(--text-muted);
 }
 
@@ -274,8 +268,8 @@ html.dark .icon-circle-btn {
 }
 
 html.dark .cmd-trigger-btn {
-  background: rgba(30, 41, 59, 0.8);
-  border-color: rgba(255, 255, 255, 0.08);
+  background: var(--surface-2);
+  border-color: var(--border);
   color: var(--text-muted);
 }
 
@@ -394,8 +388,8 @@ html.dark .cmd-trigger-btn {
   max-width: 25rem;
   z-index: var(--z-popover);
   background: var(--nav-mobile-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
   border: 1px solid var(--nav-mobile-border);
   border-radius: 9999px;
   padding: 0.25rem;
@@ -412,7 +406,7 @@ html.dark .cmd-trigger-btn {
 
 .mobile-grid {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(5, auto);
   gap: 0.125rem;
   width: 100%;
   align-items: center;
@@ -424,7 +418,7 @@ html.dark .cmd-trigger-btn {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 0.4375rem 0.125rem;
+  padding: 0.4375rem 0.25rem;
   min-height: 44px;
   min-width: 44px;
   border-radius: 9999px;
@@ -440,7 +434,13 @@ html.dark .cmd-trigger-btn {
   cursor: pointer;
 }
 
+.mobile-nav-item:focus-visible {
+  --focus-outline: var(--nav-mobile-text);
+  outline-offset: 0;
+}
+
 .mobile-nav-item.active {
+  border-radius: var(--radius-lg);
   background: var(--nav-mobile-active-bg);
   color: var(--nav-mobile-active-ink);
   box-shadow: var(--shadow-brand);
@@ -450,7 +450,7 @@ html.dark .cmd-trigger-btn {
   font-size: var(--fs-data);
   font-weight: 700;
   letter-spacing: -0.02em;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* Mobile tap bounce feedback */
@@ -510,4 +510,12 @@ html.dark .cmd-trigger-btn {
     min-width: 2.75rem;
     min-height: 2.75rem;
   }
+}
+
+@media (max-width: 359px) {
+  .mobile-grid { gap: 0; }
+  .mobile-nav-item { padding-inline: 0.125rem; }
+  .mobile-bottom-nav { width: calc(100% - var(--space-2)); }
+  .brand-logo > div { display: none; }
+  .brand-logo { min-width: var(--target-size); justify-content: center; }
 }

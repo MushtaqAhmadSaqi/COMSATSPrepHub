@@ -85,20 +85,20 @@
   /* Shell, Navigation, Footer & Backdrop Tokens */
   --backdrop-scrim:        rgba(15, 23, 42, 0.58);
   --backdrop-scrim-strong: rgba(5, 10, 25, 0.82);
-  --nav-glass-bg:          rgba(255, 255, 255, 0.88);
+  --glass-tint:            rgba(255, 255, 255, 0.88);
   --nav-glass-border:      rgba(226, 232, 240, 0.7);
   --nav-pill-bg:           rgba(241, 245, 249, 0.88);
   --nav-pill-border:       rgba(226, 232, 240, 0.85);
   --nav-active-bg:         #ffffff;
   --nav-active-text:       #1d4ed8;
   --nav-active-border:     rgba(191, 219, 254, 0.9);
-  --nav-mobile-bg:         rgba(10, 18, 35, 0.95);
+  --mobile-tint:           rgba(10, 18, 35, 0.95);
   --nav-mobile-border:     rgba(255, 255, 255, 0.12);
   --nav-mobile-text:       #cbd5e1;
   --nav-mobile-active-bg:  linear-gradient(135deg, #0ea5e9, #0d9488);
   --nav-mobile-active-ink: #0f172a;
-  --btn-gradient:          linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%);
-  --btn-gradient-ink:      #ffffff;
+  --btn-gradient: linear-gradient(135deg, var(--brand), var(--brand-hover));
+  --btn-gradient-ink:      var(--on-brand);
   --brand-highlight-grad:  linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #0d9488 100%);
   --footer-bg:             #0a1628;
   --footer-bg-end:         #0f172a;
@@ -119,6 +119,24 @@
   --alert-success-bg:      #f0fdf4;
   --alert-success-border:  #86efac;
   --switch-knob:           #ffffff;
+
+  /* Component roles. The theme class lives on the same root as these aliases. */
+  --surface-elevated: var(--surface);
+  --paper-surface: #fffdf7;
+  --field-edge: #64748b;
+  --placeholder: var(--text-subtle);
+  --focus-outline: var(--brand);
+  --warning-ink: #92400e;
+  --info-ink: var(--brand-ink);
+  --numeric: tabular-nums;
+  --fs-page: clamp(1.625rem, 3vw, 2rem);
+  --measure: 65ch;
+  --target-size: 2.75rem;
+  --shadow-inset: inset 0 2px 3px var(--border);
+  --glass-highlight: inset 0 1px rgba(255, 255, 255, 0.55);
+  --glass-filter: none;
+  --nav-glass-bg: var(--surface-elevated);
+  --nav-mobile-bg: var(--code-bg);
 
   /* Focus ring */
   --ring: rgba(37, 99, 235, 0.28);
@@ -186,6 +204,11 @@
 
 /* Dark Mode Tokens (Low-glare exam study surface) */
 html.dark {
+  --paper-surface: #1c1c20;
+  --field-edge: #94a3b8;
+  --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.32);
+  --warning-ink: var(--accent-ink);
+  --glass-highlight: inset 0 1px rgba(255, 255, 255, 0.1);
   --bg:            #090e1a;
   --surface:       #111827;
   --surface-2:     #1e293b;
@@ -220,7 +243,7 @@ html.dark {
   --math-surface:      #1e293b;
   --math-diagram-text: #a5b4fc;
   --math-note-text:    #fcd34d;
-  --nav-glass-bg:      rgba(15, 23, 42, 0.88);
+  --glass-tint:        rgba(15, 23, 42, 0.88);
   --nav-glass-border:  rgba(255, 255, 255, 0.08);
   --nav-pill-bg:       rgba(30, 41, 59, 0.72);
   --nav-pill-border:   rgba(51, 65, 85, 0.6);
@@ -321,8 +344,6 @@ body {
   min-height: 100vh;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  transition: background-color var(--dur-base) var(--ease),
-              color var(--dur-base) var(--ease);
 }
 
 body:has(dialog[open]) {
@@ -362,26 +383,19 @@ dialog.native-dialog[open] {
 
 dialog.native-dialog::backdrop {
   background: transparent;
-  backdrop-filter: blur(0px);
-  -webkit-backdrop-filter: blur(0px);
   transition:
     background-color var(--dur-base) var(--ease),
-    backdrop-filter var(--dur-base) var(--ease),
     display var(--dur-base) allow-discrete,
     overlay var(--dur-base) allow-discrete;
 }
 
 dialog.native-dialog[open]::backdrop {
   background: var(--backdrop-scrim);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
 }
 
 @starting-style {
   dialog.native-dialog[open]::backdrop {
     background: transparent;
-    backdrop-filter: blur(0px);
-    -webkit-backdrop-filter: blur(0px);
   }
 }
 
@@ -447,8 +461,8 @@ html.dark select {
   user-select: none;
 }
 
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
+.tabular-nums, .stat-num, .quiz-stat-value, [role="timer"], input[type="number"] {
+  font-variant-numeric: var(--numeric);
   font-feature-settings: "tnum";
 }
 
@@ -457,8 +471,9 @@ html.dark select {
   font-variant-numeric: tabular-nums;
 }
 
+/* Keep the outline when a route removes the native mouse focus style. */
 *:focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--focus-outline) !important;
   outline-offset: 2px;
   box-shadow: 0 0 0 4px var(--ring);
 }
@@ -606,10 +621,11 @@ html.dark select {
               border-color var(--dur-fast) var(--ease);
 }
 
-.card:hover {
+.card:is(button:enabled, [role="button"]:not([aria-disabled="true"])):hover,
+a.card[href]:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-2);
-  border-color: rgba(14, 165, 233, 0.25);
+  border-color: var(--field-edge);
 }
 
 /* ─────────────────────────────────────────────────────────────────
@@ -627,9 +643,10 @@ html.dark select {
 .ai-input,
 .ai-select {
   width: 100%;
+  min-height: var(--target-size);
   padding: 0.875rem 1.125rem;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--field-edge);
   background: var(--surface-2);
   font-size: var(--fs-body);
   font-family: var(--font-family);
@@ -647,7 +664,32 @@ html.dark select {
   background: var(--surface);
 }
 
-.ai-input::placeholder { color: var(--text-subtle); }
+::placeholder { color: var(--placeholder); opacity: 1; }
+
+@media (max-width: 767px) {
+  .ai-input, .ai-select { font-size: 1rem; }
+}
+
+button[role="tab"] {
+  min-height: var(--target-size);
+}
+
+button[role="tab"][aria-selected="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+}
+
+:is(.ai-input, .ai-select, .account-input, .account-select, .btn-generate-ai,
+    .ui-state-action, .ui-state-retry, .ui-icon-button, .auth-input, .auth-submit-btn):disabled {
+  color: var(--text-subtle);
+  background: var(--surface-2);
+  border: 1px dashed var(--field-edge);
+  opacity: 1;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+button[aria-busy="true"]:disabled { cursor: progress; }
 
 .btn-generate-ai {
   display: flex;
@@ -658,8 +700,8 @@ html.dark select {
   min-height: 3.25rem;
   padding: 0.75rem 1rem;
   border: 0;
-  border-radius: 14px;
-  background: var(--brand-2);
+  border-radius: var(--radius-sm);
+  background: var(--brand);
   color: var(--on-brand);
   cursor: pointer;
   font: inherit;
@@ -746,16 +788,29 @@ html.dark .account-clear-data {
 /* ─────────────────────────────────────────────────────────────────
    GLASSMORPHISM UTILITY
 ───────────────────────────────────────────────────────────────── */
-.glass {
-  background: var(--nav-glass-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--nav-glass-border);
+/* Opt in only on capable displays. Dialog scrims remain unfiltered. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media (prefers-reduced-transparency: no-preference) and (forced-colors: none) and (update: fast) {
+    :root:not(:has(dialog[open])) {
+      --glass-filter: blur(12px);
+      --nav-glass-bg: var(--glass-tint);
+      --nav-mobile-bg: var(--mobile-tint);
+    }
+  }
 }
 
-html.dark .glass {
+.glass {
   background: var(--nav-glass-bg);
-  border-color: var(--nav-glass-border);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
+  border: 1px solid var(--nav-glass-border);
+  box-shadow: var(--glass-highlight), var(--shadow-1);
+}
+
+html[data-theme-changing] *,
+html[data-theme-changing] *::before,
+html[data-theme-changing] *::after {
+  transition: none !important;
 }
 
 /* ─────────────────────────────────────────────────────────────────

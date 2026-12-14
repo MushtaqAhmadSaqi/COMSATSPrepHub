@@ -323,14 +323,15 @@
   font-weight: 400;
 }
 
-.grade-workspace input:not([type="checkbox"]),
+.grade-workspace input:not([type="checkbox"], [type="file"]),
 .grade-workspace select {
   display: block;
   width: 100%;
   min-width: 0;
-  height: 2.625rem;
+  min-height: var(--target-size);
   padding: 0 0.75rem;
-  border: 1px solid var(--gw-line);
+  border: 1px solid var(--field-edge);
+  box-shadow: var(--shadow-inset);
   border-radius: var(--gw-radius-sm);
   background: var(--gw-surface);
   color: var(--gw-text);
@@ -342,21 +343,16 @@
     background-color var(--gw-dur-fast) var(--gw-ease);
 }
 
-.grade-workspace input:not([type="checkbox"]):hover,
+.grade-workspace input:not([type="checkbox"], [type="file"]):hover,
 .grade-workspace select:hover {
-  border-color: color-mix(in srgb, var(--gw-text) 28%, var(--gw-line));
+  border-color: var(--brand);
 }
 
-.grade-workspace input:not([type="checkbox"]):focus,
+.grade-workspace input:not([type="checkbox"], [type="file"]):focus,
 .grade-workspace select:focus {
   border-color: var(--gw-brand);
   box-shadow: 0 0 0 3px var(--gw-ring);
   outline: none;
-}
-
-.grade-workspace input::placeholder {
-  color: var(--gw-muted);
-  opacity: 0.72;
 }
 
 .grade-workspace input[aria-invalid="true"] {
@@ -390,7 +386,7 @@
 .grade-workspace__table-head,
 .grade-workspace__course-fields {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 5.25rem 8.5rem 2.5rem;
+  grid-template-columns: minmax(0, 1fr) 5.25rem 8.5rem var(--target-size);
   align-items: center;
   gap: 0.75rem;
 }
@@ -490,6 +486,7 @@
 }
 
 .grade-workspace__checkbox-label {
+  min-height: var(--target-size);
   display: inline-flex;
   align-items: center;
   gap: 0.5rem;
@@ -545,7 +542,7 @@
   align-items: center;
   justify-content: center;
   gap: 0.45rem;
-  min-height: 2.625rem;
+  min-height: var(--target-size);
   padding: 0 1rem;
   border-radius: var(--gw-radius-sm);
   font-size: var(--gw-text-sm);
@@ -781,7 +778,7 @@
 
 .grade-workspace__image-review-field > strong {
   display: flex;
-  min-height: 2.625rem;
+  min-height: var(--target-size);
   align-items: center;
   color: var(--gw-brand);
   font-size: 1.1rem;
@@ -1505,7 +1502,7 @@ html.dark .grade-workspace {
   }
 
   .grade-workspace__course-fields {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) 2.5rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr) var(--target-size);
     align-items: end;
   }
 
@@ -1575,7 +1572,7 @@ html.dark .grade-workspace {
     padding-bottom: 0;
   }
 
-  .grade-workspace input:not([type="checkbox"]),
+  .grade-workspace input:not([type="checkbox"], [type="file"]),
   .grade-workspace select {
     font-size: 1rem;
   }

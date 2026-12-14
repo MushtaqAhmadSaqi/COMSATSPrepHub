@@ -6,8 +6,6 @@
 
 .auth-modal-dialog[open]::backdrop {
   background: var(--backdrop-scrim-strong);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
 }
 
 /* ─── Card ──────────────────────────────────────────────────────── */
@@ -137,10 +135,10 @@ html.dark .auth-icon-badge {
 .auth-input {
   width: 100%;
   padding: 0.875rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--field-edge);
   background: var(--surface-2);
-  font-size: var(--fs-body);
+  font-size: 1rem;
   font-family: var(--font-family);
   color: var(--text);
   outline: none;
@@ -210,11 +208,6 @@ html.dark .auth-icon-badge {
 
 .auth-submit-btn:active {
   transform: scale(0.97);
-}
-
-.auth-submit-btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
 }
 
 /* ─── Divider ───────────────────────────────────────────────────── */

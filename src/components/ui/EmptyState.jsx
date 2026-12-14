@@ -1,5 +1,4 @@
 import React from 'react';
-import { motion } from 'framer-motion';
 import AppIcon from './AppIcon';
 import './StateDisplay.css';
 
@@ -13,36 +12,27 @@ import './StateDisplay.css';
  * @param {string}   [props.actionLabel]  — CTA button text
  * @param {function} [props.onAction]     — CTA click handler
  */
-export default function EmptyState({ icon = 'inbox', title, description, actionLabel, onAction }) {
+export default function EmptyState({ icon = 'inbox', heading: Heading = 'p', title, description, actionLabel, onAction }) {
   return (
-    <motion.div
-      className="empty-state ui-state-empty"
-      initial={{ opacity: 0, scale: 0.95 }}
-      animate={{ opacity: 1, scale: 1 }}
-      transition={{ duration: 0.35 }}
-    >
+    <div className="empty-state ui-state-empty">
       <div className="ui-state-icon">
         <AppIcon name={icon} size={46} />
       </div>
-      <p className="ui-state-title">
-        {title}
-      </p>
+      <Heading className="ui-state-title">{title}</Heading>
       {description && (
         <p className={`ui-state-desc${actionLabel ? ' ui-state-desc--spaced' : ''}`}>
           {description}
         </p>
       )}
       {actionLabel && onAction && (
-        <motion.button
+        <button
           type="button"
           onClick={onAction}
-          whileHover={{ scale: 1.03 }}
-          whileTap={{ scale: 0.97 }}
           className="ui-state-action"
         >
           {actionLabel}
-        </motion.button>
+        </button>
       )}
-    </motion.div>
+    </div>
   );
 }

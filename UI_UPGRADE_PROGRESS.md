@@ -1,8 +1,58 @@
 # UI upgrade progress
 
+## Phase 2 · Shared design system, 14 December 2026
+
+**Implemented locally. Phase 3 awaits approval.** Reviewed the four Phase 1 reports, design guidance, existing controls and status first. The checkout advanced from `c9b5bc7` to `e47b82d` during implementation. That commit includes the earlier audit plus the first theme, shell, Account and Tailwind edits. Review the combined changes against `c9b5bc7`, including new files. No dependency, backend, grading, scoring, question data, route or authorization change. No deployment.
+
+### Acceptance and file ownership
+
+| Area | Result and affected files |
+| --- | --- |
+| Theme | `public/theme-init.js`, `public/sw.js`, `src/utils/theme.js`, `src/App.jsx` and `src/pages/Account/Account.{jsx,css}` share system and explicit choices. Startup and post-mount schemes agreed in Chrome. The synchronous script is available in the offline shell. Existing saved booleans remain valid. |
+| Tokens and typography | `src/index.css`, `src/App.css`, `tailwind.config.cjs` and `src/components/PageHeader/PageHeader.css` align semantic roles, focus, numbers, headings, spacing and wrapping. PageHeader uses the loaded 700 face. Retained the approved swap and preconnect strategy. [Design usage](DESIGN.md) |
+| Controls and feedback | In `src/components/ui/`, added `IconButton.{jsx,css}` and refined `EmptyState.jsx`, `ErrorState.jsx`, `StateDisplay.css`, `Modal.{jsx,css}` and `Skeleton.css`. Updated `src/utils/toast.{jsx,css}`. Verified disabled and busy activation, keyboard hints, distinct dialog labels, focus return, hidden skeleton decoration and real retry callbacks. |
+| Shell | Under `src/components/`, updated `Navbar/Navbar.{jsx,css}`, `AuthModal/AuthModal.{jsx,css}` and `CommandPalette/CommandPalette.css`. Removed layered blur. The first 320 px check found overflowing labels. Five content-sized tracks fixed both themes. Mobile destinations are unchanged. |
+| Existing control consumers | Under `src/pages/`, edited the matching stylesheets for Home, Subjects, SubjectPapers, PaperView, AiQuizGenerator, GpaCalculator and Quiz plus `Quiz/Quiz.jsx`. Changes cover the search target, filter and sample states, paper actions, warm sheet, numeric controls, hidden duplicate file picker presentation and the urgent timer. The GPA screenshot button still invokes the original file input. The 360 px search grew from 36 to 44 px and the bookmark from 38 to 44 px. |
+| Regression coverage | Updated `tests/app.test.mjs` for shell v4 and five intrinsic tracks after its fixed-column assertion failed. Added `tests/ui-foundation.test.jsx` to `vitest.config.js` and wired `tests/ui-foundation-audit.mjs` into `tests/.ui-audit-browser.mjs`. |
+
+### Verification
+
+- `npm run lint` passed. `npm test` passed 78/78 suites after correcting the obsolete grid assertion. `npm run test:security` passed 30/30. `npx vitest run tests/ui-foundation.test.jsx` passed 4/4 using the installed Vitest executable. Tailwind configuration resolution and `git diff --check` passed.
+- `npm run build` passed in 22.27 s. Entry JS and CSS measured 47.47 and 13.23 kB gzip. The five HTML-linked app assets total 202.11 kB gzip versus 200.70 before, within the 205 kB total and 14 kB CSS budgets. Vite still warns about chunks above 500 kB, including Mermaid and ELK.
+- Chrome 158 on the local production preview passed 70/70 comparison states, 210/210 route states, 43/43 isolated guest workflows and 10/10 foundation checks. Suites overlap. No uncaught exceptions or application console errors. All 70 comparison main-text hashes matched Phase 1, with no horizontal document overflow. [After matrix](docs/v2/phase-02/matrix.csv) · [Before matrix](docs/v2/baseline/matrix.csv)
+- [34 contrast pairs per scheme](docs/v2/phase-02/contrast.json) passed. Minimum measured text contrast was 4.75 light and 5.71 dark. Disabled text on the second surface measured 6.92 and 5.71. Minimum measured edge or outline contrast was 4.34 and 5.71. These are computed token pairs including composited tints. They do not establish full site WCAG conformance.
+- Verified system changes, persistent manual choices, return to System, storage denial, tooltip Escape, modal Escape with focus return, reduced transparency, the exam threshold and expiry. The timer probe simulated interval callbacks in a temporary browser profile. Guest tests included keyboard practice, timed review, GPA persistence, failed imports, notes, bookmarks, revision and warm offline GPA reload. API responses were isolated. Live providers, real accounts, admin writes, physical devices, screen readers and cross-tab timing were not exercised.
+
+### Matched screenshots
+
+| View | Phase 1 | Phase 2 |
+| --- | --- | --- |
+| Home · light 360 | [Before](docs/v2/baseline/local-home-light-360.png) | [After](docs/v2/phase-02/local-home-light-360.png) |
+| Home · dark 1536 | [Before](docs/v2/baseline/local-home-dark-1536.png) | [After](docs/v2/phase-02/local-home-dark-1536.png) |
+| Subjects · light 390 | [Before](docs/v2/baseline/local-subjects-light-390.png) | [After](docs/v2/phase-02/local-subjects-light-390.png) |
+| Course papers · light 360 | [Before](docs/v2/baseline/local-subject-papers-light-360.png) | [After](docs/v2/phase-02/local-subject-papers-light-360.png) |
+| Reader · dark 390 | [Before](docs/v2/baseline/local-paper-view-dark-390.png) | [After](docs/v2/phase-02/local-paper-view-dark-390.png) |
+| Practice · dark 390 | [Before](docs/v2/baseline/local-quiz-dark-390.png) | [After](docs/v2/phase-02/local-quiz-dark-390.png) |
+| Study Hub · light 1280 | [Before](docs/v2/baseline/local-study-hub-light-1280.png) | [After](docs/v2/phase-02/local-study-hub-light-1280.png) |
+| GPA · dark 768 | [Before](docs/v2/baseline/local-gpa-dark-768.png) | [After](docs/v2/phase-02/local-gpa-dark-768.png) |
+| Exam warning · 360 | [Before](docs/v2/baseline/exam-warning-360.png) | [Light](docs/v2/phase-02/exam-warning-light-360.png) · [Dark](docs/v2/phase-02/exam-warning-dark-360.png) |
+| Account · 320 | Additional coverage | [Light](docs/v2/phase-02/account-light-320.png) · [Dark](docs/v2/phase-02/account-dark-320.png) |
+
+Reproduce with a fresh build and `npm run preview -- --host 127.0.0.1 --port 4173 --strictPort`. Run the following separately in another terminal. Each run prints its own output directory.
+
+```sh
+export UI_AUDIT_BASE_URL=http://127.0.0.1:4173 UI_AUDIT_STAGE=after
+UI_AUDIT_FOUNDATION=1 node tests/.ui-audit-browser.mjs
+UI_AUDIT_COMPARE=1 node tests/.ui-audit-browser.mjs
+UI_AUDIT_ROUTES=1 node tests/.ui-audit-browser.mjs
+UI_AUDIT_GUEST=1 node tests/.ui-audit-browser.mjs
+```
+
+**Remaining issues.** The 390 px Home feature-card overflow diagnostic remains for Phase 4. Phase 6 should address 37.6 px AI quiz navigation buttons. Geometry checks also flag visually hidden labels, the hidden upload control and native checkbox glyphs separately from their labels. Review these in context during accessibility QA. The first flashcard star still temporarily emptied the due queue in six guest scenarios. Revision and rating remained reachable. Track this under Phase 8. Page-specific information hierarchy and route intent remain with their approved phases.
+
 ## Phase 1 · v2 audit package, 14 December 2026
 
-**Ready for review. Phase 2 awaits approval.** The application tree matches `2bef400`. Commit `c9b5bc7` contains the preceding audit work. This extension changes documentation, baseline evidence and the browser harness only.
+**Approved for Phase 2.** The application tree matches `2bef400`. Commit `c9b5bc7` contains the preceding audit work. This extension changes documentation, baseline evidence and the browser harness only.
 
 - [Repository and live audit](docs/v2/PHASE_01_AUDIT.md) records the source contracts, completed work, open issues and a paired screenshot gallery.
 - [Design direction](docs/v2/DESIGN_DIRECTION.md) applies the research to course search, reading and study tasks. Keep the identity and make the first question or editable field visible sooner.

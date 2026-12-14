@@ -17,6 +17,7 @@
 @media (min-width: 768px) {
   .page-header {
     flex-direction: row;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
   }
@@ -30,6 +31,8 @@
 
 .page-header__content {
   flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
   max-width: 48rem;
 }
 
@@ -38,32 +41,21 @@
 }
 
 .page-header__title {
-  font-size: 2rem;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: var(--fs-page);
+  font-weight: 700;
   letter-spacing: -0.03em;
   color: var(--text);
   margin-bottom: var(--space-2);
   line-height: 1.2;
 }
 
-@media (max-width: 767px) {
-  .page-header__title {
-    font-size: 1.625rem;
-  }
-}
-
 .page-header__subtitle {
   font-size: var(--fs-body);
   color: var(--text-subtle);
-  max-width: 36rem;
+  max-width: var(--measure);
   line-height: 1.6;
   margin-bottom: 0;
-}
-
-@media (max-width: 767px) {
-  .page-header__subtitle {
-    font-size: var(--fs-body);
-  }
 }
 
 .page-header--center .page-header__subtitle {
@@ -75,5 +67,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  flex-shrink: 0;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+@media (min-width: 768px) {
+  .page-header__content { flex-basis: 18rem; }
 }

@@ -83,18 +83,18 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toastObj}>
       {children}
-      <div className="toast-container" aria-live="polite" role="status">
+      <div className="toast-container">
         <AnimatePresence mode="popLayout">
           {toasts.map((t) => (
             <motion.div
               key={t.id}
               className={`toast toast--${t.type}`}
               role={t.type === 'error' ? 'alert' : 'status'}
-              layout
+              layout={!prefersReducedMotion}
               initial={variants.initial}
               animate={variants.animate}
               exit={variants.exit}
-              transition={{ duration: 0.25, ease: [0.4, 0, 0.2, 1] }}
+              transition={{ duration: prefersReducedMotion ? 0 : 0.16, ease: [0.4, 0, 0.2, 1] }}
             >
               <AppIcon name={ICONS[t.type]} className="toast__icon" size={18} />
               <span className="toast__content">{t.message}</span>

@@ -622,6 +622,11 @@ export default function Quiz({ onExamActiveChange }) {
       >
         <div className="quiz-header quiz-header--wrap">
           <h1>{selectedSubject?.name}</h1>
+          {quizMode === 'timed' && (
+            <span className="sr-only" role="alert">
+              {timeLeftSec < 30 ? 'Less than 30 seconds remaining' : ''}
+            </span>
+          )}
           <div className="quiz-header-actions">
             {quizMode === 'timed' && (
               <span

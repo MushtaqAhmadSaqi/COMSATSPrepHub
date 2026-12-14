@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useId, useRef } from 'react';
 import AppIcon from './AppIcon';
 import './Modal.css';
 
@@ -11,6 +11,7 @@ export default function Modal({
   title = '',
   children
 }) {
+  const titleId = useId();
   const dialogRef = useRef(null);
   const previousFocusRef = useRef(null);
 
@@ -48,7 +49,8 @@ export default function Modal({
     <dialog
       ref={dialogRef}
       className="native-dialog ui-modal-dialog"
-      aria-labelledby={title ? 'modal-title' : undefined}
+      aria-labelledby={title ? titleId : undefined}
+      aria-label={title ? undefined : 'Dialog'}
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -60,7 +62,7 @@ export default function Modal({
       <div className="ui-modal-panel">
         <div className="ui-modal-header">
           {title && (
-            <h3 id="modal-title" className="ui-modal-title">
+            <h3 id={titleId} className="ui-modal-title">
               {title}
             </h3>
           )}

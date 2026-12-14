@@ -132,8 +132,8 @@
   min-height: 44px;
   width: 100%;
   padding: 0.625rem 1rem;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--field-edge);
   background: var(--surface-2);
   color: var(--text);
   font-size: 1rem;
@@ -147,6 +147,10 @@
 
 .account-input--last {
   margin-bottom: 0.5rem;
+}
+
+.account-select + .account-label {
+  margin-top: var(--space-4);
 }
 
 .account-select {

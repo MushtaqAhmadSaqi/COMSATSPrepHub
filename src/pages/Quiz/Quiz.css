@@ -727,16 +727,11 @@ html.dark .quiz-chip.selected {
   padding: 0.875rem 1.125rem;
 }
 
-.quiz-timer.quiz-timer--urgent {
-  color: var(--danger);
-  border-color: var(--danger-border);
-  background: var(--danger-soft);
-  animation: pulse-urgent 1s ease-in-out infinite;
-}
-
-@keyframes pulse-urgent {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.04); }
+.quiz-counter.quiz-timer-chip.quiz-timer--urgent {
+  color: var(--danger-ink);
+  border: 2px solid currentColor;
+  background: var(--surface);
+  font-weight: 700;
 }
 
 /* ─── Distraction-free Exam Mode ─────────────────────────────────── */

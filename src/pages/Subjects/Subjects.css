@@ -366,7 +366,7 @@ html.dark .subject-match-mark {
   padding: 0.15rem 0.55rem;
   border-radius: 9999px;
   background: var(--warning-soft);
-  color: var(--brand-ink);
+  color: var(--warning-ink);
   font-size: var(--fs-data);
   font-weight: 800;
   letter-spacing: 0.04em;
@@ -581,7 +581,7 @@ html.dark .subject-code {
   padding: 0.45rem 1rem;
   min-height: 44px;
   border-radius: var(--radius-pill);
-  border: 1.5px solid var(--border);
+  border: 1.5px solid var(--field-edge);
   background: var(--surface);
   color: var(--text-muted);
   font-weight: 700;
@@ -594,5 +594,5 @@ html.dark .subject-code {
   background: var(--brand);
   color: var(--on-brand);
   border-color: var(--brand);
-  box-shadow: var(--shadow-brand);
+  box-shadow: var(--shadow-1);
 }

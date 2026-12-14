@@ -128,7 +128,10 @@ try {
     report.screenshots.push(file);
   };
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  if (!guest && !routeSweep && !scenarios && (!polish || process.env.UI_AUDIT_FULL === '1')) {
+  if (process.env.UI_AUDIT_FOUNDATION === '1') {
+    const { auditFoundation } = await import('./ui-foundation-audit.mjs');
+    await auditFoundation({ send, check, navigate, evaluate, wait, key, screenshot, report });
+  } else if (!guest && !routeSweep && !scenarios && (!polish || process.env.UI_AUDIT_FULL === '1')) {
   await navigate('upload');
   await wait("document.querySelector('#upload-tab-upload')");
   await check('Upload tabs: End, Home and panel association', async () => {
