@@ -245,6 +245,7 @@ function DisplayMath({ html, formula }) {
         role="math"
         aria-label={formula ? `Display formula: ${String(formula).trim().slice(0, 140)}` : 'Display mathematical formula'}
         className="math-display-container"
+        tabIndex={0}
         dangerouslySetInnerHTML={{ __html: resolved.value }}
       />
     );
@@ -325,7 +326,6 @@ function MermaidDiagram({ chart }) {
       ref={containerRef}
       role="figure"
       aria-label="Interactive system architecture diagram"
-      tabIndex={0}
     >
       <div className="diagram-header">
         <AppIcon name="schema" size={18} />
@@ -333,6 +333,9 @@ function MermaidDiagram({ chart }) {
       </div>
       <div
         className="mermaid-svg-container"
+        role="region"
+        aria-label="Scrollable diagram"
+        tabIndex={0}
         dangerouslySetInnerHTML={{ __html: svgContent || '<div class="diagram-loading">Generating diagram…</div>' }}
       />
     </div>

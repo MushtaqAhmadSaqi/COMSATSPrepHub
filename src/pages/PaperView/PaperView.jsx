@@ -1,757 +1,1014 @@
-import React, { useState, useEffect, useRef } from 'react';
-import {
-  fetchQuestionsForPaperFromSupabase
-} from '../../services/papersService';
-import { isSafeHttpUrl } from '../../utils/adminGuard';
-import {
-  recordPaperView,
-  isPaperBookmarked,
-  togglePaperBookmark,
-  getPaperNote,
-  savePaperNote,
-  addModerationSubmission
-} from '../../utils/studyTracker';
-import { useToast } from '../../utils/toast';
-import { getPaperKey, hasPaperIdentity } from '../../utils/paperSelection';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Breadcrumbs from '../../components/Breadcrumbs/Breadcrumbs';
-import Modal from '../../components/ui/Modal';
-import { SkeletonListItem } from '../../components/ui/Skeleton';
 import MathText from '../../components/MathText/MathText';
 import AppIcon from '../../components/ui/AppIcon';
+import EmptyState from '../../components/ui/EmptyState';
+import { SkeletonCard } from '../../components/ui/Skeleton';
+import { fetchQuestionsForPaperFromSupabase } from '../../services/papersService';
+import { isSafeHttpUrl } from '../../utils/adminGuard';
+import { readReaderPrefs, saveReaderPrefs } from '../../utils/paperExplorer';
+import { getPaperKey, hasPaperIdentity } from '../../utils/paperSelection';
+import { isSafePdfUrl } from '../../utils/sanitize';
+import {
+  addModerationSubmission,
+  getPaperNote,
+  isPaperBookmarked,
+  recordPaperView,
+  savePaperNote,
+  togglePaperBookmark
+} from '../../utils/studyTracker';
+import { useToast } from '../../utils/toast';
+import { usePrefersReducedMotion } from '../../utils/usePrefersReducedMotion';
 import './PaperView.css';
 
-/* ── Question text renderer ─────────────────────────────── */
+const MIN_ZOOM = 0.85;
+const MAX_ZOOM = 1.35;
+const ZOOM_STEP = 0.1;
 
-function QuestionText({ text }) {
-  return <MathText text={text} className="paperview-question-content" />;
-}
-
-function getPartText(part) {
-  if (part == null) return '';
-  if (typeof part !== 'object') return String(part);
-
-  const text =
-    part.text ??
-    part.question_text ??
-    part.questionText ??
-    part.question;
-
-  if (text != null) {
-    return [part.label, text].filter(Boolean).join(' ');
+function resolveActivePaper(propPaper) {
+  if (hasPaperIdentity(propPaper)) {
+    return propPaper;
   }
-
-  return JSON.stringify(part, null, 2);
+  if (typeof window !== 'undefined') {
+    try {
+      const saved = sessionStorage.getItem('pph_selectedPaper');
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (hasPaperIdentity(parsed)) return parsed;
+      }
+    } catch {
+      // ignore storage read issues
+    }
+  }
+  return null;
 }
 
-/* ── Lightweight safe markdown renderer ─────────────────── */
+function normalizeQuestionItem(item, index) {
+  const numMatch = String(item?.number || '').match(/\d+/);
+  const questionNum = item?.question_number ?? (numMatch ? numMatch[0] : index + 1);
+  const rawMarks = item?.marks;
+  const marksLabel =
+    typeof rawMarks === 'number'
+      ? `${rawMarks} Marks`
+      : String(rawMarks || '').trim();
+  const shortMarks = marksLabel ? marksLabel.replace(/\s*marks?/i, 'm') : '';
 
-function MarkdownAnswer({ text }) {
-  return <MathText text={text} className="paperview-md-body" />;
+  const rawText = String(item?.questionText ?? item?.question_text ?? '').trim();
+  const rawSolution = String(
+    item?.answerText ?? item?.solution_text ?? item?.model_answer ?? item?.answer ?? ''
+  ).trim();
+  const rawHint = String(item?.hint ?? item?.hintText ?? '').trim();
+
+  const previewText = rawText
+    .replace(/\$\$[\s\S]*?\$\$|\$[^$]*\$/g, 'math expression')
+    .replace(/```[\s\S]*?```/g, 'code block')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return {
+    id: item?.id ?? `q-${index + 1}`,
+    numberLabel: item?.number || `Question ${questionNum}`,
+    shortLabel: `Q${questionNum}`,
+    marksLabel,
+    shortMarks,
+    section: String(item?.section || item?.clo || '').trim(),
+    questionText: rawText,
+    answerText: rawSolution,
+    hint: rawHint,
+    subParts: Array.isArray(item?.subParts) ? item.subParts : null,
+    options: Array.isArray(item?.options) ? item.options : null,
+    source: item?.source || 'curated',
+    outlineSnippet: previewText.length > 52 ? `${previewText.slice(0, 52)}…` : previewText || `Question ${questionNum}`
+  };
 }
-
-/* ── Component ──────────────────────────────────────────── */
 
 export default function PaperView({
   paper = null,
   onBack = () => {},
-  onNavigate,
-  onStartPaperQuiz,
+  onNavigate = () => {},
+  onStartPaperQuiz = () => {},
   user = null,
   authReady = true,
   onRequireAuth = () => {}
 }) {
-  const paperKey = getPaperKey(paper);
-  const hasPaper = hasPaperIdentity(paper);
-  const [questions, setQuestions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
-  const [reloadKey, setReloadKey] = useState(0);
-  const [expandedAnswers, setExpandedAnswers] = useState({});
-  const progressBarRef = useRef(null);
-
-  // New interactive controls: zoom, bookmark, personal note, report problem modal
-  const [zoomScale, setZoomScale] = useState(1);
-  const [bookmarked, setBookmarked] = useState(() => (paperKey ? isPaperBookmarked(paperKey) : false));
-  const [noteText, setNoteText] = useState(() => (paperKey ? getPaperNote(paperKey) : ''));
-  const [showNotesPanel, setShowNotesPanel] = useState(false);
-  const [reportModalOpen, setReportModalOpen] = useState(false);
-  const [reportText, setReportText] = useState('');
-
   const toast = useToast();
+  const reducedMotion = usePrefersReducedMotion();
+  const activePaper = useMemo(() => resolveActivePaper(paper), [paper]);
+  const hasPaper = hasPaperIdentity(activePaper);
+  const paperKey = getPaperKey(activePaper);
+  const paperRef = useRef(activePaper);
+  paperRef.current = activePaper;
 
-  const safeFileUrl = isSafeHttpUrl(paper?.file_url) ? paper.file_url.trim() : null;
-  const requiresAuthentication = authReady && !user;
+  const paperId = activePaper?.id || paperKey || '';
+  const subjectCode = activePaper?.subjectCode || activePaper?.subject_code || 'COURSE';
+  const subjectName = activePaper?.subjectName || activePaper?.subject_name || 'COMSATS Course';
+  const paperTerm = activePaper?.term || activePaper?.exam_type || 'Exam';
+  const paperSemester = activePaper?.semester || '';
+  const paperYear = activePaper?.year || '';
+  const instructorName = activePaper?.instructor || activePaper?.instructor_name || '';
+  const totalMarks = activePaper?.totalMarks || activePaper?.total_marks || '';
+  const pdfUrl = activePaper?.fileUrl || activePaper?.file_url || activePaper?.pdfUrl || '';
+  const isSamplePaper = Boolean(activePaper?.isSample);
+  const hasSafePdfDownload = isSafeHttpUrl(pdfUrl);
+  const hasSafePdfEmbed = isSafePdfUrl(pdfUrl);
 
-  useEffect(() => {
-    if (!paperKey) {
-      setBookmarked(false);
-      setNoteText('');
-      return;
+  const paperTitle = useMemo(() => {
+    if (!hasPaper) return 'Past Paper Reader';
+    if (activePaper?.title && String(activePaper.title).trim()) {
+      return String(activePaper.title).trim();
     }
-    setBookmarked(isPaperBookmarked(paperKey));
-    setNoteText(getPaperNote(paperKey));
-  }, [paperKey]);
+    const schedulePart = [paperSemester, paperYear].filter(Boolean).join(' ');
+    return [subjectCode, paperTerm, schedulePart].filter(Boolean).join(' · ') || 'COMSATS Past Paper';
+  }, [hasPaper, activePaper?.title, subjectCode, paperTerm, paperSemester, paperYear]);
 
+  const [questions, setQuestions] = useState([]);
+  const [loading, setLoading] = useState(hasPaper);
+  const [reloadKey, setReloadKey] = useState(0);
+  const [expandedSolutions, setExpandedSolutions] = useState({});
+  const [expandedHints, setExpandedHints] = useState({});
+  const [bookmarked, setBookmarked] = useState(() => isPaperBookmarked(paperId));
+  const [showNotesPanel, setShowNotesPanel] = useState(false);
+  const [noteText, setNoteText] = useState(() => getPaperNote(paperId));
+  const [showToolsDrawer, setShowToolsDrawer] = useState(false);
+  const [showOutlineDrawer, setShowOutlineDrawer] = useState(false);
+  const [showPdfEmbed, setShowPdfEmbed] = useState(false);
+  const [activeQuestionIdx, setActiveQuestionIdx] = useState(0);
+  const [focusMode, setFocusMode] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
 
+  const initialPrefs = useMemo(() => readReaderPrefs(), []);
+  const [zoom, setZoom] = useState(initialPrefs.zoom);
+  const [surfaceMode, setSurfaceMode] = useState(initialPrefs.surface);
+
+  const [reportModalOpen, setReportModalOpen] = useState(false);
+  const [reportQuestionLabel, setReportQuestionLabel] = useState('');
+  const [reportType, setReportType] = useState('typo');
+  const [reportDetails, setReportDetails] = useState('');
+
+  const questionRefs = useRef([]);
 
   useEffect(() => {
-    if (user && hasPaper) {
-      recordPaperView(paper);
+    setBookmarked(isPaperBookmarked(paperId));
+    setNoteText(getPaperNote(paperId));
+  }, [paperId]);
+
+  useEffect(() => {
+    if (focusMode) {
+      document.documentElement.dataset.readerFocus = 'true';
+    } else {
+      delete document.documentElement.dataset.readerFocus;
     }
-  }, [hasPaper, paperKey, user]);
-
-  useEffect(() => {
-    const supportsScrollTimeline =
-      typeof CSS !== 'undefined' &&
-      typeof CSS.supports === 'function' &&
-      CSS.supports('animation-timeline', 'scroll()');
-    if (supportsScrollTimeline) return undefined;
-
-    const handleScroll = () => {
-      const el = progressBarRef.current;
-      if (!el) return;
-      const totalHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = totalHeight <= 0
-        ? 0
-        : Math.min(1, Math.max(0, window.scrollY / totalHeight));
-      el.style.setProperty('--read-progress', String(ratio));
+    return () => {
+      delete document.documentElement.dataset.readerFocus;
     };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  }, [focusMode]);
 
   useEffect(() => {
-    if (!authReady || !hasPaper) {
+    if (hasPaper) {
+      recordPaperView({
+        id: paperId,
+        title: paperTitle,
+        subjectName,
+        subjectCode,
+        term: paperTerm,
+        semester: paperSemester,
+        year: paperYear,
+        isSample: isSamplePaper
+      });
+    }
+  }, [hasPaper, paperId, paperTitle, subjectName, subjectCode, paperTerm, paperSemester, paperYear, isSamplePaper]);
+
+  useEffect(() => {
+    if (!hasPaper) {
+      setQuestions([]);
       setLoading(false);
       return undefined;
     }
 
     let cancelled = false;
-
-    async function loadStoredQuestions() {
+    async function loadQuestions() {
+      const currentPaper = paperRef.current;
       setLoading(true);
-      setError(null);
-      setQuestions([]);
-      setExpandedAnswers({});
-
+      setExpandedSolutions({});
+      setExpandedHints({});
       try {
-        const rows = await fetchQuestionsForPaperFromSupabase(paper?.id, paper);
-        if (!cancelled) setQuestions(rows);
-      } catch (err) {
-        if (!cancelled) setError(err.message || 'Failed to retrieve this paper.');
+        const inlineQuestions = Array.isArray(currentPaper?.questions) && currentPaper.questions.length > 0
+          ? currentPaper.questions
+          : null;
+        const currentTitle = currentPaper?.title
+          ? String(currentPaper.title).trim()
+          : `${currentPaper?.subjectCode || currentPaper?.subject_code || 'COURSE'} · ${currentPaper?.term || currentPaper?.exam_type || 'Exam'}`;
+        const rawList = inlineQuestions
+          ? inlineQuestions
+          : await fetchQuestionsForPaperFromSupabase(currentPaper?.id, {
+              subjectName: currentPaper?.subjectName || currentPaper?.subject_name || 'COMSATS Course',
+              subjectCode: currentPaper?.subjectCode || currentPaper?.subject_code || 'COURSE',
+              title: currentTitle,
+              term: currentPaper?.term || currentPaper?.exam_type || 'Exam',
+              year: currentPaper?.year || ''
+            });
+        if (!cancelled) {
+          setQuestions((rawList || []).map(normalizeQuestionItem));
+        }
+      } catch {
+        if (!cancelled) {
+          setQuestions([]);
+        }
       } finally {
-        if (!cancelled) setLoading(false);
+        if (!cancelled) {
+          setLoading(false);
+        }
       }
     }
-
-    loadStoredQuestions();
+    loadQuestions();
     return () => {
       cancelled = true;
     };
   }, [hasPaper, paperKey, reloadKey, authReady]);
 
-  const toggleAnswer = (id) => {
-    setExpandedAnswers((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 420);
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
-  const allExpanded =
-    questions.length > 0 && questions.every((q) => Boolean(expandedAnswers[q.id]));
+  const isGuestRestricted = authReady && !user && !isSamplePaper;
+  const visibleQuestions = useMemo(
+    () => (isGuestRestricted ? questions.slice(0, 2) : questions),
+    [isGuestRestricted, questions]
+  );
 
-  const toggleAll = () => {
-    const nextState = !allExpanded;
-    const next = {};
-    questions.forEach((q) => {
-      next[q.id] = nextState;
+  const hasOfflineQuestions = questions.some((q) => q?.source === 'curated') || isSamplePaper;
+  const provenanceLabel = hasSafePdfDownload
+    ? 'Official past paper record with source PDF'
+    : hasOfflineQuestions
+      ? 'Curated practice & sample exam archive'
+      : 'Verified COMSATSPrepHub exam record';
+
+  const allSolutionsExpanded =
+    visibleQuestions.length > 0 && visibleQuestions.every((q) => Boolean(expandedSolutions[q.id]));
+
+  const updateZoom = (delta) => {
+    setZoom((prev) => {
+      const nextVal = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, Number((prev + delta).toFixed(2))));
+      const saved = saveReaderPrefs({ zoom: nextVal });
+      return saved.zoom;
     });
-    setExpandedAnswers(next);
   };
 
-  const handleDownload = () => {
-    if (safeFileUrl) {
-      window.open(safeFileUrl, '_blank', 'noopener,noreferrer');
-    } else {
-      window.print();
-    }
+  const toggleSurfaceMode = () => {
+    setSurfaceMode((prev) => {
+      const next = prev === 'warm' ? 'default' : 'warm';
+      const saved = saveReaderPrefs({ surface: next });
+      return saved.surface;
+    });
+  };
+
+  const toggleFocus = () => {
+    setFocusMode((prev) => !prev);
   };
 
   const handleBookmark = () => {
-    const res = togglePaperBookmark({ ...paper, id: paperKey });
-    setBookmarked(res.bookmarked);
-    toast.success(res.bookmarked ? 'Saved paper to bookmarks!' : 'Removed from bookmarks.');
+    const res = togglePaperBookmark({
+      id: paperId,
+      title: paperTitle,
+      subjectName,
+      subjectCode,
+      term: paperTerm,
+      semester: paperSemester,
+      year: paperYear,
+      isSample: isSamplePaper
+    });
+    const nextState = Boolean(res?.bookmarked);
+    setBookmarked(nextState);
+    toast.success(nextState ? 'Bookmark saved on this device.' : 'Bookmark removed from this device.');
   };
 
   const handleSaveNote = () => {
-    if (!paperKey) {
-      toast.error('Notes are unavailable for this paper.');
+    savePaperNote(paperId, noteText);
+    toast.success('Study notes saved locally on this device.');
+  };
+
+  const toggleSolution = (qId) => {
+    setExpandedSolutions((prev) => ({ ...prev, [qId]: !prev[qId] }));
+  };
+
+  const toggleHint = (qId) => {
+    setExpandedHints((prev) => ({ ...prev, [qId]: !prev[qId] }));
+  };
+
+  const toggleAllSolutions = () => {
+    if (allSolutionsExpanded) {
+      setExpandedSolutions({});
       return;
     }
-    const saved = savePaperNote(paperKey, noteText);
-    if (saved) toast.success('Personal study notes saved!');
-    else toast.error('Could not save notes; browser storage is full or unavailable.');
+    const next = {};
+    visibleQuestions.forEach((q) => {
+      next[q.id] = true;
+    });
+    setExpandedSolutions(next);
+  };
+
+  const jumpToQuestion = (idx) => {
+    if (idx < 0 || idx >= visibleQuestions.length) return;
+    setActiveQuestionIdx(idx);
+    const el = questionRefs.current[idx] || document.getElementById(`paper-question-${idx}`);
+    if (el) {
+      el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+      el.focus?.({ preventScroll: true });
+    }
+    setShowOutlineDrawer(false);
+  };
+
+  const handleOpenReport = (qLabel) => {
+    setReportQuestionLabel(qLabel);
+    setReportType('typo');
+    setReportDetails('');
+    setReportModalOpen(true);
+  };
+
+  const handleSubmitReport = async (e) => {
+    e.preventDefault();
+    if (!reportDetails.trim()) {
+      toast.info('Please describe the issue before submitting.');
+      return;
+    }
+    const { sync } = addModerationSubmission({
+      type: 'report',
+      paperId,
+      paperTitle,
+      subjectCode,
+      title: `${reportQuestionLabel} — ${reportType}`,
+      details: reportDetails.trim()
+    });
+    const result = await sync;
+    setReportModalOpen(false);
+    setReportDetails('');
+    if (result.ok) {
+      toast.success('Issue report submitted. Thank you for helping keep papers accurate.');
+    } else {
+      toast.info('Report queued locally on this device for moderation review.');
+    }
+  };
+
+  const handleStartQuiz = () => {
+    onStartPaperQuiz({
+      topic: `${subjectName} — ${paperTerm}`,
+      subjectCode,
+      difficulty: 'Medium',
+      numQuestions: Math.min(10, Math.max(5, questions.length || 5)),
+      questionType: 'mcq'
+    });
   };
 
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-      const active = document.activeElement;
-      if (active?.isContentEditable || active?.closest('input, textarea, select, [role="dialog"], dialog')) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        if (reportModalOpen) {
+          setReportModalOpen(false);
+          return;
+        }
+        if (showOutlineDrawer) {
+          setShowOutlineDrawer(false);
+          return;
+        }
+        if (focusMode) {
+          setFocusMode(false);
+        }
+        return;
+      }
 
-      const lower = String(e.key).toLowerCase();
-      if (lower === 'j' || lower === 'k') {
-        const cards = Array.from(document.querySelectorAll('.paperview-question-card'));
-        if (cards.length === 0) return;
+      if (reportModalOpen || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tag = e.target?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target?.isContentEditable) return;
+
+      const lower = e.key.toLowerCase();
+      if (lower === 'j') {
         e.preventDefault();
-        const navOffset = 100;
-        const currentIdx = cards.findIndex((card) => card.getBoundingClientRect().top >= navOffset - 12);
-        let nextIdx;
-        if (lower === 'j') {
-          nextIdx = currentIdx === -1 ? cards.length - 1 : Math.min(cards.length - 1, currentIdx + 1);
-        } else {
-          nextIdx = currentIdx <= 0 ? 0 : currentIdx - 1;
-        }
-        const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-        cards[nextIdx].scrollIntoView({ block: 'start', behavior: reduce ? 'instant' : 'smooth' });
+        jumpToQuestion(Math.min(visibleQuestions.length - 1, activeQuestionIdx + 1));
+      } else if (lower === 'k') {
+        e.preventDefault();
+        jumpToQuestion(Math.max(0, activeQuestionIdx - 1));
       } else if (lower === 'e') {
-        if (!loading && questions.length > 0) {
-          e.preventDefault();
-          toggleAll();
-        }
+        e.preventDefault();
+        toggleAllSolutions();
       } else if (lower === 'b') {
-        if (hasPaper) {
-          e.preventDefault();
-          handleBookmark();
-        }
+        e.preventDefault();
+        handleBookmark();
       } else if (lower === 'n') {
-        if (hasPaper) {
-          e.preventDefault();
-          setShowNotesPanel((v) => !v);
-        }
+        e.preventDefault();
+        setShowNotesPanel((prev) => !prev);
+      } else if (lower === 'f') {
+        e.preventDefault();
+        toggleFocus();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   });
 
-  const handleQuizFromPaper = () => {
-    if (typeof onStartPaperQuiz === 'function') {
-      onStartPaperQuiz({
-        topic: `${paper.subjectName || paper.title} (${paper.term || 'Exam'})`,
-        subjectCode: paper.subjectCode || '',
-        difficulty: 'Medium',
-        numQuestions: 10
-      });
-    } else if (typeof onNavigate === 'function') {
-      onNavigate('ai-quiz-generator');
-    }
-  };
+  const metaItems = [
+    `${subjectCode} · ${subjectName}`,
+    [paperTerm, paperSemester, paperYear].filter(Boolean).join(' · '),
+    instructorName || null,
+    totalMarks ? `${totalMarks} marks` : null,
+    questions.length > 0 ? `${questions.length} ${questions.length === 1 ? 'question' : 'questions'}` : null
+  ].filter(Boolean);
 
-  const handleReportSubmit = async (e) => {
-    e.preventDefault();
-    if (!reportText.trim()) return;
-    const { sync } = addModerationSubmission({
-      type: 'report',
-      subjectCode: paper.subjectCode || 'GENERAL',
-      title: `Issue Report: ${paper.title}`,
-      details: reportText.trim()
-    });
-    setReportText('');
-    setReportModalOpen(false);
-    const result = await sync;
-    if (result.ok) {
-      toast.success('Thank you! Your report is in the moderation queue.');
-    } else {
-      toast.error(
-        'We could not reach the server, so your report was only saved in this browser. Please retry or email us directly.'
-      );
-    }
-  };
-
-  if (!authReady) {
-    return (
-      <div className="paperview-container" role="status" aria-live="polite">
-        <div className="paperview-exam-sheet paperview-exam-sheet--state">
-          <SkeletonListItem />
-          <SkeletonListItem />
-        </div>
-      </div>
-    );
-  }
+  const breadcrumbItems = useMemo(
+    () => [
+      {
+        label: 'Past Papers',
+        onClick: () => onNavigate(window.history.state?.library || 'subjects')
+      },
+      {
+        label: subjectCode || subjectName,
+        onClick: onBack
+      },
+      { label: paperTitle }
+    ],
+    [onNavigate, onBack, subjectCode, subjectName, paperTitle]
+  );
 
   if (!hasPaper) {
     return (
       <div className="paperview-container">
-        <div className="paperview-exam-sheet paperview-exam-sheet--empty">
-          <div className="paperview-empty-icon">
-            <AppIcon name="description" size={40} />
-          </div>
-          <h2 className="paperview-empty-title">No paper selected</h2>
-          <p className="paperview-empty-desc">
-            Choose a course and paper to view its questions and model answers.
-          </p>
-          <button type="button" className="paperview-btn-secondary" onClick={onBack}>
-            <AppIcon name="arrow_back" size={18} />
-            Back to papers
-          </button>
-        </div>
+        <EmptyState
+          icon="find_in_page"
+          title="No past paper selected"
+          description="Choose a course and past paper from the library to open the reader."
+          actionLabel="Browse past papers"
+          onAction={() => onNavigate('subjects')}
+        />
       </div>
     );
   }
 
-  const displaySubject =
-    paper.subjectName || paper.subjectCode || 'Past paper';
-
-  const totalMarks =
-    paper.totalMarks !== null &&
-    paper.totalMarks !== undefined &&
-    paper.totalMarks !== ''
-      ? `${paper.totalMarks} Marks`
-      : 'Not specified';
-
-  const isSamplePaper =
-    Boolean(paper.isSample) || String(paper.id || '').startsWith('fallback-');
-  const usesCuratedQuestions =
-    questions.length > 0 && questions.every((q) => q?.source === 'curated');
-
-  const breadcrumbItems = [
-    {
-      label: 'Past Papers',
-      onClick: () => {
-        if (typeof onNavigate === 'function') onNavigate(window.history.state?.library || 'subjects');
-        else onBack();
-      }
-    },
-    { label: paper.subjectCode || displaySubject, onClick: onBack },
-    { label: paper.title || 'Paper View' }
-  ];
-
   return (
-    <div className="paperview-container">
-      {/* Reading progress */}
-      <div
-        ref={progressBarRef}
-        className="paperview-progress-bar"
-        aria-hidden="true"
-      />
-
-      {/* Toolbar */}
-      <div className="paperview-top-actions">
-        <Breadcrumbs items={breadcrumbItems} />
-
-        <div className="paperview-action-group">
-          {/* Zoom controls */}
-          <div
-            role="group"
-            aria-label="Zoom paper text"
-            className="paperview-zoom-group"
-          >
+    <div className={`paperview-container${focusMode ? ' paperview-container--focus' : ''}`}>
+      {!focusMode && <Breadcrumbs items={breadcrumbItems} />}
+      {focusMode && (
+        <div className="paperview-focus-bar" role="region" aria-label="Focus reading bar">
+          <span className="paperview-focus-title">{paperTitle}</span>
+          <div className="paperview-focus-actions">
             <button
               type="button"
-              onClick={() => setZoomScale((z) => Math.max(0.85, Number((z - 0.1).toFixed(2))))}
-              aria-label="Zoom out"
-              className="paperview-zoom-btn"
+              className="paperview-outline-toggle"
+              onClick={() => setShowOutlineDrawer((v) => !v)}
+              aria-expanded={showOutlineDrawer}
+              aria-label="Toggle question outline"
             >
-              A-
+              <AppIcon name="format_list_bulleted" size={18} />
+              <span>Outline</span>
             </button>
-            <span className="tabular-nums paperview-zoom-value">
-              {Math.round(zoomScale * 100)}%
+            <button
+              type="button"
+              className="paperview-mode-btn paperview-mode-btn--active"
+              onClick={toggleFocus}
+              aria-label="Exit focus reading mode"
+            >
+              <AppIcon name="close" size={18} />
+              <span>Exit focus</span>
+            </button>
+          </div>
+        </div>
+      )}
+
+      <div className="paperview-top-actions">
+        <div className="paperview-top-primary">
+          <button
+            type="button"
+            className="paperview-btn-back"
+            onClick={onBack}
+            aria-label="Go back to subject papers"
+          >
+            <AppIcon name="arrow_back" size={18} />
+            <span>Back</span>
+          </button>
+
+          <button
+            type="button"
+            className={`paperview-btn-secondary${bookmarked ? ' paperview-btn-secondary--active' : ''}`}
+            onClick={handleBookmark}
+            aria-pressed={bookmarked}
+            aria-label={bookmarked ? 'Remove paper bookmark' : 'Bookmark this paper'}
+          >
+            <AppIcon name={bookmarked ? 'bookmark_added' : 'bookmark_add'} size={18} />
+            <span>{bookmarked ? 'Saved' : 'Save'}</span>
+          </button>
+
+          <button
+            type="button"
+            className={`paperview-btn-secondary${showNotesPanel ? ' paperview-btn-secondary--active' : ''}`}
+            onClick={() => setShowNotesPanel((v) => !v)}
+            aria-expanded={showNotesPanel}
+            aria-label="Toggle personal study notes"
+          >
+            <AppIcon name="edit_note" size={18} />
+            <span>Notes</span>
+          </button>
+
+          <button
+            type="button"
+            className="paperview-tools-toggle"
+            onClick={() => setShowToolsDrawer((v) => !v)}
+            aria-expanded={showToolsDrawer}
+            aria-controls="paperview-tools-drawer"
+          >
+            <AppIcon name="functions" size={18} />
+            <span>Tools</span>
+          </button>
+
+          {!focusMode && (
+            <button
+              type="button"
+              className="paperview-outline-toggle"
+              onClick={() => setShowOutlineDrawer((v) => !v)}
+              aria-expanded={showOutlineDrawer}
+              aria-label="Toggle question outline"
+            >
+              <AppIcon name="format_list_bulleted" size={18} />
+              <span>Outline</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            className="paperview-btn-quiz"
+            onClick={handleStartQuiz}
+            aria-label="Quiz from this paper"
+          >
+            <AppIcon name="quiz" size={18} />
+            <span>Quiz</span>
+          </button>
+        </div>
+
+        <div
+          id="paperview-tools-drawer"
+          className={`paperview-tools-drawer${showToolsDrawer ? ' paperview-tools-drawer--open' : ''}`}
+        >
+          <div className="paperview-zoom-control" role="group" aria-label="Paper font size">
+            <button
+              type="button"
+              className="paperview-zoom-btn"
+              onClick={() => updateZoom(-ZOOM_STEP)}
+              disabled={zoom <= MIN_ZOOM}
+              aria-label="Zoom out"
+            >
+              <AppIcon name="remove" size={18} />
+            </button>
+            <span className="paperview-zoom-readout" aria-live="polite">
+              {Math.round(zoom * 100)}%
             </span>
             <button
               type="button"
-              onClick={() => setZoomScale((z) => Math.min(1.35, Number((z + 0.1).toFixed(2))))}
-              aria-label="Zoom in"
               className="paperview-zoom-btn"
+              onClick={() => updateZoom(ZOOM_STEP)}
+              disabled={zoom >= MAX_ZOOM}
+              aria-label="Zoom in"
             >
-              A+
+              <AppIcon name="add" size={18} />
             </button>
           </div>
 
           <button
             type="button"
-            className="paperview-btn-secondary"
-            onClick={handleBookmark}
-            aria-pressed={bookmarked}
+            className={`paperview-mode-btn${surfaceMode === 'warm' ? ' paperview-mode-btn--active' : ''}`}
+            onClick={toggleSurfaceMode}
+            aria-pressed={surfaceMode === 'warm'}
+            aria-label="Warm paper reading surface"
           >
-            <AppIcon name={bookmarked ? 'bookmark_added' : 'bookmark_add'} size={18} />
-            {bookmarked ? 'Saved' : 'Bookmark'}
+            <AppIcon name="description" size={18} />
+            <span>Warm paper</span>
           </button>
 
           <button
             type="button"
-            className="paperview-btn-secondary"
-            onClick={() => setShowNotesPanel((v) => !v)}
-            aria-expanded={showNotesPanel}
+            className={`paperview-mode-btn${focusMode ? ' paperview-mode-btn--active' : ''}`}
+            onClick={toggleFocus}
+            aria-pressed={focusMode}
+            aria-label="Toggle focus reading mode"
           >
-            <AppIcon name="edit_note" size={18} />
-            My Notes
+            <AppIcon name={focusMode ? 'visibility_off' : 'visibility'} size={18} />
+            <span>Focus</span>
           </button>
 
           <button
             type="button"
-            className="paperview-btn-secondary"
-            onClick={handleQuizFromPaper}
+            className="paperview-mode-btn"
+            onClick={() => window.print()}
+            aria-label="Print past paper"
           >
-            <AppIcon name="quiz" size={18} />
-            Quiz From This Paper
-          </button>
-
-          <button
-            type="button"
-            className="paperview-btn-secondary"
-            onClick={toggleAll}
-            disabled={loading || questions.length === 0}
-          >
-            <AppIcon name={allExpanded ? 'visibility_off' : 'visibility'} size={18} />
-            {allExpanded ? 'Hide all answers' : 'Show all answers'}
-          </button>
-
-          <button
-            type="button"
-            className="btn-download"
-            onClick={handleDownload}
-          >
-            <AppIcon name="download" size={18} />
-            Download / Print
+            <AppIcon name="save" size={18} />
+            <span>Print</span>
           </button>
         </div>
       </div>
 
-      <p className="paperview-shortcuts-hint" aria-label="Reading keyboard shortcuts">
-        Shortcuts: <kbd>J</kbd>/<kbd>K</kbd> next or previous question, <kbd>E</kbd> expand answers, <kbd>B</kbd> bookmark, <kbd>N</kbd> notes
-      </p>
-
-      {/* Personal Notes Drawer */}
       {showNotesPanel && (
-        <section
-          aria-label="Personal study notes for this paper"
-          className="paperview-notes-card"
-        >
-          <div className="paperview-notes-head">
-            <strong className="paperview-notes-title">
-              Personal Study Notes: {paper.title}
-            </strong>
-            <span className="paperview-notes-meta">Saved privately on your device</span>
+        <section className="paperview-notes-panel" aria-label="Personal paper notes">
+          <div className="paperview-notes-header">
+            <div>
+              <h2>Personal study notes</h2>
+              <p className="paperview-notes-scope">Saved locally on this device in your browser.</p>
+            </div>
+            <button
+              type="button"
+              className="paperview-notes-close"
+              onClick={() => setShowNotesPanel(false)}
+              aria-label="Close study notes panel"
+            >
+              <AppIcon name="close" size={18} />
+            </button>
           </div>
           <textarea
-            aria-label={`Personal study notes for ${paper.title}`}
+            className="paperview-notes-textarea"
+            rows={4}
             value={noteText}
             onChange={(e) => setNoteText(e.target.value)}
-            placeholder="Jot down key formulas, tricky concepts, or questions to revise from this paper…"
-            rows={3}
-            className="paperview-notes-textarea"
+            placeholder="Write formulas to revise, lecturer emphasis, or step reminders…"
+            aria-label="Personal study notes for this past paper"
           />
           <div className="paperview-notes-actions">
-            <button type="button" className="paperview-btn-secondary" onClick={handleSaveNote}>
+            <button
+              type="button"
+              className="paperview-btn-save-note"
+              onClick={handleSaveNote}
+            >
               <AppIcon name="save" size={18} />
-              Save Note
+              <span>Save notes</span>
             </button>
           </div>
         </section>
       )}
 
-      {/* Exam sheet */}
-      <div className="paperview-exam-sheet" style={{ '--paper-zoom': zoomScale }}>
-        <div className="paperview-sheet-header">
-          <div className="paperview-univ-title">
-            COMSATS UNIVERSITY ISLAMABAD
-          </div>
+      <div className={`paperview-workspace${focusMode ? ' paperview-workspace--focus' : ''}`}>
+        <article
+          className={`paperview-exam-sheet${surfaceMode === 'warm' ? ' paperview-exam-sheet--warm' : ''}`}
+          style={{ '--paper-zoom': String(zoom) }}
+        >
+          <header className="paperview-header">
+            <h1 className="paperview-title">{paperTitle}</h1>
 
-          <div className="paperview-exam-term">
-            {paper.title || 'Past examination paper'}
-          </div>
+            <div className="paperview-meta-strip">
+              {metaItems.map((item, idx) => (
+                <span key={idx} className="paperview-meta-item">
+                  {item}
+                </span>
+              ))}
+            </div>
 
-          <div className="paperview-meta-grid">
-            <div>
-              <strong>Subject</strong>
-              <span>
-                {displaySubject}
-                {paper.subjectCode && paper.subjectName
-                  ? (
-                    <>
-                      {' ('}
-                      <span className="mono-code" translate="no">{paper.subjectCode}</span>
-                      {')'}
-                    </>
-                  )
-                  : ''}
+            <div className="paperview-provenance">
+              <span className="paperview-provenance-text">
+                <AppIcon name="school" size={16} />
+                <span>{provenanceLabel}</span>
               </span>
+              {hasSafePdfDownload && (
+                <a
+                  href={pdfUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-download"
+                >
+                  <AppIcon name="download" size={18} />
+                  <span>Open source PDF</span>
+                </a>
+              )}
+              {hasSafePdfEmbed && (
+                <button
+                  type="button"
+                  className="paperview-mode-btn"
+                  onClick={() => setShowPdfEmbed((v) => !v)}
+                  aria-expanded={showPdfEmbed}
+                >
+                  <AppIcon name="description" size={18} />
+                  <span>{showPdfEmbed ? 'Hide PDF viewer' : 'Inline PDF'}</span>
+                </button>
+              )}
             </div>
+          </header>
 
-            <div>
-              <strong>Teacher / Instructor</strong>
-              <span>{paper.instructorName || paper.teacher || 'COMSATS Faculty'}</span>
-            </div>
-
-            <div>
-              <strong>Total marks</strong>
-              <span>{totalMarks}</span>
-            </div>
-
-            <div>
-              <strong>Year</strong>
-              <span>{paper.year || 'Not specified'}</span>
-            </div>
-
-            <div>
-              <strong>Semester</strong>
-              <span>{paper.semester || 'Not specified'}</span>
-            </div>
-          </div>
-
-          {(isSamplePaper || usesCuratedQuestions) && (
-            <div className="paperview-provenance" role="note">
-              <AppIcon name="info" size={20} />
-              <div>
-                {isSamplePaper && (
-                  <p>
-                    <strong>Sample practice paper.</strong> This set is generated for practice and is
-                    not an official COMSATS examination.
-                  </p>
-                )}
-                {usesCuratedQuestions && (
-                  <p>
-                    <strong>Curated practice questions.</strong> These questions come from the practice
-                    bank and are not taken from this specific examination paper.
-                  </p>
-                )}
-              </div>
+          {showPdfEmbed && hasSafePdfEmbed && (
+            <div className="paperview-pdf-frame-wrap">
+              <iframe
+                src={pdfUrl}
+                title={`Original PDF for ${paperTitle}`}
+                className="paperview-pdf-frame"
+              />
             </div>
           )}
-        </div>
-
-        {/* Safe PDF embed */}
-        {safeFileUrl && (
-          <div className="paperview-pdf-frame-wrap">
-            <iframe
-              src={safeFileUrl}
-              title={paper.title || 'Past examination paper PDF'}
-              width="100%"
-              height="500px"
-              sandbox="allow-scripts allow-same-origin"
-              referrerPolicy="no-referrer"
-              className="paperview-pdf-frame"
-            />
-          </div>
-        )}
-
-        {/* Questions */}
-        <div className="paperview-questions-section">
-          <div className="paperview-questions-header">
-            <div>
-              <h2>Questions &amp; model answers</h2>
-              <p>Work through each question at your own pace.</p>
-            </div>
-
-            {!loading && !error && questions.length > 0 && (
-              <span className="paperview-question-count tabular-nums">
-                {questions.length}{' '}
-                {questions.length === 1 ? 'question' : 'questions'}
-              </span>
-            )}
-          </div>
 
           {loading ? (
-            <div className="paperview-questions-skeleton" aria-busy="true">
-              <SkeletonListItem />
-              <SkeletonListItem />
-              <SkeletonListItem />
+            <div className="paperview-loading" aria-busy="true" aria-label="Loading exam questions">
+              <SkeletonCard />
+              <SkeletonCard />
             </div>
-          ) : error ? (
-            <div role="alert" className="paperview-questions-state">
-              <p>{error}</p>
-              <button
-                type="button"
-                className="paperview-btn-secondary paperview-retry-btn"
-                onClick={() => setReloadKey((v) => v + 1)}
-              >
-                Try again
-              </button>
-            </div>
-          ) : questions.length === 0 ? (
-            <div className="paperview-questions-state">
-              <p>No saved questions were found for this paper.</p>
-            </div>
+          ) : visibleQuestions.length === 0 ? (
+            <EmptyState
+              icon="find_in_page"
+              title="No transcribed questions yet"
+              description={
+                hasSafePdfDownload
+                  ? 'This record links to an external PDF file. Use Open source PDF above to read it directly.'
+                  : 'Questions have not been added for this past paper yet.'
+              }
+              actionLabel={questions.length === 0 ? 'Retry loading paper' : undefined}
+              onAction={questions.length === 0 ? () => setReloadKey((k) => k + 1) : undefined}
+            />
           ) : (
-            (requiresAuthentication ? questions.slice(0, 2) : questions).map((q, index) => {
-              const isExpanded = Boolean(expandedAnswers[q.id]);
-              const answerId = `paper-answer-${q.id}`;
-              const headingId = `paper-question-${q.id}`;
-
-              return (
-                <article
-                  key={q.id}
-                  className="paperview-question-card"
-                  aria-labelledby={headingId}
-                >
-                  <header className="paperview-question-top">
-                    <div className="paperview-question-identity">
-                      <span className="paperview-question-index" aria-hidden="true">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-
-                      <div>
-                        <h3 className="paperview-question-title" id={headingId}>
-                          {q.number || `Question ${index + 1}`}
-                        </h3>
-
-                        {q.section && (
-                          <p className="paperview-q-section">{q.section}</p>
-                        )}
+            <div className="paperview-questions-list">
+              {visibleQuestions.map((q, idx) => {
+                const isSolOpen = Boolean(expandedSolutions[q.id]);
+                const isHintOpen = Boolean(expandedHints[q.id]);
+                const isActive = activeQuestionIdx === idx;
+                return (
+                  <section
+                    key={q.id}
+                    id={`paper-question-${idx}`}
+                    ref={(el) => {
+                      questionRefs.current[idx] = el;
+                    }}
+                    tabIndex={-1}
+                    aria-label={q.numberLabel}
+                    className={`paperview-question-card${isActive ? ' paperview-question-card--active' : ''}`}
+                    onFocus={() => setActiveQuestionIdx(idx)}
+                  >
+                    <div className="paperview-q-header">
+                      <div className="paperview-q-identity">
+                        <span className="paperview-q-badge">{q.numberLabel}</span>
+                        {q.section && <span className="paperview-q-section">{q.section}</span>}
+                        {q.marksLabel && <span className="paperview-q-marks">{q.marksLabel}</span>}
                       </div>
+
+                      <button
+                        type="button"
+                        className="btn-report-flag"
+                        onClick={() => handleOpenReport(q.numberLabel)}
+                        aria-label={`Report an issue in ${q.numberLabel}`}
+                        title={`Report an issue in ${q.numberLabel}`}
+                      >
+                        <AppIcon name="flag" size={16} />
+                      </button>
                     </div>
 
-                    {q.marks && (
-                      <span className="paperview-marks">{q.marks}</span>
-                    )}
-                  </header>
+                    <div className="paperview-question-content">
+                      <MathText text={q.questionText} />
 
-                  <div className="paperview-question-body">
-                    <QuestionText text={q.questionText} />
-
-                    {Array.isArray(q.subParts) && q.subParts.length > 0 && (
-                      <section className="paperview-subparts" aria-label="Question subparts">
-                        <h4 className="paperview-small-heading">Subparts</h4>
-                        <ol className="paperview-subparts-list" type="a">
-                          {q.subParts.map((part, partIndex) => (
-                            <li key={partIndex}>
-                              <QuestionText text={getPartText(part)} />
+                      {q.options && q.options.length > 0 && (
+                        <ul className="paperview-q-options">
+                          {q.options.map((opt, optIdx) => (
+                            <li key={optIdx} className="paperview-q-option">
+                              <MathText text={String(opt)} />
                             </li>
                           ))}
+                        </ul>
+                      )}
+
+                      {q.subParts && q.subParts.length > 0 && (
+                        <ol className="paperview-q-subparts">
+                          {q.subParts.map((part, pIdx) => {
+                            const partText = typeof part === 'string' ? part : part?.text || part?.question || '';
+                            const partMarks = typeof part === 'object' && part?.marks ? ` (${part.marks})` : '';
+                            return (
+                              <li key={pIdx} className="paperview-q-subpart">
+                                <MathText text={`${partText}${partMarks}`} />
+                              </li>
+                            );
+                          })}
                         </ol>
-                      </section>
-                    )}
-
-                    {Array.isArray(q.options) && q.options.length > 0 && (
-                      <section className="paperview-options" aria-label="Answer options">
-                        <h4 className="paperview-small-heading">Choose an answer</h4>
-                        <ol className="paperview-options-list" type="A">
-                          {q.options.map((option, optionIndex) => (
-                            <li key={optionIndex}>{getPartText(option)}</li>
-                          ))}
-                        </ol>
-                      </section>
-                    )}
-                  </div>
-
-                  <footer className="paperview-question-footer">
-                    <button
-                      type="button"
-                      className="paperview-toggle-sol-btn"
-                      onClick={() => toggleAnswer(q.id)}
-                      aria-expanded={isExpanded}
-                      aria-controls={answerId}
-                    >
-                      <AppIcon name={isExpanded ? 'expand_less' : 'lightbulb'} size={18} />
-                      {isExpanded ? 'Hide model answer' : 'View model answer'}
-                      <AppIcon name={isExpanded ? 'remove' : 'add'} size={18} />
-                    </button>
-
-                    <span className="paperview-answer-tip">
-                      Try solving it before revealing the answer.
-                    </span>
-                  </footer>
-
-                  <section
-                    id={answerId}
-                    className="paperview-answer-box"
-                    hidden={!isExpanded}
-                    aria-label={`Model answer for ${q.number || `Question ${index + 1}`}`}
-                  >
-                    <div className="paperview-answer-heading">
-                      <AppIcon name="school" size={20} />
-                      <h4>Model answer</h4>
+                      )}
                     </div>
 
-                    <MarkdownAnswer
-                      text={q.answerText || 'No model answer is available yet.'}
-                    />
+                    <div className="paperview-q-controls">
+                      {q.hint && (
+                        <button
+                          type="button"
+                          className="btn-toggle-hint"
+                          onClick={() => toggleHint(q.id)}
+                          aria-expanded={isHintOpen}
+                        >
+                          <AppIcon name="lightbulb" size={18} />
+                          <span>{isHintOpen ? 'Hide hint' : 'Show hint'}</span>
+                        </button>
+                      )}
+
+                      {q.answerText && (
+                        <button
+                          type="button"
+                          className="btn-toggle-sol"
+                          onClick={() => toggleSolution(q.id)}
+                          aria-expanded={isSolOpen}
+                        >
+                          <AppIcon name={isSolOpen ? 'visibility_off' : 'visibility'} size={18} />
+                          <span>{isSolOpen ? 'Hide solution' : 'Show solution'}</span>
+                        </button>
+                      )}
+                    </div>
+
+                    {q.hint && isHintOpen && (
+                      <div className="paperview-hint-box" role="note" aria-label={`Hint for ${q.numberLabel}`}>
+                        <div className="paperview-hint-label">
+                          <AppIcon name="lightbulb" size={16} />
+                          <span>Hint</span>
+                        </div>
+                        <div className="paperview-question-content">
+                          <MathText text={q.hint} />
+                        </div>
+                      </div>
+                    )}
+
+                    {q.answerText && isSolOpen && (
+                      <div className="paperview-solution-box" role="region" aria-label={`Solution for ${q.numberLabel}`}>
+                        <div className="paperview-solution-label">
+                          <AppIcon name="check_circle" size={16} />
+                          <span>Solution &amp; marking approach</span>
+                        </div>
+                        <div className="paperview-question-content">
+                          <MathText text={q.answerText} isSolution />
+                        </div>
+                      </div>
+                    )}
                   </section>
-                </article>
-              );
-            })
+                );
+              })}
+
+              {isGuestRestricted && questions.length > 2 && (
+                <section className="paperview-guest-gate" aria-label="Unlock full past paper">
+                  <div className="paperview-guest-gate-copy">
+                    <AppIcon name="lock_open" size={22} />
+                    <div>
+                      <h2>{questions.length - 2} more questions in this paper</h2>
+                      <p>
+                        You are reading a 2-question guest preview. Sign in free to read all questions and model answers.
+                        Saved bookmarks and notes remain stored locally on this device.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="paperview-guest-gate-actions">
+                    <button
+                      type="button"
+                      className="paperview-guest-btn"
+                      onClick={onRequireAuth}
+                    >
+                      <AppIcon name="login" size={18} />
+                      <span>Sign in to unlock</span>
+                    </button>
+                    <button
+                      type="button"
+                      className="paperview-mode-btn"
+                      onClick={() => onNavigate('subjects')}
+                    >
+                      <AppIcon name="menu_book" size={18} />
+                      <span>Browse all courses</span>
+                    </button>
+                  </div>
+                </section>
+              )}
+            </div>
           )}
-        </div>
 
-        {/* Guest Mode Sign-In Prompt after 2-question preview */}
-        {requiresAuthentication && (
-          <div className="paperview-guest-cta">
-            <div className="paperview-guest-icon">
-              <AppIcon name="lock_open" size={40} />
+          <p className="paperview-shortcuts-hint">
+            Keyboard shortcuts: <kbd>J</kbd>/<kbd>K</kbd> next or previous question, <kbd>E</kbd> expand solutions, <kbd>B</kbd> bookmark, <kbd>N</kbd> notes, <kbd>F</kbd> focus mode.
+          </p>
+        </article>
+
+        <aside
+          className={`paperview-outline${showOutlineDrawer ? ' paperview-outline--open' : ''}`}
+          aria-label="Question outline"
+        >
+          <div className="paperview-outline-card">
+            <div className="paperview-outline-head">
+              <h2>Outline</h2>
+              {showOutlineDrawer && (
+                <button
+                  type="button"
+                  className="paperview-outline-close"
+                  onClick={() => setShowOutlineDrawer(false)}
+                  aria-label="Close question outline"
+                >
+                  <AppIcon name="close" size={18} />
+                </button>
+              )}
             </div>
-            <h3 className="paperview-guest-title">
-              Sign in for free to unlock all {questions.length} questions &amp; solutions
-            </h3>
-            <p className="paperview-guest-copy">
-              You are viewing a 2-question guest preview. Sign in to view the complete exam paper, save personal notes, and bookmark papers across devices.
-            </p>
-            <button type="button" className="btn-download" onClick={onRequireAuth}>
-              <AppIcon name="login" size={18} />
-              Sign In to Unlock Full Paper
-            </button>
+
+            {visibleQuestions.length > 0 && (
+              <>
+                <button
+                  type="button"
+                  className="paperview-outline-expand-all"
+                  onClick={toggleAllSolutions}
+                >
+                  <AppIcon name={allSolutionsExpanded ? 'visibility_off' : 'visibility'} size={16} />
+                  <span>{allSolutionsExpanded ? 'Collapse solutions' : 'Expand all solutions'}</span>
+                </button>
+
+                <ul className="paperview-outline-list">
+                  {visibleQuestions.map((q, idx) => (
+                    <li key={q.id}>
+                      <button
+                        type="button"
+                        className={`paperview-outline-btn-item${activeQuestionIdx === idx ? ' paperview-outline-btn-item--active' : ''}`}
+                        onClick={() => jumpToQuestion(idx)}
+                      >
+                        <span className="paperview-outline-num">{q.shortLabel}</span>
+                        <span className="paperview-outline-snippet">{q.outlineSnippet}</span>
+                        {q.shortMarks && <span className="paperview-outline-marks">{q.shortMarks}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </div>
-        )}
-
-        {/* Download & Report Problem Footer */}
-        <div className="paperview-download-footer">
-          <div className="paperview-footer-row">
-            <div>
-              <h4 className="paperview-footer-title">
-                Need an offline copy or spotted a typo?
-              </h4>
-              <p className="paperview-footer-copy">
-                Download or print this paper with its model answers, or report an error for moderator review.
-              </p>
-            </div>
-
-            <div className="paperview-footer-actions">
-              <button
-                type="button"
-                className="paperview-btn-secondary"
-                onClick={() => setReportModalOpen(true)}
-              >
-                <AppIcon name="flag" size={18} />
-                Report a problem
-              </button>
-              <button type="button" className="btn-download" onClick={handleDownload}>
-                <AppIcon name="download" size={18} />
-                Download / Print
-              </button>
-            </div>
-          </div>
-        </div>
+        </aside>
       </div>
 
-      {/* Report a Problem Modal */}
-      <Modal
-        isOpen={reportModalOpen}
-        onClose={() => setReportModalOpen(false)}
-        title="Report a Problem with This Paper"
-      >
-        <form onSubmit={handleReportSubmit}>
-          <p className="paperview-report-copy">
-            Let us know if a question is unclear, a model answer has an error, or a PDF link is broken for <strong>{paper.title}</strong>.
-          </p>
-          <textarea
-            aria-label="Describe the problem with this paper"
-            value={reportText}
-            onChange={(e) => setReportText(e.target.value)}
-            placeholder="Describe the issue (e.g., Question 2 option B formula typo)…"
-            rows={4}
-            required
-            className="paperview-report-textarea"
-          />
-          <div className="paperview-report-actions">
-            <button type="button" className="paperview-btn-secondary" onClick={() => setReportModalOpen(false)}>
-              Cancel
-            </button>
-            <button type="submit" className="btn-download">
-              Submit Report
-            </button>
+      {showScrollTop && (
+        <button
+          type="button"
+          className="btn-scroll-top"
+          onClick={() => window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })}
+          aria-label="Scroll to top of paper"
+        >
+          <AppIcon name="expand_less" size={22} />
+        </button>
+      )}
+
+      {reportModalOpen && (
+        <div
+          className="paperview-modal-backdrop"
+          role="presentation"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setReportModalOpen(false);
+          }}
+        >
+          <div
+            className="paperview-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="paperview-report-title"
+          >
+            <div className="paperview-modal-head">
+              <h2 id="paperview-report-title">Report an issue — {reportQuestionLabel}</h2>
+              <button
+                type="button"
+                className="paperview-outline-close"
+                onClick={() => setReportModalOpen(false)}
+                aria-label="Close report dialog"
+              >
+                <AppIcon name="close" size={18} />
+              </button>
+            </div>
+            <form onSubmit={handleSubmitReport} className="paperview-modal-form">
+              <label className="paperview-modal-label" htmlFor="paperview-report-type">
+                Issue category
+              </label>
+              <select
+                id="paperview-report-type"
+                className="paperview-modal-select"
+                value={reportType}
+                onChange={(e) => setReportType(e.target.value)}
+                aria-label="Issue category"
+              >
+                <option value="typo">Typo or missing text</option>
+                <option value="math_rendering">Math expression or diagram issue</option>
+                <option value="wrong_answer">Incorrect model answer</option>
+                <option value="missing_solution">Missing solution</option>
+                <option value="other">Other issue</option>
+              </select>
+
+              <label className="paperview-modal-label" htmlFor="paperview-report-details">
+                Details
+              </label>
+              <textarea
+                id="paperview-report-details"
+                className="paperview-modal-textarea"
+                rows={4}
+                value={reportDetails}
+                onChange={(e) => setReportDetails(e.target.value)}
+                placeholder="Describe what needs fixing or clarification…"
+                aria-label="Describe the issue in this past paper"
+              />
+
+              <div className="paperview-modal-actions">
+                <button
+                  type="button"
+                  className="paperview-mode-btn"
+                  onClick={() => setReportModalOpen(false)}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-submit-report">
+                  Submit report
+                </button>
+              </div>
+            </form>
           </div>
-        </form>
-      </Modal>
+        </div>
+      )}
     </div>
   );
 }

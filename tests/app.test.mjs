@@ -14,6 +14,16 @@ import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../src/utils/quiz
 import { getPaperKey, hasPaperIdentity } from '../src/utils/paperSelection.js';
 import { resolveSubjectFromRoute, getRouteSubjectCode, isPasswordRecoveryUrl } from '../src/utils/routeState.js';
 import { buildHomeSearchSuggestions, buildContinueStudyingItems, buildHomeStatistics, buildDepartmentSummaries } from '../src/utils/homeWorkspace.js';
+import {
+  DEPARTMENT_ICONS,
+  getDepartmentIcon,
+  ACADEMIC_LEVELS,
+  getCourseLevel,
+  formatLevelLabel,
+  filterSubjectsCatalog,
+  readReaderPrefs,
+  saveReaderPrefs
+} from '../src/utils/paperExplorer.js';
 import { DEFAULT_SUBJECTS } from '../src/constants/subjects.js';
 import { mergeRemoteActivity, getStudyStreak, getSemesterGpaHistory, getDueFlashcards, exportAllStudentData, getFlashcardsQueue, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard, reviewFlashcard, setStudentWorkspaceOwner, clearAllStudentData } from '../src/utils/studyTracker.js';
 import { getAnalyticsConsent, setAnalyticsConsent, disableAnalytics } from '../src/utils/analytics.js';
@@ -1686,6 +1696,32 @@ await runTest('Home workspace: unified search reuses fuzzy ranking and distingui
 
   const depts = buildDepartmentSummaries(DEFAULT_SUBJECTS);
   assert.ok(depts.some((d) => d.department === 'CS & IT' && d.courseCount > 0 && d.sampleCodes.includes('CSC101')));
+});
+
+await runTest('Paper explorer: department icons, levels, catalog filtering, and reader prefs', () => {
+  installMemoryStorage();
+  assert.equal(getDepartmentIcon('CS & IT'), DEPARTMENT_ICONS['CS & IT']);
+  assert.equal(getDepartmentIcon('Unknown Dept'), 'menu_book');
+
+  assert.deepEqual(ACADEMIC_LEVELS, ['All', '100', '200', '300', '400']);
+  assert.equal(getCourseLevel('CSC211'), '200');
+  assert.equal(getCourseLevel('MTH104'), '100');
+  assert.equal(getCourseLevel('GEN'), null);
+  assert.equal(formatLevelLabel('All'), 'All levels');
+  assert.equal(formatLevelLabel('300'), '300-level');
+
+  const catalog = [
+    { name: 'Programming Fundamentals', code: 'CSC101', department: 'CS & IT' },
+    { name: 'Data Structures & Algorithms', code: 'CSC211', department: 'CS & IT' },
+    { name: 'Calculus I', code: 'MTH104', department: 'Math' }
+  ];
+  assert.equal(filterSubjectsCatalog(catalog, { department: 'CS & IT', level: '200' }).length, 1);
+  assert.equal(filterSubjectsCatalog(catalog, { query: 'csc 211' })[0].code, 'CSC211');
+
+  assert.deepEqual(readReaderPrefs(), { zoom: 1, surface: 'default' });
+  assert.deepEqual(saveReaderPrefs({ zoom: 2.5, surface: 'warm' }), { zoom: 1.35, surface: 'warm' });
+  assert.deepEqual(saveReaderPrefs({ zoom: 0.4 }), { zoom: 0.85, surface: 'warm' });
+  assert.deepEqual(readReaderPrefs(), { zoom: 0.85, surface: 'warm' });
 });
 
 if (failed > 0) {

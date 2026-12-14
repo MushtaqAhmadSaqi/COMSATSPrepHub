@@ -13,7 +13,7 @@ import AppIcon from '../../components/ui/AppIcon';
 import './SubjectPapers.css';
 
 function readInitialSubjectFilters() {
-  const defaults = { exam: 'All', sem: 'All', year: 'All', teacher: 'All', sort: 'newest', q: '' };
+  const defaults = { exam: 'All', sem: 'All', year: 'All', teacher: 'All', sort: 'newest', q: '', view: 'list' };
   if (typeof window === 'undefined') return defaults;
   try {
     const p = routeParams();
@@ -23,7 +23,8 @@ function readInitialSubjectFilters() {
       year: p.get('year') || 'All',
       teacher: p.get('teacher') || 'All',
       sort: p.get('sort') || 'newest',
-      q: p.get('q') || ''
+      q: p.get('q') || '',
+      view: p.get('view') === 'card' ? 'card' : 'list'
     };
   } catch {
     return defaults;
@@ -42,13 +43,21 @@ export default function SubjectPapers({
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
 
-  // Filters, search, sorting & pagination
+  // Filters, search, sorting, view & pagination
   const [examFilter, setExamFilter] = useState(initialFilters.exam);
   const [semesterFilter, setSemesterFilter] = useState(initialFilters.sem);
   const [yearFilter, setYearFilter] = useState(initialFilters.year);
   const [teacherFilter, setTeacherFilter] = useState(initialFilters.teacher);
   const [sortBy, setSortBy] = useState(initialFilters.sort);
   const [searchText, setSearchText] = useState(initialFilters.q);
+  const [viewMode, setViewMode] = useState(initialFilters.view);
+  const [filtersOpen, setFiltersOpen] = useState(() => (
+    initialFilters.exam !== 'All' ||
+    initialFilters.sem !== 'All' ||
+    initialFilters.year !== 'All' ||
+    initialFilters.teacher !== 'All' ||
+    initialFilters.sort !== 'newest'
+  ));
   const [visibleCount, setVisibleCount] = useState(8);
   const [, setBookmarkTick] = useState(0);
 
@@ -108,8 +117,14 @@ export default function SubjectPapers({
     if (teacherFilter !== 'All') params.set('teacher', teacherFilter);
     if (sortBy !== 'newest') params.set('sort', sortBy);
     if (searchText.trim()) params.set('q', searchText.trim());
-    replaceRouteFilters('subject-papers', ['code', 'exam', 'sem', 'year', 'teacher', 'sort', 'q'], params, { code: subject?.code });
-  }, [subject?.code, examFilter, semesterFilter, yearFilter, teacherFilter, sortBy, searchText]);
+    if (viewMode === 'card') params.set('view', 'card');
+    replaceRouteFilters(
+      'subject-papers',
+      ['code', 'exam', 'sem', 'year', 'teacher', 'sort', 'q', 'view'],
+      params,
+      { code: subject?.code }
+    );
+  }, [subject?.code, examFilter, semesterFilter, yearFilter, teacherFilter, sortBy, searchText, viewMode]);
 
   const availableExamTypes = useMemo(() => {
     const terms = Array.from(
@@ -175,6 +190,25 @@ export default function SubjectPapers({
 
   const visiblePapers = filteredPapers.slice(0, visibleCount);
 
+  const secondaryFilterCount = [
+    examFilter !== 'All',
+    semesterFilter !== 'All',
+    yearFilter !== 'All',
+    teacherFilter !== 'All',
+    sortBy !== 'newest'
+  ].filter(Boolean).length;
+
+  const hasAnyFilter = Boolean(searchText.trim()) || secondaryFilterCount > 0;
+
+  const resetFilters = () => {
+    setExamFilter('All');
+    setSemesterFilter('All');
+    setYearFilter('All');
+    setTeacherFilter('All');
+    setSortBy('newest');
+    setSearchText('');
+  };
+
   const breadcrumbItems = [
     { label: 'Past Papers', onClick: onBack },
     { label: subject.code || subject.name }
@@ -215,113 +249,188 @@ export default function SubjectPapers({
             </span>
           )}
         />
-
-        <p className="papers-intro-description">
-          Browse previous examinations, filter by midterm or terminal session, bookmark papers for revision, or open a paper to study its model answers and generate a custom quiz.
-        </p>
       </header>
 
-      {/* Filters, Search & Sort Controls */}
-      <section
-        aria-label="Filter and sort past papers"
-        className="papers-filter-bar"
-      >
-        <div>
-          <label htmlFor="paper-search-input" className="papers-filter-label">
-            Search paper
-          </label>
-          <input
-            id="paper-search-input"
-            type="search"
-            spellCheck={false}
-            value={searchText}
-            onChange={(e) => setSearchText(e.target.value)}
-            placeholder="Search by exam, teacher (e.g. Dr. Naveed), or year…"
-            className="papers-filter-control"
-          />
+      {/* Search-first sticky/responsive filter bar */}
+      <section aria-label="Filter and sort past papers" className="papers-filter-shell">
+        <div className="papers-search-row">
+          <div className="papers-search-col">
+            <label htmlFor="paper-search-input" className="sr-only">
+              Search paper
+            </label>
+            <input
+              id="paper-search-input"
+              type="search"
+              spellCheck={false}
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search exam, teacher, or year…"
+              className="papers-filter-control"
+            />
+          </div>
+
+          <div className="papers-toolbar-actions">
+            <button
+              type="button"
+              className={`papers-filters-toggle${filtersOpen ? ' is-open' : ''}`}
+              aria-expanded={filtersOpen}
+              aria-controls="papers-secondary-filters"
+              onClick={() => setFiltersOpen((v) => !v)}
+            >
+              <AppIcon name="format_list_bulleted" size={16} />
+              <span>Filters</span>
+              {secondaryFilterCount > 0 && (
+                <span className="papers-filter-badge tabular-nums">{secondaryFilterCount}</span>
+              )}
+            </button>
+
+            <div className="papers-view-toggle" role="group" aria-label="Paper layout view">
+              <button
+                type="button"
+                className={`papers-view-btn${viewMode === 'list' ? ' is-active' : ''}`}
+                aria-pressed={viewMode === 'list'}
+                aria-label="List view"
+                onClick={() => setViewMode('list')}
+              >
+                <AppIcon name="format_list_bulleted" size={17} />
+              </button>
+              <button
+                type="button"
+                className={`papers-view-btn${viewMode === 'card' ? ' is-active' : ''}`}
+                aria-pressed={viewMode === 'card'}
+                aria-label="Card view"
+                onClick={() => setViewMode('card')}
+              >
+                <AppIcon name="grid_on" size={17} />
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div>
-          <label htmlFor="paper-exam-filter" className="papers-filter-label">
-            Exam Type
-          </label>
-          <select
-            id="paper-exam-filter"
-            value={examFilter}
-            onChange={(e) => setExamFilter(e.target.value)}
-            className="papers-filter-control"
-          >
-            {availableExamTypes.map((t) => (
-              <option key={t} value={t}>{t}</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="paper-semester-filter" className="papers-filter-label">
-            Semester
-          </label>
-          <select
-            id="paper-semester-filter"
-            value={semesterFilter}
-            onChange={(e) => setSemesterFilter(e.target.value)}
-            className="papers-filter-control"
-          >
-            {availableSemesters.map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="paper-year-filter" className="papers-filter-label">
-            Year
-          </label>
-          <select
-            id="paper-year-filter"
-            value={yearFilter}
-            onChange={(e) => setYearFilter(e.target.value)}
-            className="papers-filter-control"
-          >
-            {availableYears.map((y) => (
-              <option key={y} value={y}>{y}</option>
-            ))}
-          </select>
-        </div>
-
-        {availableTeachers.length > 2 && (
+        <div
+          id="papers-secondary-filters"
+          className={`papers-filter-bar${filtersOpen ? ' is-open' : ''}`}
+        >
           <div>
-            <label htmlFor="paper-teacher-filter" className="papers-filter-label">
-              Teacher / Instructor
+            <label htmlFor="paper-exam-filter" className="papers-filter-label">
+              Exam Type
             </label>
             <select
-              id="paper-teacher-filter"
-              value={teacherFilter}
-              onChange={(e) => setTeacherFilter(e.target.value)}
+              id="paper-exam-filter"
+              value={examFilter}
+              onChange={(e) => setExamFilter(e.target.value)}
               className="papers-filter-control"
             >
-              {availableTeachers.map((t) => (
+              {availableExamTypes.map((t) => (
                 <option key={t} value={t}>{t}</option>
               ))}
             </select>
           </div>
-        )}
 
-        <div>
-          <label htmlFor="paper-sort-select" className="papers-filter-label">
-            Sort By
-          </label>
-          <select
-            id="paper-sort-select"
-            value={sortBy}
-            onChange={(e) => setSortBy(e.target.value)}
-            className="papers-filter-control"
-          >
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-            <option value="title">Title (A–Z)</option>
-          </select>
+          <div>
+            <label htmlFor="paper-semester-filter" className="papers-filter-label">
+              Semester
+            </label>
+            <select
+              id="paper-semester-filter"
+              value={semesterFilter}
+              onChange={(e) => setSemesterFilter(e.target.value)}
+              className="papers-filter-control"
+            >
+              {availableSemesters.map((s) => (
+                <option key={s} value={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="paper-year-filter" className="papers-filter-label">
+              Year
+            </label>
+            <select
+              id="paper-year-filter"
+              value={yearFilter}
+              onChange={(e) => setYearFilter(e.target.value)}
+              className="papers-filter-control"
+            >
+              {availableYears.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </div>
+
+          {availableTeachers.length > 2 && (
+            <div>
+              <label htmlFor="paper-teacher-filter" className="papers-filter-label">
+                Teacher
+              </label>
+              <select
+                id="paper-teacher-filter"
+                value={teacherFilter}
+                onChange={(e) => setTeacherFilter(e.target.value)}
+                className="papers-filter-control"
+              >
+                {availableTeachers.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="paper-sort-select" className="papers-filter-label">
+              Sort By
+            </label>
+            <select
+              id="paper-sort-select"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value)}
+              className="papers-filter-control"
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="title">Title (A–Z)</option>
+            </select>
+          </div>
         </div>
+
+        {hasAnyFilter && (
+          <div className="papers-active-row" aria-label="Active paper filters">
+            {searchText.trim() && (
+              <button type="button" className="papers-active-chip" onClick={() => setSearchText('')}>
+                Search: &ldquo;{searchText.trim()}&rdquo;
+                <AppIcon name="close" size={14} />
+              </button>
+            )}
+            {examFilter !== 'All' && (
+              <button type="button" className="papers-active-chip" onClick={() => setExamFilter('All')}>
+                Exam: {examFilter}
+                <AppIcon name="close" size={14} />
+              </button>
+            )}
+            {semesterFilter !== 'All' && (
+              <button type="button" className="papers-active-chip" onClick={() => setSemesterFilter('All')}>
+                Semester: {semesterFilter}
+                <AppIcon name="close" size={14} />
+              </button>
+            )}
+            {yearFilter !== 'All' && (
+              <button type="button" className="papers-active-chip" onClick={() => setYearFilter('All')}>
+                Year: {yearFilter}
+                <AppIcon name="close" size={14} />
+              </button>
+            )}
+            {teacherFilter !== 'All' && (
+              <button type="button" className="papers-active-chip" onClick={() => setTeacherFilter('All')}>
+                Teacher: {teacherFilter}
+                <AppIcon name="close" size={14} />
+              </button>
+            )}
+            <button type="button" className="papers-reset-btn" onClick={resetFilters}>
+              Reset filters
+            </button>
+          </div>
+        )}
       </section>
 
       <div className="papers-section-heading">
@@ -352,13 +461,15 @@ export default function SubjectPapers({
         <EmptyState
           icon="find_in_page"
           title={`No matching papers found for ${subject.code}`}
-          description="Try clearing filters or contribute/request a past paper for this course."
-          actionLabel="Upload or Request Paper"
-          onAction={handleUploadRedirect}
+          description={hasAnyFilter
+            ? 'Try clearing active filters or searching a different keyword.'
+            : 'Contribute or request a past paper for this course.'}
+          actionLabel={hasAnyFilter ? 'Clear filters' : 'Upload or Request Paper'}
+          onAction={hasAnyFilter ? resetFilters : handleUploadRedirect}
         />
       ) : (
         <>
-          <div className="papers-list">
+          <div className={`papers-list${viewMode === 'card' ? ' papers-list--cards' : ''}`}>
             {visiblePapers.map((paper) => {
               const bookmarked = isPaperBookmarked(paper.id);
               return (
@@ -367,7 +478,7 @@ export default function SubjectPapers({
                   className="paper-item-card"
                 >
                   <div className="paper-item-icon" aria-hidden="true">
-                    <AppIcon name="description" size={24} />
+                    <AppIcon name="description" size={22} />
                   </div>
 
                   <div className="paper-item-copy">
@@ -384,7 +495,7 @@ export default function SubjectPapers({
 
                       {paper.isSample && (
                         <span className="paper-meta-detail" title="Clearly-labelled practice set, not a real exam">
-                          Sample practice set
+                          Sample set
                         </span>
                       )}
 

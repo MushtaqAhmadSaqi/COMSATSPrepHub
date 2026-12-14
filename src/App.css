@@ -78,3 +78,32 @@
 .main-motion-shell {
   width: 100%;
 }
+
+/* Reader Focus Mode (PaperView distraction-free reading) */
+html[data-reader-focus="true"] .header-sticky,
+html[data-reader-focus="true"] .mobile-bottom-nav,
+html[data-reader-focus="true"] .app-footer {
+  display: none !important;
+}
+
+html[data-reader-focus="true"] .main-content {
+  padding-top: 0.75rem;
+  padding-bottom: 2.5rem;
+}
+
+/* Print Stylesheet: hide global application chrome */
+@media print {
+  .header-sticky,
+  .mobile-bottom-nav,
+  .app-footer,
+  .cookie-notice,
+  .install-prompt,
+  .toast-container {
+    display: none !important;
+  }
+
+  .main-content {
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}

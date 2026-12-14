@@ -3,7 +3,13 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { fetchSubjectsFromSupabase, fetchAllPapersFromSupabase } from '../../services/papersService';
 import { DEPARTMENTS } from '../../constants/subjects';
-import { normalizeCourseCode, getPaperFacets, filterPapers } from '../../utils/paperSearch';
+import { getPaperFacets, filterPapers } from '../../utils/paperSearch';
+import {
+  ACADEMIC_LEVELS,
+  formatLevelLabel,
+  getDepartmentIcon,
+  filterSubjectsCatalog
+} from '../../utils/paperExplorer';
 import { SubjectCardSkeleton } from '../../components/ui/Skeleton';
 import EmptyState from '../../components/ui/EmptyState';
 import ErrorState from '../../components/ui/ErrorState';
@@ -16,14 +22,22 @@ function highlightMatch(text, query) {
   if (!query || !query.trim()) return text;
   const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp(`(${escaped})`, 'gi');
-  const parts = text.split(regex);
+  const parts = String(text).split(regex);
   return parts.map((part, i) =>
-    regex.test(part) ? (
+    i % 2 === 1 ? (
       <mark key={i} className="subject-match-mark">{part}</mark>
     ) : (
       part
     )
   );
+}
+
+function triggerSubjectViewTransition(e) {
+  if (typeof document === 'undefined') return;
+  document.querySelectorAll('[data-vt="subject-hero"]').forEach((el) => {
+    el.removeAttribute('data-vt');
+  });
+  e.currentTarget.setAttribute('data-vt', 'subject-hero');
 }
 
 /* ── Subject Card ── */
@@ -33,23 +47,18 @@ function SubjectCard({ subject, idx, searchQuery = '', onSelect }) {
       type="button"
       className="subject-card"
       onClick={(e) => {
-        if (typeof document !== 'undefined') {
-          document.querySelectorAll('[data-vt="subject-hero"]').forEach((el) => {
-            el.removeAttribute('data-vt');
-          });
-          e.currentTarget.setAttribute('data-vt', 'subject-hero');
-        }
+        triggerSubjectViewTransition(e);
         onSelect(subject);
       }}
       aria-label={`Browse ${subject.name} papers`}
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, delay: Math.min(idx * 0.02, 0.2) }}
+      transition={{ duration: 0.2, delay: Math.min(idx * 0.015, 0.16) }}
     >
       <div className="subject-card__top">
         <div className="subject-code mono-code" translate="no">{subject.code}</div>
         <span className="subject-card__icon">
-          <AppIcon name={subject.icon || 'menu_book'} size={20} />
+          <AppIcon name={subject.icon || getDepartmentIcon(subject.department)} size={20} />
         </span>
       </div>
       <div className="subject-name">{highlightMatch(subject.name, searchQuery)}</div>
@@ -64,8 +73,31 @@ function SubjectCard({ subject, idx, searchQuery = '', onSelect }) {
   );
 }
 
-/* ── Animated Department Chip ── */
-function DepartmentChip({ dept, isSelected, onClick }) {
+/* ── Subject Compact List Row ── */
+function SubjectListRow({ subject, searchQuery = '', onSelect }) {
+  return (
+    <button
+      type="button"
+      className="subjects-list-row"
+      onClick={(e) => {
+        triggerSubjectViewTransition(e);
+        onSelect(subject);
+      }}
+      aria-label={`Browse ${subject.name} papers`}
+    >
+      <span className="subjects-list-code mono-code" translate="no">{subject.code}</span>
+      <span className="subjects-list-main">
+        <span className="subjects-list-name">{highlightMatch(subject.name, searchQuery)}</span>
+        <span className="subjects-list-dept">{subject.department}</span>
+      </span>
+      <span className="subjects-list-count tabular-nums">{subject.papers} papers</span>
+      <AppIcon name="arrow_forward" size={18} className="subjects-list-arrow" />
+    </button>
+  );
+}
+
+/* ── Department Chip ── */
+function DepartmentChip({ dept, count, isSelected, onClick }) {
   return (
     <button
       type="button"
@@ -73,7 +105,11 @@ function DepartmentChip({ dept, isSelected, onClick }) {
       aria-pressed={isSelected}
       className={`department-chip ${isSelected ? 'selected' : ''}`}
     >
-      {dept}
+      <AppIcon name={getDepartmentIcon(dept)} size={16} />
+      <span>{dept}</span>
+      {typeof count === 'number' && (
+        <span className="department-chip__count tabular-nums">{count}</span>
+      )}
     </button>
   );
 }
@@ -125,24 +161,37 @@ function FacetSelect({ id, label, value, options, onChange }) {
 }
 
 function readInitialFilters() {
-  const defaults = { q: '', dept: 'All', examType: 'All', department: 'All', semester: 'All', year: 'All' };
+  const defaults = {
+    q: '',
+    dept: 'All',
+    level: 'All',
+    course: 'All',
+    examType: 'All',
+    department: 'All',
+    semester: 'All',
+    year: 'All',
+    view: 'card'
+  };
   if (typeof window === 'undefined') return defaults;
   try {
     const params = routeParams();
     return {
       q: params.get('q') || '',
       dept: params.get('dept') || 'All',
+      level: ACADEMIC_LEVELS.includes(params.get('level')) ? params.get('level') : 'All',
+      course: params.get('course') || 'All',
       examType: params.get('exam') || 'All',
       department: params.get('pdept') || 'All',
       semester: params.get('sem') || 'All',
-      year: params.get('year') || 'All'
+      year: params.get('year') || 'All',
+      view: params.get('view') === 'list' ? 'list' : 'card'
     };
   } catch {
     return defaults;
   }
 }
 
-const EMPTY_PAPER_FILTERS = { examType: 'All', department: 'All', semester: 'All', year: 'All' };
+const EMPTY_PAPER_FILTERS = { examType: 'All', department: 'All', semester: 'All', year: 'All', course: 'All' };
 const PAPERS_PAGE_SIZE = 12;
 
 export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () => {} }) {
@@ -153,6 +202,9 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
   const [searchQuery, setSearchQuery] = useState(initialState.q);
   const [debouncedQuery, setDebouncedQuery] = useState(() => initialState.q.trim());
   const [selectedDept, setSelectedDept] = useState(initialState.dept);
+  const [selectedLevel, setSelectedLevel] = useState(initialState.level);
+  const [viewMode, setViewMode] = useState(initialState.view);
+  const [paperExplorerOpen, setPaperExplorerOpen] = useState(false);
 
   const [allPapers, setAllPapers] = useState([]);
   const [papersLoading, setPapersLoading] = useState(false);
@@ -162,7 +214,8 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
     examType: initialState.examType,
     department: initialState.department,
     semester: initialState.semester,
-    year: initialState.year
+    year: initialState.year,
+    course: initialState.course
   });
   const [visiblePapers, setVisiblePapers] = useState(PAPERS_PAGE_SIZE);
 
@@ -180,12 +233,19 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
     const params = new URLSearchParams();
     if (debouncedQuery) params.set('q', debouncedQuery);
     if (selectedDept !== 'All') params.set('dept', selectedDept);
+    if (selectedLevel !== 'All') params.set('level', selectedLevel);
+    if (paperFilters.course !== 'All') params.set('course', paperFilters.course);
     if (paperFilters.examType !== 'All') params.set('exam', paperFilters.examType);
     if (paperFilters.department !== 'All') params.set('pdept', paperFilters.department);
     if (paperFilters.semester !== 'All') params.set('sem', paperFilters.semester);
     if (paperFilters.year !== 'All') params.set('year', paperFilters.year);
-    replaceRouteFilters('subjects', ['q', 'dept', 'exam', 'pdept', 'sem', 'year'], params);
-  }, [debouncedQuery, selectedDept, paperFilters]);
+    if (viewMode === 'list') params.set('view', 'list');
+    replaceRouteFilters(
+      'subjects',
+      ['q', 'dept', 'level', 'course', 'exam', 'pdept', 'sem', 'year', 'view'],
+      params
+    );
+  }, [debouncedQuery, selectedDept, selectedLevel, paperFilters, viewMode]);
 
   const loadSubjects = async () => {
     setLoading(true);
@@ -220,9 +280,9 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
 
   const activePaperFilters = Object.entries(paperFilters).filter(([, value]) => value !== 'All');
   const hasPaperFilters = activePaperFilters.length > 0;
-  const shouldShowPaperResults = debouncedQuery.length > 0 || hasPaperFilters;
+  const shouldShowPaperResults = debouncedQuery.length > 0 || hasPaperFilters || paperExplorerOpen;
 
-  // Load the full paper library once a search or paper facet filter is active
+  // Load the full paper library once a search, paper facet, or explorer panel is active
   useEffect(() => {
     if (shouldShowPaperResults && !papersLoaded && !papersLoading) {
       loadAllPapers();
@@ -235,25 +295,51 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
 
   const facets = useMemo(() => getPaperFacets(allPapers), [allPapers]);
 
+  const courseOptions = useMemo(() => {
+    const codes = new Set();
+    subjects.forEach((s) => { if (s?.code) codes.add(String(s.code).toUpperCase()); });
+    allPapers.forEach((p) => { if (p?.subjectCode) codes.add(String(p.subjectCode).toUpperCase()); });
+    return Array.from(codes).sort();
+  }, [subjects, allPapers]);
+
+  const deptCounts = useMemo(() => {
+    const map = new Map([['All', subjects.length]]);
+    subjects.forEach((s) => {
+      if (s?.department) map.set(s.department, (map.get(s.department) || 0) + 1);
+    });
+    return map;
+  }, [subjects]);
+
   const paperResults = useMemo(() => {
     if (!shouldShowPaperResults) return [];
-    return filterPapers(allPapers, { query: debouncedQuery, ...paperFilters });
+    const base = filterPapers(allPapers, {
+      query: debouncedQuery,
+      examType: paperFilters.examType,
+      department: paperFilters.department,
+      semester: paperFilters.semester,
+      year: paperFilters.year
+    });
+    if (paperFilters.course === 'All') return base;
+    return base.filter(
+      (p) => String(p.subjectCode || '').toUpperCase() === paperFilters.course.toUpperCase()
+    );
   }, [allPapers, shouldShowPaperResults, debouncedQuery, paperFilters]);
 
-  const filtered = subjects.filter((s) => {
-    const matchesDept = selectedDept === 'All' || s.department === selectedDept;
-    const q = debouncedQuery.toLowerCase();
-    const normalized = normalizeCourseCode(debouncedQuery);
-    const matchesQuery =
-      !q ||
-      s.name.toLowerCase().includes(q) ||
-      s.code.toLowerCase().includes(q) ||
-      (normalized && normalizeCourseCode(s.code).includes(normalized)) ||
-      s.department.toLowerCase().includes(q);
-    return matchesDept && matchesQuery;
-  });
+  const filtered = useMemo(
+    () => filterSubjectsCatalog(subjects, {
+      query: debouncedQuery,
+      department: selectedDept,
+      level: selectedLevel
+    }),
+    [subjects, debouncedQuery, selectedDept, selectedLevel]
+  );
 
-  const hasActiveFilters = selectedDept !== 'All';
+  const filteredPaperTotal = useMemo(
+    () => filtered.reduce((sum, s) => sum + (Number(s?.papers) || 0), 0),
+    [filtered]
+  );
+
+  const hasActiveFilters = selectedDept !== 'All' || selectedLevel !== 'All';
   const hasSearch = debouncedQuery.length > 0;
   const showingSamples = paperResults.some((paper) => paper.isSample);
 
@@ -266,9 +352,11 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
   const clearEverything = () => {
     clearSearch();
     setSelectedDept('All');
+    setSelectedLevel('All');
   };
 
   const paperFilterLabels = {
+    course: 'Course',
     examType: 'Exam type',
     department: 'Department',
     semester: 'Semester',
@@ -283,38 +371,79 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
       transition={{ duration: 0.25 }}
     >
       <PageHeader
-        badge="Live catalog"
-        title="Browse All Subjects"
-        subtitle="Search every past paper by course code, title, or teacher, or pick a subject to browse its full library."
+        title="Browse Past Papers & Courses"
+        subtitle="Search by course code, title, or instructor, filter by department and level, or switch between card and list views."
       />
 
-      {/* Filter tabs and search */}
+      {/* Sticky responsive discovery toolbar */}
       <div className="subjects-filter-panel">
-        <label className="subjects-search-label" htmlFor="subject-search">
-          Search subjects &amp; past papers
-        </label>
-        <div className="subjects-search-wrapper">
-          <input
-            id="subject-search"
-            type="search"
-            spellCheck={false}
-            autoComplete="off"
-            className="subjects-search-bar"
-            placeholder='Try "CSC211", "Calculus", or a teacher name'
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search subjects and past papers"
-          />
-          {searchQuery && (
+        <div className="subjects-toolbar-top">
+          <div className="subjects-search-col">
+            <label className="subjects-search-label" htmlFor="subject-search">
+              Search courses &amp; past papers
+            </label>
+            <div className="subjects-search-wrapper">
+              <input
+                id="subject-search"
+                type="search"
+                spellCheck={false}
+                autoComplete="off"
+                className="subjects-search-bar"
+                placeholder='Try "CSC211", "Calculus", or a teacher name'
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search subjects and past papers"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  className="subjects-search-clear-btn"
+                  onClick={clearSearch}
+                  aria-label="Clear search"
+                >
+                  <AppIcon name="close" size={18} />
+                </button>
+              )}
+            </div>
+          </div>
+
+          <div className="subjects-toolbar-actions">
             <button
               type="button"
-              className="subjects-search-clear-btn"
-              onClick={clearSearch}
-              aria-label="Clear search"
+              className={`subjects-explorer-toggle${shouldShowPaperResults ? ' is-open' : ''}`}
+              aria-expanded={shouldShowPaperResults}
+              onClick={() => setPaperExplorerOpen((v) => !v)}
             >
-              <AppIcon name="close" size={18} />
+              <AppIcon name="description" size={18} />
+              <span>Paper filters</span>
+              {activePaperFilters.length > 0 && (
+                <span className="subjects-badge-count tabular-nums">{activePaperFilters.length}</span>
+              )}
             </button>
-          )}
+
+            <div className="subjects-view-toggle" role="group" aria-label="Display view">
+              <button
+                type="button"
+                className={`subjects-view-btn${viewMode === 'card' ? ' is-active' : ''}`}
+                aria-pressed={viewMode === 'card'}
+                onClick={() => setViewMode('card')}
+                aria-label="Card view"
+              >
+                <AppIcon name="grid_on" size={17} />
+                <span>Cards</span>
+              </button>
+              <button
+                type="button"
+                className={`subjects-view-btn${viewMode === 'list' ? ' is-active' : ''}`}
+                aria-pressed={viewMode === 'list'}
+                onClick={() => setViewMode('list')}
+                aria-label="List view"
+              >
+                <AppIcon name="format_list_bulleted" size={17} />
+                <span>List</span>
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="subjects-filter-row">
@@ -323,16 +452,34 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
               <DepartmentChip
                 key={dept}
                 dept={dept}
+                count={deptCounts.get(dept) ?? 0}
                 isSelected={selectedDept === dept}
                 onClick={() => setSelectedDept(dept)}
               />
             ))}
           </div>
-          {(hasActiveFilters || hasSearch || hasPaperFilters) && (
-            <button type="button" className="clear-filters-btn" onClick={clearEverything}>
-              Clear all
-            </button>
-          )}
+
+          <div className="subjects-level-row">
+            <div className="subjects-level-chips" role="group" aria-label="Filter subjects by academic level">
+              {ACADEMIC_LEVELS.map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  className={`level-chip${selectedLevel === level ? ' selected' : ''}`}
+                  aria-pressed={selectedLevel === level}
+                  onClick={() => setSelectedLevel(level)}
+                >
+                  {formatLevelLabel(level)}
+                </button>
+              ))}
+            </div>
+
+            {(hasActiveFilters || hasSearch || hasPaperFilters) && (
+              <button type="button" className="clear-filters-btn" onClick={clearEverything}>
+                Clear all
+              </button>
+            )}
+          </div>
         </div>
 
         {(hasActiveFilters || hasSearch || hasPaperFilters) && (
@@ -344,9 +491,15 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
                 <AppIcon name="close" size={16} />
               </button>
             )}
-            {hasActiveFilters && (
+            {selectedDept !== 'All' && (
               <button type="button" className="active-filter-chip" onClick={() => setSelectedDept('All')}>
-                Subject department: {selectedDept}
+                Department: {selectedDept}
+                <AppIcon name="close" size={16} />
+              </button>
+            )}
+            {selectedLevel !== 'All' && (
+              <button type="button" className="active-filter-chip" onClick={() => setSelectedLevel('All')}>
+                Level: {formatLevelLabel(selectedLevel)}
                 <AppIcon name="close" size={16} />
               </button>
             )}
@@ -365,13 +518,13 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
         )}
       </div>
 
-      {/* ── Global past-paper results (while searching or facet filtering) ── */}
+      {/* ── Global past-paper results ── */}
       {shouldShowPaperResults && (
         <section className="paper-results-panel" aria-label="Past paper search results">
           <div className="paper-results-heading">
             <h2 className="paper-results-title">
               <AppIcon name="description" size={20} />
-              Past papers
+              Past papers explorer
             </h2>
             <p className="subjects-result-count tabular-nums" aria-live="polite">
               {papersLoading
@@ -390,17 +543,16 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
             </div>
           ) : papersError ? (
             <ErrorState message={papersError} onRetry={loadAllPapers} />
-          ) : paperResults.length === 0 ? (
-            <EmptyState
-              icon="search_off"
-              title="No papers match this search"
-              description="Try a course code like CSC211, remove a filter, or check the spelling."
-              actionLabel="Clear filters"
-              onAction={() => setPaperFilters(EMPTY_PAPER_FILTERS)}
-            />
           ) : (
             <>
               <div className="paper-facet-selects" role="group" aria-label="Filter paper results">
+                <FacetSelect
+                  id="paper-facet-course"
+                  label="Course"
+                  value={paperFilters.course}
+                  options={courseOptions}
+                  onChange={(value) => setPaperFilters((prev) => ({ ...prev, course: value }))}
+                />
                 <FacetSelect
                   id="paper-facet-exam"
                   label="Exam type"
@@ -431,27 +583,81 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
                 />
               </div>
 
-              {showingSamples && (
-                <p className="paper-sample-note">
-                  <AppIcon name="info" size={16} />
-                  Sample practice sets are shown when the live library is unavailable. They are clearly labelled and never imitate a real exam.
-                </p>
-              )}
+              {paperResults.length === 0 ? (
+                <EmptyState
+                  icon="search_off"
+                  title="No papers match this search"
+                  description="Try a course code like CSC211, remove a filter, or check the spelling."
+                  actionLabel="Clear filters"
+                  onAction={() => setPaperFilters(EMPTY_PAPER_FILTERS)}
+                />
+              ) : (
+                <>
+                  {showingSamples && (
+                    <p className="paper-sample-note">
+                      <AppIcon name="info" size={16} />
+                      Sample practice sets are shown when the live library is unavailable. They are clearly labelled and never imitate a real exam.
+                    </p>
+                  )}
 
-              <div className="paper-results-grid">
-                {paperResults.slice(0, visiblePapers).map((paper) => (
-                  <PaperResultCard key={paper.id} paper={paper} onOpen={onViewPaper} />
-                ))}
-              </div>
+                  {viewMode === 'list' ? (
+                    <div className="paper-results-table-wrap" role="region" aria-label="Past papers table" tabIndex={0}>
+                      <table className="paper-results-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Course</th>
+                            <th scope="col">Paper</th>
+                            <th scope="col">Term</th>
+                            <th scope="col">Year</th>
+                            <th scope="col">Instructor</th>
+                            <th scope="col">Action</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {paperResults.slice(0, visiblePapers).map((paper) => (
+                            <tr key={paper.id}>
+                              <td>
+                                <span className="subject-code mono-code" translate="no">{paper.subjectCode || 'Paper'}</span>
+                              </td>
+                              <td className="paper-table-title">
+                                <span>{paper.title}</span>
+                                {paper.isSample && <span className="paper-sample-badge">Sample</span>}
+                              </td>
+                              <td>{[paper.term, paper.semester].filter(Boolean).join(' · ') || 'Exam'}</td>
+                              <td className="tabular-nums">{paper.year || '—'}</td>
+                              <td>{paper.instructorName || 'COMSATS Faculty'}</td>
+                              <td>
+                                <button
+                                  type="button"
+                                  className="paper-table-open-btn"
+                                  onClick={() => onViewPaper(paper)}
+                                >
+                                  Open
+                                </button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <div className="paper-results-grid">
+                      {paperResults.slice(0, visiblePapers).map((paper) => (
+                        <PaperResultCard key={paper.id} paper={paper} onOpen={onViewPaper} />
+                      ))}
+                    </div>
+                  )}
 
-              {paperResults.length > visiblePapers && (
-                <button
-                  type="button"
-                  className="paper-results-more"
-                  onClick={() => setVisiblePapers((count) => count + PAPERS_PAGE_SIZE)}
-                >
-                  Show more papers ({paperResults.length - visiblePapers} remaining)
-                </button>
+                  {paperResults.length > visiblePapers && (
+                    <button
+                      type="button"
+                      className="paper-results-more"
+                      onClick={() => setVisiblePapers((count) => count + PAPERS_PAGE_SIZE)}
+                    >
+                      Show more papers ({paperResults.length - visiblePapers} remaining)
+                    </button>
+                  )}
+                </>
               )}
             </>
           )}
@@ -459,14 +665,18 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
       )}
 
       {/* ── Subject catalog ── */}
-      {shouldShowPaperResults && <h2 className="subjects-section-title">Matching subjects</h2>}
-      <p className="subjects-result-count subjects-catalog-count tabular-nums" aria-live="polite">
-        {loading
-          ? 'Loading subjects…'
-          : filtered.length === 0 && hasSearch
-            ? `No subjects match "${debouncedQuery}"`
-            : `${filtered.length} ${filtered.length === 1 ? 'subject' : 'subjects'}`}
-      </p>
+      <div className="subjects-catalog-header">
+        <h2 className="subjects-section-title">
+          {shouldShowPaperResults ? 'Matching courses' : 'Courses by department'}
+        </h2>
+        <p className="subjects-result-count subjects-catalog-count tabular-nums" aria-live="polite">
+          {loading
+            ? 'Loading subjects…'
+            : filtered.length === 0 && hasSearch
+              ? `No courses match "${debouncedQuery}"`
+              : `${filtered.length} ${filtered.length === 1 ? 'course' : 'courses'} · ${filteredPaperTotal} papers`}
+        </p>
+      </div>
 
       {loading ? (
         <div className="subjects-grid" aria-busy="true" aria-label="Loading subjects">
@@ -484,6 +694,17 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
           actionLabel="Reset Filters"
           onAction={clearEverything}
         />
+      ) : viewMode === 'list' ? (
+        <div className="subjects-list" role="list" aria-label="Course catalog list">
+          {filtered.map((subj) => (
+            <SubjectListRow
+              key={subj.code}
+              subject={subj}
+              searchQuery={debouncedQuery}
+              onSelect={onSelectSubject}
+            />
+          ))}
+        </div>
       ) : (
         <motion.div
           className="subjects-grid"

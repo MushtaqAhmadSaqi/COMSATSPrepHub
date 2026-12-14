@@ -9,6 +9,7 @@
   color: var(--text);
   word-break: break-word;
   max-width: 100%;
+  overflow-x: clip;
 }
 
 /* ─────────────────────────────────────────────────────────────
@@ -182,7 +183,8 @@
 }
 
 .table-scroll-container:focus-visible,
-.diagram-box:focus-visible,
+.math-display-container:focus-visible,
+.mermaid-svg-container:focus-visible,
 .code-content:focus-visible,
 .btn-copy-code:focus-visible {
   outline: 2px solid var(--brand);
@@ -277,12 +279,15 @@
 .btn-copy-code {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.3rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   background: rgba(255, 255, 255, 0.08);
   color: var(--code-text);
   border: none;
   border-radius: 6px;
-  padding: 0.25rem 0.6rem;
+  padding: 0.35rem 0.75rem;
   font-size: var(--fs-data);
   font-weight: 600;
   cursor: pointer;
@@ -571,5 +576,37 @@ html.dark .math-note-callout {
   .math-step-heading {
     font-size: var(--fs-body);
     gap: 0.5rem;
+  }
+}
+
+/* Urdu & RTL Math Isolation */
+.urdu-text,
+[dir="rtl"] .math-text-container {
+  direction: rtl;
+  text-align: right;
+  font-family: var(--font-urdu);
+  line-height: 2;
+}
+
+.urdu-text .katex,
+.urdu-text .math-display-container,
+[dir="rtl"] .katex,
+[dir="rtl"] .math-display-container {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+@media print {
+  .math-display-container,
+  .table-scroll-container,
+  .diagram-box,
+  .code-block-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    overflow: visible;
+  }
+
+  .btn-copy-code {
+    display: none;
   }
 }

@@ -1,5 +1,43 @@
 # UI upgrade progress
 
+## Phase 5 · Past papers explorer & reader, 14 December 2026
+
+**Implemented locally. Phase 6 awaits approval.** Upgraded the complete department discovery, past-paper explorer, signature reader workspace, and mathematical/diagram rendering accessibility on top of the Phase 2–4 design system without modifying academic data, mathematical expressions, or security parsers. No new runtime dependencies, schema edits, or deployment.
+
+### Decisions and affected files
+
+| Area | Summary and files |
+| --- | --- |
+| Explorer helpers & prefs | Added `src/utils/paperExplorer.js` (`DEPARTMENT_ICONS`, `getDepartmentIcon`, `ACADEMIC_LEVELS`, `getCourseLevel`, `formatLevelLabel`, `filterSubjectsCatalog`, `readReaderPrefs`, `saveReaderPrefs`) for department icons, 100–400 course level filtering, and persistent Warm Paper + zoom (`85%`–`135%`) settings in `pph_reader_prefs`. |
+| Department & subject discovery | Rewrote `src/pages/Subjects/Subjects.{jsx,css}` with `PageHeader`, a sticky `>= 768px` filter toolbar, department chips with icons and course counts, academic level filter chips, active filter chips, Card/List layout toggle with `>= 44px` targets (`--target-size`), and a URL-synchronized 5-facet global papers explorer (`Course`, `Exam type`, `Department`, `Semester`, `Year`) with card and table views. |
+| Course paper discovery | Rewrote `src/pages/SubjectPapers/SubjectPapers.{jsx,css}` with a search-first toolbar, collapsible mobile secondary filters (`Filters`), List/Card layout toggle, URL-synchronized filters (`exam`, `sem`, `year`, `teacher`, `sort`, `q`, `view`), result counts, active filter reset chips, and touch-safe `Breadcrumbs` links (`min-width: 2.75rem` in `src/components/Breadcrumbs/Breadcrumbs.css`). |
+| Signature past paper reader | Rewrote `src/pages/PaperView/PaperView.{jsx,css}` around a `56rem` sheet (`65ch` prose measure) with a single `<h1>` real paper title, compact inline metadata strip, contextual `Breadcrumbs`, collapsible mobile tools drawer, tactile `--shadow-inset` font zoom controls that remain active at mobile widths, Warm Paper surface mode (`--paper-surface` / `--paper-ink`), Focus Mode (`html[data-reader-focus="true"]` with cleanup and `Escape` exit), desktop sticky and mobile toggleable Question Outline jump navigation, optional `hint` and solution disclosures, device-local bookmarks (`Boolean(res?.bookmarked)`) and notes, moderation reporting (`await sync` + `result.ok`), and clean `@media print` styling. |
+| App shell & MathText accessibility | Added Focus Mode shell hiding and global `@media print` chrome suppression in `src/App.css`. Added `tabIndex={0}` to `.math-display-container` and `.mermaid-svg-container` in `src/components/MathText/MathText.jsx`, plus `overflow-x: clip`, `:focus-visible` outlines, `44px` `.btn-copy-code` targets, Urdu/RTL KaTeX isolation (`direction: ltr; unicode-bidi: isolate;`), and print page-break containment in `src/components/MathText/MathText.css`. Preserved KaTeX (`trust: false`, `maxSize: 10`, `maxExpand: 1000`, `throwOnError: true`) and Mermaid (`securityLevel: 'strict'`) security rules. |
+| Regression & browser suites | Extended `tests/app.test.mjs` with `Paper explorer` unit checks, added `tests/ui-papers.test.jsx` (registered in `vitest.config.js`) covering explorer filtering, Warm Paper, zoom, Focus Mode, Outline, `scripts/sample-paper.json`, matrices, fractions, integrals, `cases`, tables, strict Mermaid diagrams, code blocks, malformed LaTeX fallback, and Urdu RTL + math; added `tests/ui-papers-audit.mjs` wired via `UI_AUDIT_PAPERS=1` in `tests/.ui-audit-browser.mjs`. |
+
+### Bundle & 360 px mobile geometry comparison
+
+| Metric | Phase 5 Before | Phase 5 After | Budget / Target |
+| --- | ---: | ---: | ---: |
+| Entry CSS gzip | — | 13.10 kB | ≤14.0 kB |
+| HTML-linked total gzip (5 files) | — | 195.80 kB | ≤205.0 kB |
+| `subject-papers` first `.btn-bookmark-paper` top (360 px) | 1023 px | 462 px | <700 px |
+| `paper-view` `<h1>` count (360 px) | 0 | 1 | 1 |
+| `paper-view` first `.paperview-question-card` top (360 px) | 1438 px | 476 px | <760 px |
+
+### Verification
+
+- `npm run lint` passed across client files, API files, scripts, syntax checks, and SQL migrations.
+- `npm test` (`node tests/app.test.mjs`): all 84 test suites passed.
+- `npm run test:security`: all 6 test files (30 tests) passed.
+- Vitest UI suites (`tests/ui-foundation.test.jsx`, `tests/ui-home.test.jsx`, `tests/ui-papers.test.jsx`): all tests passed (verified before final docs update and re-run below).
+- Chrome production-preview audits against `http://127.0.0.1:4173`:
+  - `UI_AUDIT_PAPERS=1`: 35/35 checks passed across light/dark at `360`, `390`, `768`, `1280`, and `1536 px`, plus URL filter persistence, Warm Paper + mobile zoom scaling, Focus mode + Outline jump + `Escape`, wide math scroll isolation, and print media checks (33 screenshots captured in `docs/v2/phase-05/after/`).
+  - `UI_AUDIT_NAV=1`: 22/22 checks passed (including contextual paper breadcrumbs).
+  - `UI_AUDIT_COMPARE=1`: 70/70 baseline checks passed.
+  - `UI_AUDIT_GUEST=1`: 43/43 guest workflow checks passed.
+- Visual captures compared between `docs/v2/phase-05/before/` (`before` baseline: 30/30 checks, 30 PNGs) and `docs/v2/phase-05/after/`.
+
 ## Phase 4 · Home & landing experience, 14 December 2026
 
 **Implemented locally. Phase 5 awaits approval.** Redesigned the COMSATSPrepHub Home and landing experience on top of the Phase 2–3 design system (`src/index.css`, `DESIGN.md`) and navigation shell. Started from `aeecbbd`. No new runtime dependencies, schema edits, or deployment.
