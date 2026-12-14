@@ -1,9 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { fetchSubjectsFromSupabase } from '../../services/papersService';
 import { generateQuizWithGemini } from '../../services/aiQuizService';
 import { recordQuizAttempt, getStudentPrefs, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard } from '../../utils/studyTracker';
 import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../../utils/quizSession';
+import { resolveQuizSource, buildQuizAnalytics } from '../../utils/quizProvenance';
+import { getDepartmentIcon } from '../../utils/paperExplorer';
 import { fireConfetti } from '../../utils/confetti';
 import { useToast } from '../../utils/toast';
 import { SubjectCardSkeleton } from '../../components/ui/Skeleton';
@@ -36,12 +38,26 @@ function buildStepByStepExplanation(q, lang = 'en') {
 }
 
 /* ── Animated Option Button ── */
-function AnimatedOption({ letter, opt, index, selectedOption, revealed, correct, onClick, disabled }) {
+function AnimatedOption({ letter, opt, index, selectedOption, revealed, showFeedback, correct, onClick, disabled }) {
+  const isSelected = selectedOption === index;
+  const isLockedSelected = revealed && !showFeedback && isSelected;
   let optionClass = 'quiz-option-btn';
-  if (selectedOption === index) optionClass += ' selected';
-  if (revealed) {
+  if (isSelected) optionClass += ' selected';
+  if (isLockedSelected) optionClass += ' locked';
+  if (showFeedback) {
     if (index === correct) optionClass += ' correct';
-    else if (selectedOption === index) optionClass += ' incorrect';
+    else if (isSelected) optionClass += ' incorrect';
+  }
+
+  let stateTag = null;
+  if (showFeedback && index === correct) {
+    stateTag = 'Correct';
+  } else if (showFeedback && isSelected && index !== correct) {
+    stateTag = 'Incorrect';
+  } else if (isLockedSelected) {
+    stateTag = 'Recorded';
+  } else if (isSelected && !revealed) {
+    stateTag = 'Selected';
   }
 
   return (
@@ -51,29 +67,36 @@ function AnimatedOption({ letter, opt, index, selectedOption, revealed, correct,
       className={optionClass}
       onClick={() => !revealed && onClick(index)}
       disabled={disabled}
-      aria-pressed={selectedOption === index}
+      aria-pressed={isSelected}
       initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.2, delay: index * 0.04 }}
     >
       <span className="quiz-option-letter mono-code">{letter}</span>
       <span className="quiz-option-text">{opt}</span>
-      {revealed && index === correct && (
+      {stateTag && (
+        <span className="quiz-option-state-tag">{stateTag}</span>
+      )}
+      {isLockedSelected && (
+        <AppIcon name="lock" size={18} className="quiz-opt-icon quiz-opt-icon--locked" />
+      )}
+      {showFeedback && index === correct && (
         <AppIcon name="check_circle" size={20} className="quiz-opt-icon quiz-opt-icon--correct" />
       )}
-      {revealed && selectedOption === index && index !== correct && (
+      {showFeedback && isSelected && index !== correct && (
         <AppIcon name="cancel" size={20} className="quiz-opt-icon quiz-opt-icon--incorrect" />
       )}
     </motion.button>
   );
 }
 
-export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) {
+export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, preferredLang }) {
   const [step, setStep] = useState('select');
   const [subjects, setSubjects] = useState([]);
   const [subjectsLoading, setSubjectsLoading] = useState(true);
   const [subjectsError, setSubjectsError] = useState(null);
   const [selectedSubject, setSelectedSubject] = useState(null);
+  const [selectedDepartment, setSelectedDepartment] = useState('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [difficulty, setDifficulty] = useState('Medium');
   const [numQuestions, setNumQuestions] = useState(10);
@@ -87,13 +110,14 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
   const [streak, setStreak] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [showStepByStep, setShowStepByStep] = useState(false);
-  const [explainLang, setExplainLang] = useState(() => getStudentPrefs().lang || 'en');
+  const [explainLang, setExplainLang] = useState(() => preferredLang || getStudentPrefs().lang || 'en');
   const [markedForReview, setMarkedForReview] = useState({});
   const [userAnswers, setUserAnswers] = useState({});
   const [error, setError] = useState('');
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(null);
+  const [reviewFilter, setReviewFilter] = useState('all');
   const [revisionIds, setRevisionIds] = useState(() => getRevisionDeckIds());
 
   const toast = useToast();
@@ -102,7 +126,17 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
   const finishQuizRef = useRef(() => {});
   const startedAtRef = useRef(null);
   const navigatorRef = useRef(null);
+  const generateAbortRef = useRef(null);
   const score = scoreAnswers(userAnswers);
+  const isExamMode = quizMode === 'timed';
+
+  useEffect(() => {
+    if (preferredLang) {
+      setExplainLang(preferredLang);
+    }
+  }, [preferredLang]);
+
+  useEffect(() => () => generateAbortRef.current?.abort(), []);
 
   // Distraction-free exam mode: hide the site chrome only while a timed exam runs
   useEffect(() => {
@@ -130,12 +164,18 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
     loadSubjects();
   }, []);
 
-  // Timer countdown when in timed mode
-  const filteredSubjects = subjects.filter(
-    (s) =>
-      s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      s.code.toLowerCase().includes(searchQuery.toLowerCase())
-  );
+  const departments = useMemo(() => {
+    const unique = Array.from(new Set(subjects.map((s) => s.department).filter(Boolean)));
+    return ['All', ...unique];
+  }, [subjects]);
+
+  const filteredSubjects = subjects.filter((s) => {
+    if (selectedDepartment !== 'All' && s.department !== selectedDepartment) {
+      return false;
+    }
+    const q = searchQuery.toLowerCase();
+    return s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q);
+  });
 
   const handleSelectSubject = (subject) => {
     setSelectedSubject(subject);
@@ -152,6 +192,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
     setShowStepByStep(false);
     setMarkedForReview({});
     setUserAnswers({});
+    setReviewFilter('all');
     setConfirmExit(false);
     setConfirmFinish(false);
     setElapsedSec(null);
@@ -165,6 +206,9 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
 
   const handleGenerateQuiz = async () => {
     if (!selectedSubject) return;
+    generateAbortRef.current?.abort();
+    const controller = new AbortController();
+    generateAbortRef.current = controller;
     setStep('loading');
     setError('');
     try {
@@ -172,13 +216,26 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
         subject: selectedSubject.name,
         subjectCode: selectedSubject.code,
         numQuestions,
-        difficulty
+        difficulty,
+        signal: controller.signal
       });
-      startQuizWithQuestions(generatedQuestions);
+      if (!controller.signal.aborted) {
+        startQuizWithQuestions(generatedQuestions);
+      }
     } catch (err) {
+      if (err?.name === 'AbortError') {
+        setStep('configure');
+        return;
+      }
       setError(err.message || 'Failed to generate quiz. Please try again.');
       setStep('configure');
     }
+  };
+
+  const handleCancelGeneration = () => {
+    generateAbortRef.current?.abort();
+    setError('');
+    setStep('configure');
   };
 
   const handleSubmitAnswer = () => {
@@ -298,9 +355,11 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
     toast.info(`Retrying ${wrongOnly.length} missed question(s)!`);
   };
 
+  const sourceMeta = useMemo(() => resolveQuizSource(questions), [questions]);
+
   const handleShareResult = async () => {
     const pct = Math.round((score / questions.length) * 100);
-    const shareText = `I scored ${score}/${questions.length} (${pct}%) on the ${selectedSubject?.code || ''} ${selectedSubject?.name || 'COMSATS'} Quiz on COMSATSPrepHub! Try it: ${window.location.origin}/#quiz`;
+    const shareText = `I scored ${score}/${questions.length} (${pct}%) on a ${sourceMeta.shareLabel} quiz for ${selectedSubject?.code || ''} ${selectedSubject?.name || 'COMSATS'} on COMSATSPrepHub! Try it: ${window.location.origin}/#quiz`;
     try {
       if (navigator.clipboard) {
         await navigator.clipboard.writeText(shareText);
@@ -366,7 +425,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
         e.preventDefault();
         toggleMarkReview();
       } else if (lowerKey === 'h') {
-        if (questions[currentIdx]?.hint && !revealed) {
+        if (quizMode !== 'timed' && questions[currentIdx]?.hint && !revealed) {
           e.preventDefault();
           setShowHint((v) => !v);
         }
@@ -398,9 +457,8 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
         transition={{ duration: 0.3 }}
       >
         <PageHeader
-          badge="Practice"
           title="Practice Quiz"
-          subtitle="Choose a COMSATS course to start a timed or practice MCQ session with instant explanations."
+          subtitle="Choose a COMSATS course to start a timed exam or untimed practice MCQ session."
         />
 
         <div className="quiz-search-wrapper">
@@ -418,6 +476,26 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search subjects"
           />
+
+          {departments.length > 1 && (
+            <div className="quiz-dept-chips" role="group" aria-label="Filter quiz courses by department">
+              {departments.map((dept) => {
+                const active = selectedDepartment === dept;
+                return (
+                  <button
+                    key={dept}
+                    type="button"
+                    aria-pressed={active}
+                    className={`quiz-dept-chip${active ? ' is-active' : ''}`}
+                    onClick={() => setSelectedDepartment(dept)}
+                  >
+                    <AppIcon name={getDepartmentIcon(dept)} size={16} />
+                    <span>{dept}</span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
         {subjectsLoading ? (
@@ -440,7 +518,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
           </div>
         ) : filteredSubjects.length === 0 ? (
           <div className="quiz-loading-state">
-            <p className="quiz-empty-copy">No subjects match your search.</p>
+            <p className="quiz-empty-copy">No subjects match your search or department filter.</p>
           </div>
         ) : (
           <div className="quiz-subjects-grid">
@@ -491,13 +569,13 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
               <AppIcon name="menu_book" size={16} />
               <span className="mono-code" translate="no">{selectedSubject?.code}</span>
             </div>
-            <h2>{selectedSubject?.name}</h2>
+            <h1>{selectedSubject?.name}</h1>
           </div>
 
           {/* Quiz Mode: Practice vs Timed */}
           <div className="quiz-config-field">
             <label className="quiz-config-label">Study Mode</label>
-            <div className="quiz-difficulty-grid" role="group" aria-label="Select quiz mode">
+            <div className="quiz-difficulty-grid quiz-mode-grid" role="group" aria-label="Select quiz mode">
               <button
                 type="button"
                 aria-pressed={quizMode === 'practice'}
@@ -517,6 +595,11 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
                 Exam Timer (45s / Q)
               </button>
             </div>
+            <p className="quiz-mode-note">
+              {quizMode === 'timed'
+                ? 'Exam rules: answers lock when submitted and correctness + explanations stay hidden until you submit.'
+                : 'Practice rules: instant feedback, optional hints, and bilingual step-by-step explanations after each answer.'}
+            </p>
           </div>
 
           <div className="quiz-config-field">
@@ -593,7 +676,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
           <div className="quiz-loading-icon">
             <AppIcon name="auto_awesome" size={44} />
           </div>
-          <h2>Generating Your Quiz…</h2>
+          <h1>Generating Your Quiz…</h1>
           <p role="status" aria-live="polite">
             Preparing {numQuestions} {difficulty.toLowerCase()} questions for {selectedSubject?.name}
           </p>
@@ -605,6 +688,15 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
               transition={{ duration: 2.2, ease: 'easeInOut' }}
             />
           </div>
+          <div className="quiz-loading-actions">
+            <button
+              type="button"
+              className="quiz-modal-btn quiz-modal-btn--secondary"
+              onClick={handleCancelGeneration}
+            >
+              Cancel
+            </button>
+          </div>
         </motion.div>
       </div>
     );
@@ -614,35 +706,43 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
   if (step === 'playing' && questions.length > 0) {
     const q = questions[currentIdx];
     const progress = ((currentIdx + 1) / questions.length) * 100;
+    const showFeedback = revealed && !isExamMode;
     const isCorrect = selectedOption === q.correct;
     const isMarked = Boolean(markedForReview[currentIdx]);
     const mins = Math.floor(timeLeftSec / 60);
     const secs = String(timeLeftSec % 60).padStart(2, '0');
+    const isLowTime = isExamMode && timeLeftSec < 30;
 
     return (
       <motion.div
-        className={`quiz-container${quizMode === 'timed' ? ' quiz-container--exam' : ''}`}
+        className={`quiz-container${isExamMode ? ' quiz-container--exam' : ''}`}
         key={currentIdx}
         initial={{ opacity: 0, x: 14 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.22 }}
       >
         <div className="quiz-header quiz-header--wrap">
-          <h1>{selectedSubject?.name}</h1>
-          {quizMode === 'timed' && (
+          <div className="quiz-header-title">
+            <h1>{selectedSubject?.name}</h1>
+            <span className={`quiz-source-pill${sourceMeta.isFallback ? ' quiz-source-pill--fallback' : ''}`}>
+              {sourceMeta.badgeLabel}
+            </span>
+          </div>
+          {isExamMode && (
             <span className="sr-only" role="alert">
               {timeLeftSec < 30 ? 'Less than 30 seconds remaining' : ''}
             </span>
           )}
           <div className="quiz-header-actions">
-            {quizMode === 'timed' && (
+            {isExamMode && (
               <span
                 role="timer"
                 aria-label="Time remaining"
                 className={`quiz-counter mono-code tabular-nums quiz-timer-chip ${timeLeftSec < 30 ? 'quiz-timer--urgent' : ''}`}
               >
                 <AppIcon name="timer" size={16} />
-                {mins}:{secs}
+                <span>{mins}:{secs}</span>
+                {isLowTime && <span className="quiz-timer-urgent-tag">Low time</span>}
               </span>
             )}
             <button
@@ -659,7 +759,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
               />
               {isMarked ? 'Marked for Review' : 'Mark for Review'}
             </button>
-            {quizMode === 'timed' && (
+            {isExamMode && (
               <button
                 type="button"
                 className="quiz-exit-btn"
@@ -678,11 +778,15 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
             const ans = userAnswers[idx];
             const marked = Boolean(markedForReview[idx]);
             const isCurr = idx === currentIdx;
-            const status = marked ? 'flagged' : ans ? (ans.isCorrect ? 'correct' : 'incorrect') : 'unanswered';
+            const status = marked
+              ? 'flagged'
+              : ans
+                ? (isExamMode ? 'answered' : (ans.isCorrect ? 'correct' : 'incorrect'))
+                : 'unanswered';
             const statusLabel = marked
               ? 'flagged for review'
               : ans
-                ? (ans.isCorrect ? 'answered correctly' : 'answered incorrectly')
+                ? (isExamMode ? 'answered' : (ans.isCorrect ? 'answered correctly' : 'answered incorrectly'))
                 : 'unanswered';
 
             return (
@@ -698,7 +802,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
                 {marked ? (
                   <AppIcon name="flag" className="quiz-nav-icon" size={12} />
                 ) : ans ? (
-                  <AppIcon name={ans.isCorrect ? 'check' : 'close'} className="quiz-nav-icon" size={12} />
+                  <AppIcon name={isExamMode ? 'lock' : (ans.isCorrect ? 'check' : 'close')} className="quiz-nav-icon" size={12} />
                 ) : (
                   <span className="quiz-nav-dot" aria-hidden="true" />
                 )}
@@ -707,20 +811,20 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
           })}
         </nav>
         <div className="quiz-nav-legend" aria-hidden="true">
-          <span><AppIcon name="check" className="quiz-nav-icon" size={12} /> Answered</span>
+          <span><AppIcon name={isExamMode ? 'lock' : 'check'} className="quiz-nav-icon" size={12} /> Answered</span>
           <span><AppIcon name="flag" className="quiz-nav-icon" size={12} /> Flagged</span>
           <span><span className="quiz-nav-dot" /> Unanswered</span>
         </div>
 
         <div className="quiz-progress-meta">
           <span className="quiz-counter-text tabular-nums">Question {currentIdx + 1} of {questions.length}</span>
-          {streak >= 3 && (
+          {!isExamMode && streak >= 3 && (
             <span className="quiz-streak-indicator tabular-nums">
               <AppIcon name="local_fire_department" size={16} />
               {streak} streak
             </span>
           )}
-          {quizMode === 'timed' && (
+          {isExamMode && (
             <button type="button" className="quiz-finish-link" onClick={requestFinish}>
               <AppIcon name="task_alt" size={16} />
               Finish Exam
@@ -754,6 +858,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
                 index={i}
                 selectedOption={selectedOption}
                 revealed={revealed}
+                showFeedback={showFeedback}
                 correct={q.correct}
                 onClick={(idx) => !revealed && setSelectedOption(idx)}
                 disabled={revealed}
@@ -762,10 +867,10 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
           </div>
 
           <div className="quiz-keyboard-tip">
-            Tip: press 1–4 (or A–D) to select, Enter to submit/continue, ← → to navigate, F to flag, H for hint
+            Tip: press 1–4 (or A–D) to select, Enter to submit/continue, ← → to navigate, F to flag{!isExamMode ? ', H for hint' : ''}
           </div>
 
-          {q.hint && !revealed && (
+          {!isExamMode && q.hint && !revealed && (
             <div className="quiz-hint-wrap">
               <button
                 type="button"
@@ -793,7 +898,14 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
             </div>
           )}
 
-          {revealed && (
+          {isExamMode && revealed && (
+            <div className="quiz-exam-locked-note" role="status" aria-live="polite">
+              <AppIcon name="lock" size={16} />
+              <span>Answer recorded — results and explanations unlock when you finish the exam.</span>
+            </div>
+          )}
+
+          {showFeedback && (
             <motion.div
               className="quiz-explanation-box quiz-explanation-box--stack"
               role="status"
@@ -842,6 +954,16 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
           )}
 
           <div className="quiz-footer">
+            <button
+              type="button"
+              className="quiz-prev-btn"
+              onClick={handlePrevQuestion}
+              disabled={currentIdx === 0}
+            >
+              <AppIcon name="arrow_back" size={18} />
+              <span>Previous</span>
+            </button>
+
             {!revealed ? (
               <motion.button
                 type="button"
@@ -925,15 +1047,27 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
 
   // FINISHED
   if (step === 'finished') {
-    const pct = Math.round((score / questions.length) * 100);
+    const analytics = buildQuizAnalytics(questions, userAnswers, markedForReview);
+    const pct = analytics.accuracyPct;
     const reviewItems = questions.map((q, idx) => ({
       ...q,
       idx,
+      flagged: Boolean(markedForReview[idx]),
       userAns: userAnswers[idx]?.selected,
       revisionCard: quizQuestionToFlashcard(q, selectedSubject?.code),
       status: userAnswers[idx] == null ? 'skipped' : userAnswers[idx].isCorrect ? 'correct' : 'incorrect'
     }));
-    const missedCount = reviewItems.filter((item) => item.status !== 'correct').length;
+    const missedCount = analytics.missed;
+    const filteredReviewItems = reviewItems.filter((item) => {
+      if (reviewFilter === 'missed') return item.status !== 'correct';
+      if (reviewFilter === 'correct') return item.status === 'correct';
+      if (reviewFilter === 'flagged') return item.flagged;
+      return true;
+    });
+
+    const correctPct = analytics.total > 0 ? (analytics.correct / analytics.total) * 100 : 0;
+    const incorrectPct = analytics.total > 0 ? (analytics.incorrect / analytics.total) * 100 : 0;
+    const skippedPct = Math.max(0, 100 - correctPct - incorrectPct);
 
     return (
       <motion.div
@@ -951,22 +1085,39 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
             />
           </div>
 
-          <h2 className="quiz-finish-heading">
+          <h1 className="quiz-finish-heading">
             {pct >= 75 ? 'Outstanding Performance!' : pct >= 50 ? 'Great Job!' : 'Keep Practicing!'}
-          </h2>
+          </h1>
 
           <p className="quiz-finish-sub">
             {selectedSubject?.name} (<span className="mono-code" translate="no">{selectedSubject?.code}</span>)
+          </p>
+
+          <p className="quiz-source-caption">
+            <span className={`quiz-source-pill${sourceMeta.isFallback ? ' quiz-source-pill--fallback' : ''}`}>
+              {sourceMeta.badgeLabel}
+            </span>{' '}
+            <span>{sourceMeta.description}</span>
           </p>
 
           <p className="tabular-nums quiz-finish-score">
             You scored <strong>{score}/{questions.length}</strong> ({pct}%)
           </p>
 
+          <div
+            className="quiz-breakdown-bar"
+            role="img"
+            aria-label={`Result breakdown: ${analytics.correct} correct, ${analytics.incorrect} incorrect, ${analytics.skipped} skipped`}
+          >
+            {correctPct > 0 && <div className="quiz-breakdown-seg quiz-breakdown-seg--correct" style={{ width: `${correctPct}%` }} />}
+            {incorrectPct > 0 && <div className="quiz-breakdown-seg quiz-breakdown-seg--incorrect" style={{ width: `${incorrectPct}%` }} />}
+            {skippedPct > 0 && <div className="quiz-breakdown-seg quiz-breakdown-seg--skipped" style={{ width: `${skippedPct}%` }} />}
+          </div>
+
           <div className="quiz-stats-row tabular-nums">
             <div className="quiz-stat-item">
-              <span className="quiz-stat-value">{questions.length}</span>
-              <span className="quiz-stat-label">Questions</span>
+              <span className="quiz-stat-value">{analytics.completionPct}%</span>
+              <span className="quiz-stat-label">Completed</span>
             </div>
             <div className="quiz-stat-item">
               <span className="quiz-stat-value quiz-stat-value--success">{score}</span>
@@ -974,7 +1125,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
             </div>
             <div className="quiz-stat-item">
               <span className="quiz-stat-value quiz-stat-value--danger">{questions.length - score}</span>
-              <span className="quiz-stat-label">Incorrect</span>
+              <span className="quiz-stat-label">Missed</span>
             </div>
             {elapsedSec != null && (
               <div className="quiz-stat-item">
@@ -984,18 +1135,32 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
             )}
           </div>
 
-          {/* Per-question review with weak-topic detection and missed-question retry */}
+          {analytics.topicBreakdown.length > 0 && (
+            <section className="quiz-topic-breakdown" aria-label="Topic performance breakdown">
+              <h3>Topic Accuracy</h3>
+              <ul className="quiz-topic-breakdown-list">
+                {analytics.topicBreakdown.map((t) => (
+                  <li key={t.topic} className="quiz-topic-breakdown-row">
+                    <span>{t.topic}</span>
+                    <span className="tabular-nums">{t.correct}/{t.total} ({t.accuracyPct}%)</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* Per-question review with filter & missed-question retry */}
           <div className="quiz-review-card">
             <div className="quiz-review-header">
               <div>
                 <span className="quiz-review-eyebrow">
                   Answer Review
                 </span>
-                <h3 className="quiz-review-title">
+                <h2 className="quiz-review-title">
                   {missedCount > 0
                     ? `${missedCount} Missed ${missedCount === 1 ? 'Question' : 'Questions'} to Revisit`
                     : 'Every Question Answered Correctly'}
-                </h3>
+                </h2>
               </div>
               {missedCount > 0 && (
                 <button
@@ -1008,8 +1173,27 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
               )}
             </div>
 
+            <div className="quiz-review-filters" role="group" aria-label="Filter answer review">
+              {[
+                { id: 'all', label: `All (${reviewItems.length})` },
+                { id: 'missed', label: `Missed (${missedCount})` },
+                { id: 'correct', label: `Correct (${analytics.correct})` },
+                ...(analytics.flagged > 0 ? [{ id: 'flagged', label: `Flagged (${analytics.flagged})` }] : [])
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  aria-pressed={reviewFilter === f.id}
+                  className={`quiz-review-filter-btn${reviewFilter === f.id ? ' is-active' : ''}`}
+                  onClick={() => setReviewFilter(f.id)}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
             <div className="quiz-review-list">
-              {reviewItems.map((item) => (
+              {filteredReviewItems.map((item) => (
                 <div key={item.idx} className="quiz-review-item">
                   <div className="quiz-review-item-head">
                     <span className={`quiz-review-status quiz-review-status--${item.status}`}>
@@ -1020,6 +1204,12 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) 
                       {item.status === 'correct' ? 'Correct' : item.status === 'incorrect' ? 'Incorrect' : 'Skipped'}
                     </span>
                     <span className="quiz-review-qnum tabular-nums">Q{item.idx + 1}</span>
+                    {item.flagged && (
+                      <span className="quiz-review-flagged-tag">
+                        <AppIcon name="flag" size={13} />
+                        Flagged
+                      </span>
+                    )}
                     <button
                       type="button"
                       className="revision-star-btn"

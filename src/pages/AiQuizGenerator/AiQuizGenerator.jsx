@@ -449,9 +449,8 @@ export default function AiQuizGenerator({ onStartAiQuiz = () => {} }) {
   return (
     <div className="ai-gen-container">
       <PageHeader
-        badge="AI quiz"
         title="Build a practice quiz"
-        subtitle="Choose a course, pick a topic, and start practising in a few clicks."
+        subtitle="Choose a course, pick a topic, and practise with AI or the built-in COMSATS question bank."
       />
 
       {/* ── Quick Presets Bar (1-Click Start) ── */}
@@ -687,6 +686,7 @@ export default function AiQuizGenerator({ onStartAiQuiz = () => {} }) {
               <label className="ai-field-label" htmlFor="ai-topic-input">
                 Topic or Chapter
               </label>
+              <span className="ai-topic-char-count tabular-nums">{topic.length}/120</span>
             </div>
             <button
               type="button"
@@ -748,6 +748,7 @@ export default function AiQuizGenerator({ onStartAiQuiz = () => {} }) {
                 <button
                   type="button"
                   className="btn-toggle-chips"
+                  aria-expanded={showSuggestions}
                   onClick={() => setShowSuggestions((prev) => !prev)}
                   title={showSuggestions ? 'Hide suggested topic chips' : 'Show suggested topic chips'}
                 >
@@ -897,8 +898,11 @@ export default function AiQuizGenerator({ onStartAiQuiz = () => {} }) {
                 <span>•</span>
                 <span>{QUESTION_STYLES.find((s) => s.id === questionType)?.title}</span>
                 <span>•</span>
-                <span className="ai-badge-gemini">Gemini AI</span>
+                <span className="ai-badge-gemini">AI or Curated Bank</span>
               </div>
+              <p className="ai-summary-note">
+                Signed-in users with quota receive live AI questions; otherwise the built-in curated bank opens automatically.
+              </p>
             </div>
           </div>
         </div>

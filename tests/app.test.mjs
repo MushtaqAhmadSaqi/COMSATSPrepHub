@@ -14,6 +14,7 @@ import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../src/utils/quiz
 import { getPaperKey, hasPaperIdentity } from '../src/utils/paperSelection.js';
 import { resolveSubjectFromRoute, getRouteSubjectCode, isPasswordRecoveryUrl } from '../src/utils/routeState.js';
 import { buildHomeSearchSuggestions, buildContinueStudyingItems, buildHomeStatistics, buildDepartmentSummaries } from '../src/utils/homeWorkspace.js';
+import { resolveQuizSource, buildQuizAnalytics } from '../src/utils/quizProvenance.js';
 import {
   DEPARTMENT_ICONS,
   getDepartmentIcon,
@@ -1722,6 +1723,36 @@ await runTest('Paper explorer: department icons, levels, catalog filtering, and 
   assert.deepEqual(saveReaderPrefs({ zoom: 2.5, surface: 'warm' }), { zoom: 1.35, surface: 'warm' });
   assert.deepEqual(saveReaderPrefs({ zoom: 0.4 }), { zoom: 0.85, surface: 'warm' });
   assert.deepEqual(readReaderPrefs(), { zoom: 0.85, surface: 'warm' });
+});
+
+await runTest('Quiz provenance & analytics: derives honest source metadata and verified counts', () => {
+  const curatedSource = resolveQuizSource([{ provider: 'Curated Bank', isOfflineFallback: true }]);
+  assert.equal(curatedSource.isFallback, true);
+  assert.equal(curatedSource.badgeLabel, 'Curated Bank');
+
+  const liveSource = resolveQuizSource([{ provider: 'Gemini' }]);
+  assert.equal(liveSource.isFallback, false);
+  assert.equal(liveSource.badgeLabel, 'AI · Gemini');
+
+  const qs = [{ question: 'Q1' }, { question: 'Q2' }, { question: 'Q3' }];
+  const noTopics = buildQuizAnalytics(qs, { 0: { selected: 1, isCorrect: true }, 1: { selected: 0, isCorrect: false } }, { 2: true });
+  assert.equal(noTopics.correct, 1);
+  assert.equal(noTopics.incorrect, 1);
+  assert.equal(noTopics.skipped, 1);
+  assert.equal(noTopics.missed, 2);
+  assert.equal(noTopics.flagged, 1);
+  assert.equal(noTopics.accuracyPct, 33);
+  assert.equal(noTopics.completionPct, 67);
+  assert.deepEqual(noTopics.topicBreakdown, [], 'Never fabricate topic analytics without metadata');
+
+  const tagged = buildQuizAnalytics(
+    [{ topic: 'Trees' }, { topic: 'Trees' }, { topic: 'Graphs' }],
+    { 0: { isCorrect: true }, 1: { isCorrect: false }, 2: { isCorrect: true } }
+  );
+  assert.deepEqual(tagged.topicBreakdown, [
+    { topic: 'Trees', total: 2, correct: 1, accuracyPct: 50 },
+    { topic: 'Graphs', total: 1, correct: 1, accuracyPct: 100 }
+  ]);
 });
 
 if (failed > 0) {

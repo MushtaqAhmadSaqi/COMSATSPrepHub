@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { generateQuizWithGemini } from '../../services/aiQuizService';
+import { generateQuizWithGemini, AiQuizRequestError } from '../../services/aiQuizService';
 import { recordAiQuizGeneration, recordQuizAttempt, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard } from '../../utils/studyTracker';
+import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../../utils/quizSession';
+import { resolveQuizSource, buildQuizAnalytics } from '../../utils/quizProvenance';
 import { fireConfetti } from '../../utils/confetti';
 import { useToast } from '../../utils/toast';
 import AppIcon from '../../components/ui/AppIcon';
@@ -10,14 +12,22 @@ import '../Quiz/Quiz.css';
 
 const LETTERS = ['A', 'B', 'C', 'D'];
 const PROGRESS_MESSAGES = [
-  'Connecting to AI exam coach…',
+  'Preparing your quiz session…',
   'Drafting COMSATS syllabus-aligned questions…',
   'Validating options and model explanations…'
 ];
 
+function formatDuration(totalSeconds) {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = String(totalSeconds % 60).padStart(2, '0');
+  return `${mins}:${secs}`;
+}
+
 export default function TakeAiQuiz({
   quizParams = { topic: 'Data Structures', subjectCode: 'CSC211', difficulty: 'Medium', numQuestions: 10, questionType: 'mcq' },
-  onFinish = () => {}
+  onFinish = () => {},
+  onRequireAuth = () => {},
+  onNavigate = () => {}
 }) {
   const [loading, setLoading] = useState(true);
   const [progressStep, setProgressStep] = useState(0);
@@ -25,17 +35,22 @@ export default function TakeAiQuiz({
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState(null);
   const [revealed, setRevealed] = useState(false);
-  const [score, setScore] = useState(0);
   const [streak, setStreak] = useState(0);
   const [showHint, setShowHint] = useState(false);
   const [isFinished, setIsFinished] = useState(false);
   const [userAnswers, setUserAnswers] = useState({});
-  const [error, setError] = useState(null);
+  const [markedForReview, setMarkedForReview] = useState({});
+  const [elapsedSec, setElapsedSec] = useState(null);
+  const [errorInfo, setErrorInfo] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
   const [revisionIds, setRevisionIds] = useState(() => getRevisionDeckIds());
 
   const toast = useToast();
   const prevStreakRef = useRef(0);
+  const startedAtRef = useRef(null);
+  const abortRef = useRef(null);
+  const score = scoreAnswers(userAnswers);
+  const sourceMeta = useMemo(() => resolveQuizSource(questions), [questions]);
 
   useEffect(() => {
     if (!loading) return undefined;
@@ -48,19 +63,21 @@ export default function TakeAiQuiz({
   useEffect(() => {
     let cancelled = false;
     const controller = new AbortController();
+    abortRef.current = controller;
 
     async function loadQuiz() {
       setLoading(true);
-      setError(null);
+      setErrorInfo(null);
       setQuestions([]);
       setCurrentIdx(0);
       setSelectedOption(null);
       setRevealed(false);
-      setScore(0);
       setStreak(0);
       setShowHint(false);
       setIsFinished(false);
       setUserAnswers({});
+      setMarkedForReview({});
+      setElapsedSec(null);
       prevStreakRef.current = 0;
 
       try {
@@ -75,19 +92,23 @@ export default function TakeAiQuiz({
         });
 
         if (!cancelled) {
+          const meta = resolveQuizSource(generated);
           setQuestions(generated);
+          startedAtRef.current = Date.now();
           recordAiQuizGeneration({
             subject: quizParams.topic || 'AI Practice Quiz',
             subjectCode: quizParams.subjectCode || '',
             questionCount: generated.length,
-            provider:
-              generated[0]?.provider ||
-              (generated[0]?.isOfflineFallback ? 'Curated Bank' : 'AI')
+            provider: meta.provider
           });
         }
       } catch (err) {
         if (!cancelled && err?.name !== 'AbortError') {
-          setError(err.message || 'Quiz generation failed.');
+          setErrorInfo({
+            message: err?.message || 'Quiz generation failed.',
+            status: err instanceof AiQuizRequestError ? err.status : 0,
+            code: err instanceof AiQuizRequestError ? err.code : 'AI_REQUEST_FAILED'
+          });
         }
       } finally {
         if (!cancelled) {
@@ -111,8 +132,27 @@ export default function TakeAiQuiz({
     reloadKey
   ]);
 
+  const startSessionWithQuestions = (questionList) => {
+    setQuestions(questionList);
+    setCurrentIdx(0);
+    setSelectedOption(null);
+    setRevealed(false);
+    setStreak(0);
+    setShowHint(false);
+    setUserAnswers({});
+    setMarkedForReview({});
+    setIsFinished(false);
+    setElapsedSec(null);
+    startedAtRef.current = Date.now();
+  };
+
+  const handleCancelLoading = () => {
+    abortRef.current?.abort();
+    onFinish();
+  };
+
   const handleSubmitAnswer = () => {
-    if (selectedOption === null || revealed) return;
+    if (!canSubmitAnswer(userAnswers, currentIdx, selectedOption)) return;
     setRevealed(true);
     const q = questions[currentIdx];
     const isCorrect = selectedOption === q.correct;
@@ -122,9 +162,7 @@ export default function TakeAiQuiz({
     }));
 
     if (isCorrect) {
-      const newScore = score + 1;
       const newStreak = streak + 1;
-      setScore(newScore);
       setStreak(newStreak);
       prevStreakRef.current = newStreak;
     } else {
@@ -133,8 +171,25 @@ export default function TakeAiQuiz({
     }
   };
 
+  const handleJumpToQuestion = (idx) => {
+    if (idx < 0 || idx >= questions.length) return;
+    const prevAns = getAnswerState(userAnswers, idx);
+    setCurrentIdx(idx);
+    setSelectedOption(prevAns.selectedOption);
+    setRevealed(prevAns.revealed);
+    setShowHint(false);
+  };
+
+  const handlePrevQuestion = () => {
+    if (currentIdx > 0) {
+      handleJumpToQuestion(currentIdx - 1);
+    }
+  };
+
   const handleNextQuestion = () => {
     if (currentIdx + 1 >= questions.length) {
+      const elapsed = Math.max(0, Math.round((Date.now() - (startedAtRef.current || Date.now())) / 1000));
+      setElapsedSec(elapsed);
       const pct = Math.round((score / questions.length) * 100);
       const wrongQuestions = questions.filter((_, idx) => !userAnswers[idx]?.isCorrect);
       recordQuizAttempt({
@@ -150,29 +205,33 @@ export default function TakeAiQuiz({
       }
       setIsFinished(true);
     } else {
-      const nextIdx = currentIdx + 1;
-      const prevAns = userAnswers[nextIdx];
-      setCurrentIdx(nextIdx);
-      setSelectedOption(prevAns ? prevAns.selected : null);
-      setRevealed(Boolean(prevAns));
-      setShowHint(false);
+      handleJumpToQuestion(currentIdx + 1);
     }
   };
 
+  const toggleMarkReview = () => {
+    setMarkedForReview((prev) => ({
+      ...prev,
+      [currentIdx]: !prev[currentIdx]
+    }));
+  };
+
+  const handleRetryMissedQuestions = () => {
+    const missed = questions.filter((_, idx) => !userAnswers[idx]?.isCorrect);
+    if (missed.length === 0) return;
+    startSessionWithQuestions(missed);
+    toast.info(`Retrying ${missed.length} missed question(s)!`);
+  };
+
   const handleRestartQuiz = () => {
-    setCurrentIdx(0);
-    setSelectedOption(null);
-    setRevealed(false);
-    setScore(0);
-    setStreak(0);
-    setShowHint(false);
-    setUserAnswers({});
-    setIsFinished(false);
+    startSessionWithQuestions(questions);
   };
 
   const handleExportQuizJson = () => {
     const exportPayload = {
       title: `${quizParams.topic} (${quizParams.difficulty})`,
+      source: sourceMeta.provider,
+      isFallback: sourceMeta.isFallback,
       exportedAt: new Date().toISOString(),
       questions
     };
@@ -180,7 +239,7 @@ export default function TakeAiQuiz({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `comsats-ai-quiz-${Date.now()}.json`;
+    a.download = `comsats-quiz-${Date.now()}.json`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success('Quiz exported as JSON!');
@@ -188,12 +247,12 @@ export default function TakeAiQuiz({
 
   const handleShareWhatsApp = () => {
     const pct = Math.round((score / questions.length) * 100);
-    const text = `I scored ${score}/${questions.length} (${pct}%) on an AI-generated "${quizParams.topic}" quiz on COMSATSPrepHub! Try it: ${window.location.origin}/#ai-quiz-generator`;
+    const text = `I scored ${score}/${questions.length} (${pct}%) on a ${sourceMeta.shareLabel} "${quizParams.topic}" quiz on COMSATSPrepHub! Try it: ${window.location.origin}/#ai-quiz-generator`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
   useEffect(() => {
-    if (loading || error || isFinished || questions.length === 0) return;
+    if (loading || errorInfo || isFinished || questions.length === 0) return;
 
     const handleKeyDown = (e) => {
       if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
@@ -221,23 +280,14 @@ export default function TakeAiQuiz({
       } else if (key === 'ArrowRight') {
         e.preventDefault();
         if (currentIdx + 1 < questions.length) {
-          const nextIdx = currentIdx + 1;
-          const prevAns = userAnswers[nextIdx];
-          setCurrentIdx(nextIdx);
-          setSelectedOption(prevAns ? prevAns.selected : null);
-          setRevealed(Boolean(prevAns));
-          setShowHint(false);
+          handleJumpToQuestion(currentIdx + 1);
         }
       } else if (key === 'ArrowLeft') {
         e.preventDefault();
-        if (currentIdx > 0) {
-          const prevIdx = currentIdx - 1;
-          const prevAns = userAnswers[prevIdx];
-          setCurrentIdx(prevIdx);
-          setSelectedOption(prevAns ? prevAns.selected : null);
-          setRevealed(Boolean(prevAns));
-          setShowHint(false);
-        }
+        handlePrevQuestion();
+      } else if (lowerKey === 'f') {
+        e.preventDefault();
+        toggleMarkReview();
       } else if (lowerKey === 'h') {
         if (questions[currentIdx]?.hint && !revealed) {
           e.preventDefault();
@@ -252,12 +302,12 @@ export default function TakeAiQuiz({
 
   if (loading) {
     return (
-      <div className="take-ai-container" aria-busy="true" aria-label="Generating AI practice quiz">
+      <div className="take-ai-container" aria-busy="true" aria-label="Generating practice quiz">
         <div className="quiz-loading-card">
           <div className="quiz-loading-icon">
             <AppIcon name="auto_awesome" size={44} className="ai-quiz-loading-icon" />
           </div>
-          <h2>Generating AI Practice Quiz…</h2>
+          <h1>Generating Practice Quiz…</h1>
           <p>
             Preparing {quizParams.numQuestions || 10} {quizParams.difficulty || 'Medium'} level questions for{' '}
             <strong>&ldquo;{quizParams.topic || 'General'}&rdquo;</strong>
@@ -277,32 +327,74 @@ export default function TakeAiQuiz({
               transition={{ duration: 2.2, ease: 'easeInOut' }}
             />
           </div>
+          <div className="quiz-loading-actions">
+            <button
+              type="button"
+              className="quiz-modal-btn quiz-modal-btn--secondary"
+              onClick={handleCancelLoading}
+            >
+              Cancel
+            </button>
+          </div>
         </div>
       </div>
     );
   }
 
-  if (error || questions.length === 0) {
+  if (errorInfo || questions.length === 0) {
+    const isAuth = errorInfo?.status === 401;
+    const isRateLimited = errorInfo?.status === 429;
+    const heading = isAuth
+      ? 'Sign in required for AI quizzes'
+      : isRateLimited
+        ? 'AI quiz limit reached'
+        : 'Could not generate your quiz';
+    const message = errorInfo?.message || 'No questions were returned for this request.';
+
     return (
       <div className="take-ai-container">
         <div className="quiz-card" role="alert">
           <div className="ai-quiz-error-head">
-            <AppIcon name="wifi_off" size={22} />
-            <h2>Could not generate your quiz</h2>
+            <AppIcon name={isAuth ? 'lock' : isRateLimited ? 'warning' : 'wifi_off'} size={22} />
+            <h1>{heading}</h1>
           </div>
           <p className="ai-quiz-error-copy">
-            {error || 'No questions were returned.'} Check your campus Wi-Fi or try a shorter question count.
+            {message}
           </p>
 
           <div className="ai-quiz-error-actions">
-            <button
-              type="button"
-              className="btn-quiz-next btn-quiz-primary"
-              onClick={() => setReloadKey((value) => value + 1)}
-            >
-              <AppIcon name="refresh" size={18} />
-              Retry Generation
-            </button>
+            {isAuth && (
+              <button
+                type="button"
+                className="btn-quiz-next btn-quiz-primary"
+                onClick={onRequireAuth}
+              >
+                <AppIcon name="login" size={18} />
+                Sign in
+              </button>
+            )}
+
+            {(isAuth || isRateLimited) && (
+              <button
+                type="button"
+                className="btn-quiz-next btn-quiz-secondary"
+                onClick={() => onNavigate('quiz')}
+              >
+                <AppIcon name="menu_book" size={18} />
+                Practice Curated Quiz
+              </button>
+            )}
+
+            {!isAuth && !isRateLimited && (
+              <button
+                type="button"
+                className="btn-quiz-next btn-quiz-primary"
+                onClick={() => setReloadKey((value) => value + 1)}
+              >
+                <AppIcon name="refresh" size={18} />
+                Retry Generation
+              </button>
+            )}
 
             <button
               type="button"
@@ -319,7 +411,13 @@ export default function TakeAiQuiz({
   }
 
   if (isFinished) {
-    const pct = Math.round((score / questions.length) * 100);
+    const analytics = buildQuizAnalytics(questions, userAnswers, markedForReview);
+    const pct = analytics.accuracyPct;
+    const missedCount = analytics.missed;
+    const correctPct = analytics.total > 0 ? (analytics.correct / analytics.total) * 100 : 0;
+    const incorrectPct = analytics.total > 0 ? (analytics.incorrect / analytics.total) * 100 : 0;
+    const skippedPct = Math.max(0, 100 - correctPct - incorrectPct);
+
     return (
       <motion.div
         className="take-ai-container"
@@ -336,44 +434,83 @@ export default function TakeAiQuiz({
             />
           </div>
 
-          <h2 className="ai-quiz-finish-title">
+          <h1 className="ai-quiz-finish-title">
             {pct >= 75 ? 'Awesome Work!' : pct >= 50 ? 'Well Done!' : 'Keep Learning!'}
-          </h2>
+          </h1>
 
           <p className="ai-quiz-finish-meta">
             Topic: <strong>{quizParams.topic}</strong> ({quizParams.difficulty})
+          </p>
+
+          <p className="quiz-source-caption">
+            <span className={`quiz-source-pill${sourceMeta.isFallback ? ' quiz-source-pill--fallback' : ''}`}>
+              {sourceMeta.badgeLabel}
+            </span>{' '}
+            <span>{sourceMeta.description}</span>
           </p>
 
           <p className="ai-quiz-finish-score tabular-nums">
             You scored <strong>{score}/{questions.length}</strong> ({pct}%)
           </p>
 
+          <div
+            className="quiz-breakdown-bar"
+            role="img"
+            aria-label={`Result breakdown: ${analytics.correct} correct, ${analytics.incorrect} incorrect, ${analytics.skipped} skipped`}
+          >
+            {correctPct > 0 && <div className="quiz-breakdown-seg quiz-breakdown-seg--correct" style={{ width: `${correctPct}%` }} />}
+            {incorrectPct > 0 && <div className="quiz-breakdown-seg quiz-breakdown-seg--incorrect" style={{ width: `${incorrectPct}%` }} />}
+            {skippedPct > 0 && <div className="quiz-breakdown-seg quiz-breakdown-seg--skipped" style={{ width: `${skippedPct}%` }} />}
+          </div>
+
           <div className="quiz-stats-row tabular-nums">
             <div className="quiz-stat-item">
-              <span className="quiz-stat-value">{questions.length}</span>
-              <span className="quiz-stat-label">Total Qs</span>
+              <span className="quiz-stat-value">{analytics.completionPct}%</span>
+              <span className="quiz-stat-label">Completed</span>
             </div>
             <div className="quiz-stat-item">
               <span className="quiz-stat-value quiz-stat-value--correct">{score}</span>
               <span className="quiz-stat-label">Correct</span>
             </div>
             <div className="quiz-stat-item">
-              <span className="quiz-stat-value quiz-stat-value--incorrect">{questions.length - score}</span>
-              <span className="quiz-stat-label">Incorrect</span>
+              <span className="quiz-stat-value quiz-stat-value--incorrect">{missedCount}</span>
+              <span className="quiz-stat-label">Missed</span>
             </div>
+            {elapsedSec != null && (
+              <div className="quiz-stat-item">
+                <span className="quiz-stat-value">{formatDuration(elapsedSec)}</span>
+                <span className="quiz-stat-label">Time Taken</span>
+              </div>
+            )}
           </div>
 
           <section className="quiz-revision-review" aria-label="Answer review and Revision Deck">
-            <h3>Review &amp; Save for Revision</h3>
-            <p>Star questions to review as flashcards in Study Hub. Saved on this device, including for guests.</p>
+            <div className="quiz-review-header">
+              <div>
+                <h2>Review &amp; Save for Revision</h2>
+                <p>Star questions to review as flashcards in Study Hub. Saved on this device, including for guests.</p>
+              </div>
+              {missedCount > 0 && (
+                <button
+                  type="button"
+                  onClick={handleRetryMissedQuestions}
+                  className="quiz-review-retry-btn"
+                >
+                  Retry Missed Questions ({missedCount})
+                </button>
+              )}
+            </div>
             {questions.map((question, index) => {
               const card = quizQuestionToFlashcard(question, quizParams.subjectCode);
               const starred = revisionIds.includes(card.id);
+              const ans = userAnswers[index];
               return (
                 <article key={card.id}>
                   <details>
-                    <summary>Q{index + 1}. {question.question}</summary>
-                    <p>Your answer: {userAnswers[index] ? question.options[userAnswers[index].selected] : 'Not answered'}</p>
+                    <summary>
+                      Q{index + 1}. {question.question} ({ans ? (ans.isCorrect ? 'Correct' : 'Incorrect') : 'Skipped'})
+                    </summary>
+                    <p>Your answer: {ans ? question.options[ans.selected] : 'Not answered'}</p>
                     <p><strong>Correct answer:</strong> {question.options[question.correct]}</p>
                     {question.hint && <p>{question.hint}</p>}
                   </details>
@@ -398,7 +535,7 @@ export default function TakeAiQuiz({
               onClick={handleRestartQuiz}
             >
               <AppIcon name="refresh" size={18} />
-              Retry Quiz
+              Retry Full Quiz
             </button>
 
             <button
@@ -436,6 +573,7 @@ export default function TakeAiQuiz({
   const q = questions[currentIdx] || { question: 'Question loading…', options: [], correct: 0, hint: '' };
   const progress = ((currentIdx + 1) / questions.length) * 100;
   const isCorrect = selectedOption === q.correct;
+  const isMarked = Boolean(markedForReview[currentIdx]);
 
   return (
     <motion.div
@@ -448,12 +586,21 @@ export default function TakeAiQuiz({
       <div className="ai-quiz-header">
         <div>
           <div className="ai-quiz-topic-badge">
-            <AppIcon name="auto_awesome" size={14} />
-            {q.isOfflineFallback ? 'Curated Bank' : 'AI Generated'} · {quizParams.difficulty || 'Medium'}
+            <AppIcon name={sourceMeta.isFallback ? 'menu_book' : 'auto_awesome'} size={14} />
+            {sourceMeta.badgeLabel} · {quizParams.difficulty || 'Medium'}
           </div>
           <h1 className="ai-quiz-topic-name ai-quiz-topic-heading">{quizParams.topic || 'Practice Quiz'}</h1>
         </div>
         <div className="ai-quiz-header-meta">
+          <button
+            type="button"
+            onClick={toggleMarkReview}
+            aria-pressed={isMarked}
+            className={`ai-quiz-flag-pill${isMarked ? ' is-marked' : ''}`}
+          >
+            <AppIcon name={isMarked ? 'bookmark_flag' : 'flag'} size={15} filled={isMarked} />
+            <span>{isMarked ? 'Flagged' : 'Flag'}</span>
+          </button>
           <button
             type="button"
             onClick={handleExportQuizJson}
@@ -474,14 +621,24 @@ export default function TakeAiQuiz({
         </div>
       </div>
 
+      {sourceMeta.isFallback && (
+        <div className="ai-quiz-fallback-banner" role="note">
+          <AppIcon name="info" size={16} />
+          <span>{sourceMeta.description}</span>
+        </div>
+      )}
+
       <nav aria-label="Question navigator" className="ai-quiz-navigator">
         {questions.map((_, idx) => {
           const ans = userAnswers[idx];
+          const marked = Boolean(markedForReview[idx]);
           const isCurr = idx === currentIdx;
-          const status = ans ? (ans.isCorrect ? 'correct' : 'incorrect') : 'unanswered';
-          const statusLabel = ans
-            ? (ans.isCorrect ? 'answered correctly' : 'answered incorrectly')
-            : 'unanswered';
+          const status = marked ? 'flagged' : ans ? (ans.isCorrect ? 'correct' : 'incorrect') : 'unanswered';
+          const statusLabel = marked
+            ? 'flagged for review'
+            : ans
+              ? (ans.isCorrect ? 'answered correctly' : 'answered incorrectly')
+              : 'unanswered';
 
           return (
             <button
@@ -490,19 +647,25 @@ export default function TakeAiQuiz({
               className={`ai-quiz-nav-pill ai-quiz-nav-pill--${status}${isCurr ? ' current' : ''}`}
               aria-label={`Question ${idx + 1}: ${statusLabel}`}
               aria-current={isCurr ? 'step' : undefined}
-              onClick={() => {
-                const prevAns = userAnswers[idx];
-                setCurrentIdx(idx);
-                setSelectedOption(prevAns ? prevAns.selected : null);
-                setRevealed(Boolean(prevAns));
-                setShowHint(false);
-              }}
+              onClick={() => handleJumpToQuestion(idx)}
             >
               <span className="tabular-nums">{idx + 1}</span>
+              {marked ? (
+                <AppIcon name="flag" className="quiz-nav-icon" size={11} />
+              ) : ans ? (
+                <AppIcon name={ans.isCorrect ? 'check' : 'close'} className="quiz-nav-icon" size={11} />
+              ) : (
+                <span className="quiz-nav-dot" aria-hidden="true" />
+              )}
             </button>
           );
         })}
       </nav>
+      <div className="quiz-nav-legend" aria-hidden="true">
+        <span><AppIcon name="check" className="quiz-nav-icon" size={12} /> Answered</span>
+        <span><AppIcon name="flag" className="quiz-nav-icon" size={12} /> Flagged</span>
+        <span><span className="quiz-nav-dot" /> Unanswered</span>
+      </div>
 
       <div className="quiz-progress-bar" role="progressbar" aria-label="Quiz progress" aria-valuenow={currentIdx + 1} aria-valuemin={1} aria-valuemax={questions.length}>
         <motion.div
@@ -518,28 +681,37 @@ export default function TakeAiQuiz({
 
         <div className="quiz-options">
           {q.options.map((opt, i) => {
+            const isSelected = selectedOption === i;
             let optionClass = 'quiz-option-btn';
-            if (selectedOption === i) optionClass += ' selected';
+            if (isSelected) optionClass += ' selected';
             if (revealed) {
               if (i === q.correct) optionClass += ' correct';
-              else if (selectedOption === i) optionClass += ' incorrect';
+              else if (isSelected) optionClass += ' incorrect';
             }
+
+            let stateTag = null;
+            if (revealed && i === q.correct) stateTag = 'Correct';
+            else if (revealed && isSelected && i !== q.correct) stateTag = 'Incorrect';
+            else if (isSelected && !revealed) stateTag = 'Selected';
 
             return (
               <button
                 key={i}
                 type="button"
                 className={optionClass}
-                aria-pressed={selectedOption === i}
+                aria-pressed={isSelected}
                 onClick={() => !revealed && setSelectedOption(i)}
                 disabled={revealed}
               >
                 <span className="quiz-option-letter">{LETTERS[i]}</span>
                 <span className="ai-quiz-opt-label">{opt}</span>
+                {stateTag && (
+                  <span className="quiz-option-state-tag">{stateTag}</span>
+                )}
                 {revealed && i === q.correct && (
                   <AppIcon name="check_circle" size={20} className="ai-quiz-opt-icon--correct" />
                 )}
-                {revealed && selectedOption === i && i !== q.correct && (
+                {revealed && isSelected && i !== q.correct && (
                   <AppIcon name="cancel" size={20} className="ai-quiz-opt-icon--incorrect" />
                 )}
               </button>
@@ -548,7 +720,7 @@ export default function TakeAiQuiz({
         </div>
 
         <div className="quiz-keyboard-tip">
-          Tip: press 1-4 (or A-D) to select, Enter to confirm/continue
+          Tip: press 1–4 (or A–D) to select, Enter to confirm/continue, ← → to navigate, F to flag, H for hint
         </div>
 
         {q.hint && !revealed && (
@@ -599,6 +771,16 @@ export default function TakeAiQuiz({
         )}
 
         <div className="quiz-footer">
+          <button
+            type="button"
+            className="quiz-prev-btn"
+            onClick={handlePrevQuestion}
+            disabled={currentIdx === 0}
+          >
+            <AppIcon name="arrow_back" size={18} />
+            <span>Previous</span>
+          </button>
+
           {!revealed ? (
             <button
               type="button"

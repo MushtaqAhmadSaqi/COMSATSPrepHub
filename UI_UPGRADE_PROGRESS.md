@@ -1,5 +1,39 @@
 # UI upgrade progress
 
+## Phase 6 · Quiz engine & AI quiz experience, 14 December 2026
+
+**Implemented locally. Phase 7 awaits approval.** Upgraded quiz discovery, timed examination and practice workspaces, AI quiz generator forms, error recovery, provenance clarity, and results/review across both quiz flows while preserving scoring rules (`src/utils/quizSession.js`), AI proxy security (`api/generate-quiz.js`, `api/_lib/security.js`, `src/services/aiQuizService.js`), and offline curated question banks (`src/services/geminiService.js`). No new runtime dependencies, schema edits, or deployment.
+
+### Decisions and affected files
+
+| Area | Summary and files |
+| --- | --- |
+| Shared quiz provenance & analytics | Added `src/utils/quizProvenance.js` (`resolveQuizSource`, `buildQuizAnalytics`) deriving honest `Curated Bank` vs live AI provider metadata without guessing which upstream provider failed, plus verified completion, accuracy, missed, and conditional real topic counts (never fabricating topic analytics when tags are absent). |
+| Practice & timed quiz engine | Updated `src/App.jsx` (`preferredLang={lang}`) and rewrote `src/pages/Quiz/Quiz.{jsx,css}`. Added department icon filter chips (`getDepartmentIcon`), explicit Practice vs Exam mode descriptions, `AbortController` loading cancellation, preference-synced Urdu/English explanation language (fixing the `.quiz-step-box.urdu-explanation[dir="rtl"]` RTL selector), non-color option tags (`Selected`, `Recorded`, `Correct`, `Incorrect`), neutral locked/answered states preventing premature reveals in Timed Exam mode, visible `Low time` urgent timer label (`< 30s`), `Previous`/`Next` footer buttons, proportional result breakdown bar, review filters (`All`, `Missed`, `Correct`, `Flagged`), and missed-question retry. |
+| AI quiz generator | Updated `src/pages/AiQuizGenerator/AiQuizGenerator.{jsx,css}` removing the decorative header badge, adding live topic character counts (`/120`), `aria-expanded` on suggested topics, truthful `AI or Curated Bank` summary provenance, and `44 px` touch targets across course search clear controls. |
+| AI quiz player & error recovery | Rewrote `src/pages/TakeAiQuiz/TakeAiQuiz.{jsx,css}` around `quizSession` helpers (`scoreAnswers`, `canSubmitAnswer`, `getAnswerState`) and `quizProvenance`, adding `AbortController` `Cancel` during loading, targeted `401` (sign-in prompt via `onRequireAuth`) and `429` (quota limit prompt + curated fallback shortcut) recovery, `Curated Bank` fallback banner, header `Flag` control + `F` shortcut, `Previous`/`Next` buttons, `44 px` wrapping navigator pills with non-color status legend, verified summary metrics, JSON export provenance metadata, and `Retry Missed Questions`. |
+| Regression & browser suites | Extended `tests/app.test.mjs` with `Quiz provenance & analytics` tests; added `tests/ui-quiz.test.jsx` (registered in `vitest.config.js`) covering 5/10/15/20 setups, `30 -> 29s` urgent timer and `0:00` auto-submission, exam non-premature reveal, Urdu RTL sync, empty topic validation, `200`/`401`/`429`/`503`/malformed HTTP fixtures, cancellation, keyboard shortcuts, Revision Deck stars, and history persistence; added `tests/ui-quiz-audit.mjs` wired via `UI_AUDIT_QUIZ=1` in `tests/.ui-audit-browser.mjs`. |
+
+### Bundle budgets
+
+| Metric | Phase 6 After | Budget / Target |
+| --- | ---: | ---: |
+| Entry CSS gzip | 13.10 kB | ≤14.0 kB |
+| HTML-linked total gzip (5 files) | 195.83 kB | ≤205.0 kB |
+
+### Verification & untested workflows
+
+- `npm run lint` passed across client files, API files, scripts, syntax checks, and SQL migrations.
+- `npm test` (`node tests/app.test.mjs`): all 85 test suites passed.
+- `npm run test:security`: all 6 test files (30 tests) passed.
+- Vitest UI suites (`tests/ui-foundation.test.jsx`, `tests/ui-home.test.jsx`, `tests/ui-papers.test.jsx`, `tests/ui-quiz.test.jsx`): 4 test files, 21 tests passed.
+- Chrome production-preview audits against `http://127.0.0.1:4173`:
+  - `UI_AUDIT_QUIZ=1` (`after`): 33/33 checks passed across light/dark at `360`, `390`, `768`, `1280`, and `1536 px`, plus interactive Practice keyboard completion, Timed Exam non-premature reveal + chrome hiding, and AI generator + `TakeAiQuiz` provenance/44 px pill checks (33 screenshots in `docs/v2/phase-06/after/`, compared against 30/30 baseline PNGs in `docs/v2/phase-06/before/`).
+  - `UI_AUDIT_GUEST=1`: 43/43 checks passed.
+  - `UI_AUDIT_NAV=1`: 22/22 checks passed.
+  - `UI_AUDIT_COMPARE=1`: 70/70 checks passed.
+- **Mocked / unexecuted live workflows**: Live authenticated/paid Gemini API generation and live server-side Supabase quota consumption (`401`/`429` in production) were not exercised against live credentials to avoid spending live API quota; they were verified using deterministic mocked HTTP fixtures (`200`, `401`, `429`, `503`, malformed JSON, and `AbortError`) in `tests/ui-quiz.test.jsx` alongside server security suites in `tests/security/aiQuizService.security.test.js`.
+
 ## Phase 5 · Past papers explorer & reader, 14 December 2026
 
 **Implemented locally. Phase 6 awaits approval.** Upgraded the complete department discovery, past-paper explorer, signature reader workspace, and mathematical/diagram rendering accessibility on top of the Phase 2–4 design system without modifying academic data, mathematical expressions, or security parsers. No new runtime dependencies, schema edits, or deployment.

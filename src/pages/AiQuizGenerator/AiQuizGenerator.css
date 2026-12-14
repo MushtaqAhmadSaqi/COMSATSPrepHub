@@ -335,8 +335,8 @@
   position: absolute;
   right: 0.15rem;
   display: grid;
-  width: 2.45rem;
-  height: 2.45rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
   place-items: center;
   border: 0;
   border-radius: 8px;
@@ -784,8 +784,21 @@
   padding: 0.1rem 0.45rem;
   border-radius: var(--radius-pill);
   background: var(--brand-soft-2);
-  color: var(--brand-2);
+  color: var(--brand-ink);
   font-weight: 800;
+}
+
+.ai-topic-char-count {
+  font-size: var(--fs-data);
+  font-weight: 600;
+  color: var(--text-subtle);
+}
+
+.ai-summary-note {
+  margin: 0.25rem 0 0;
+  font-size: var(--fs-data);
+  color: var(--text-subtle);
+  line-height: 1.45;
 }
 
 @media (max-width: 768px) {

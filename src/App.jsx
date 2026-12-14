@@ -415,6 +415,7 @@ export default function App() {
             courseCode={params.get('code')}
             onClearCourse={clearQuizCourse}
             onExamActiveChange={setExamActive}
+            preferredLang={lang}
           />
         );
       case 'ai-quiz-generator':
@@ -431,6 +432,8 @@ export default function App() {
           <TakeAiQuiz
             quizParams={aiQuizParams || undefined}
             onFinish={() => handleNavigate('ai-quiz-generator')}
+            onRequireAuth={() => setIsAuthOpen(true)}
+            onNavigate={handleNavigate}
           />
         );
       case 'study-hub':
