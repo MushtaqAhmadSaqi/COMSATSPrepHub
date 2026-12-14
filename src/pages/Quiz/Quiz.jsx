@@ -68,7 +68,7 @@ function AnimatedOption({ letter, opt, index, selectedOption, revealed, correct,
   );
 }
 
-export default function Quiz({ onExamActiveChange }) {
+export default function Quiz({ onExamActiveChange, courseCode, onClearCourse }) {
   const [step, setStep] = useState('select');
   const [subjects, setSubjects] = useState([]);
   const [subjectsLoading, setSubjectsLoading] = useState(true);
@@ -117,6 +117,8 @@ export default function Quiz({ onExamActiveChange }) {
     try {
       const data = await fetchSubjectsFromSupabase();
       setSubjects(data || []);
+      const requested = data?.find(subject => subject.code.toUpperCase() === courseCode?.toUpperCase());
+      if (requested) handleSelectSubject(requested);
     } catch {
       setSubjectsError('Couldn’t load subjects. Try again.');
     } finally {
@@ -310,9 +312,14 @@ export default function Quiz({ onExamActiveChange }) {
     window.open(`https://wa.me/?text=${encodeURIComponent(shareText)}`, '_blank', 'noopener,noreferrer');
   };
 
-  const handleRestart = () => {
+  const showSubjects = () => {
+    if (courseCode) onClearCourse();
     setStep('select');
     setSelectedSubject(null);
+  };
+
+  const handleRestart = () => {
+    showSubjects();
     setQuestions([]);
     setCurrentIdx(0);
     setSelectedOption(null);
@@ -474,7 +481,7 @@ export default function Quiz({ onExamActiveChange }) {
         transition={{ duration: 0.25 }}
       >
         <div className="quiz-config-card">
-          <button type="button" className="quiz-back-btn" onClick={() => { setSelectedSubject(null); setStep('select'); }}>
+          <button type="button" className="quiz-back-btn" onClick={showSubjects}>
             <AppIcon name="arrow_back" size={18} />
             Change Subject
           </button>

@@ -4,17 +4,7 @@
   top: 0;
   z-index: var(--z-nav);
   width: 100%;
-  animation: fadeInDown 0.5s var(--ease) both;
-  transition: filter 0.3s var(--ease);
-}
-
-/* Deepened translucent bar when user has scrolled */
-.header-sticky.header-scrolled .nav-glass-pill {
-  background: var(--nav-glass-bg);
-  border-color: var(--nav-glass-border);
-  box-shadow: var(--glass-highlight), var(--shadow-2);
-  backdrop-filter: var(--glass-filter);
-  -webkit-backdrop-filter: var(--glass-filter);
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /* ─── Container ────────────────────────────────────────────────── */
@@ -33,10 +23,12 @@
 /* ─── Header Bar ────────────────────────────────────────────────── */
 .nav-glass-pill {
   position: relative;
-  background: transparent;
-  border: 1px solid transparent;
-  border-radius: 1.5rem;
-  box-shadow: none;
+  background: var(--nav-glass-bg);
+  border: 1px solid var(--nav-glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--glass-highlight), var(--shadow-1);
+  backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
   padding: 0.375rem 0.625rem;
   display: flex;
   align-items: center;
@@ -56,10 +48,8 @@
   }
 }
 
-html.dark .nav-glass-pill {
-  background: transparent;
-  border-color: transparent;
-  box-shadow: none;
+.header-scrolled .nav-glass-pill {
+  box-shadow: var(--glass-highlight), var(--shadow-2);
 }
 
 /* ─── Brand Logo ───────────────────────────────────────────────── */
@@ -101,7 +91,7 @@ html.dark .nav-glass-pill {
 }
 
 .brand-title {
-  font-weight: 900;
+  font-weight: 800;
   font-size: 0.9375rem;
   letter-spacing: -0.04em;
   color: var(--text);
@@ -109,7 +99,7 @@ html.dark .nav-glass-pill {
 
 @media (min-width: 640px) {
   .brand-title {
-    font-size: 1.125rem;
+    font-size: 1rem;
   }
 }
 
@@ -171,6 +161,7 @@ html.dark .nav-glass-pill {
   background: var(--nav-active-bg);
   color: var(--nav-active-text);
   border: 1px solid var(--nav-active-border);
+  box-shadow: var(--shadow-1);
   font-weight: 700;
 }
 
@@ -189,88 +180,33 @@ html.dark .nav-glass-pill {
 }
 
 /* ─── Icon Circle Button ───────────────────────────────────────── */
-.icon-circle-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
-  border-radius: 50%;
-  background: var(--surface-3);
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  transition: color var(--dur-fast) var(--ease);
-}
-
-.lang-toggle-btn {
-  font-size: var(--fs-data);
-  font-weight: 800;
-  padding: 0;
-  flex-shrink: 0;
-}
-
-@media (min-width: 640px) {
-  .icon-circle-btn {
-    width: 2.375rem;
-    height: 2.375rem;
-  }
-}
-
-.icon-circle-btn:hover {
-  color: var(--text);
-}
-
-.icon-circle-btn:active {
-  color: var(--brand);
-}
-
-html.dark .icon-circle-btn {
-  background: var(--surface-2);
-  border-color: var(--border);
-  color: var(--text-muted);
-}
-
-/* ─── Command Palette Trigger Button ───────────────────────────── */
+.icon-circle-btn,
 .cmd-trigger-btn {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  min-width: 2.75rem;
-  min-height: 2.75rem;
+  width: var(--target-size);
+  height: var(--target-size);
+  min-width: var(--target-size);
+  min-height: var(--target-size);
   border-radius: 50%;
-  background: var(--surface-3);
+  background: var(--surface-2);
   color: var(--text-muted);
   border: 1px solid var(--border);
-  transition: background-color 0.2s var(--ease),
-              color 0.2s var(--ease),
-              border-color 0.2s var(--ease),
-              transform 0.2s var(--ease-spring);
-  cursor: pointer;
-  font-family: inherit;
+  transition: background-color var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
 }
 
-@media (min-width: 640px) {
-  .cmd-trigger-btn {
-    width: 2.375rem;
-    height: 2.375rem;
-  }
+.lang-toggle-btn {
+  font-size: var(--fs-data);
+  font-weight: 700;
+  padding: 0;
 }
 
+.icon-circle-btn:hover,
 .cmd-trigger-btn:hover {
-  background: var(--brand-soft-2);
-  color: var(--brand);
-  border-color: rgba(14, 165, 233, 0.3);
-  transform: scale(1.05);
-}
-
-html.dark .cmd-trigger-btn {
-  background: var(--surface-2);
-  border-color: var(--border);
-  color: var(--text-muted);
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+  border-color: var(--brand);
 }
 
 .cmd-trigger-text,
@@ -284,7 +220,7 @@ html.dark .cmd-trigger-btn {
     height: auto;
     padding: 0.375rem 0.875rem;
     border-radius: var(--radius-pill);
-    background: var(--surface-3);
+    background: var(--surface-2);
     border: 1px solid var(--border);
     font-size: var(--fs-data);
     color: var(--text-subtle);
@@ -326,15 +262,13 @@ html.dark .cmd-trigger-btn {
   min-height: 2.75rem;
   padding: 0;
   border-radius: 50%;
-  background: var(--btn-gradient);
-  color: var(--btn-gradient-ink);
+  background: var(--brand);
+  color: var(--on-brand);
   font-weight: 700;
   font-size: var(--fs-data);
   border: none;
-  box-shadow: var(--shadow-brand);
-  transition: transform 0.25s var(--ease-spring),
-              box-shadow 0.25s var(--ease),
-              background-color 0.2s var(--ease);
+  box-shadow: var(--shadow-1);
+  transition: background-color var(--dur-fast) var(--ease);
   letter-spacing: -0.01em;
   white-space: nowrap;
   flex-shrink: 0;
@@ -372,8 +306,7 @@ html.dark .cmd-trigger-btn {
 }
 
 .signin-gradient-btn:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: var(--shadow-3);
+  background: var(--brand-hover);
 }
 
 /* ─── Mobile Bottom Nav (Fixed Floating Bar) ───────────────────── */
@@ -393,9 +326,8 @@ html.dark .cmd-trigger-btn {
   border: 1px solid var(--nav-mobile-border);
   border-radius: 9999px;
   padding: 0.25rem;
-  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom, 0px));
   box-shadow: var(--shadow-3);
-  animation: fadeInUp 0.5s 0.2s var(--ease) both;
+
 }
 
 @media (min-width: 1024px) {
@@ -443,7 +375,7 @@ html.dark .cmd-trigger-btn {
   border-radius: var(--radius-lg);
   background: var(--nav-mobile-active-bg);
   color: var(--nav-mobile-active-ink);
-  box-shadow: var(--shadow-brand);
+  box-shadow: var(--shadow-1);
 }
 
 .mobile-nav-item span.text-label {
@@ -455,7 +387,7 @@ html.dark .cmd-trigger-btn {
 
 /* Mobile tap bounce feedback */
 .mobile-nav-item:active {
-  transform: scale(0.88);
+  transform: scale(0.97);
 }
 
 .mobile-nav-item .app-icon,
@@ -518,4 +450,70 @@ html.dark .cmd-trigger-btn {
   .mobile-bottom-nav { width: calc(100% - var(--space-2)); }
   .brand-logo > div { display: none; }
   .brand-logo { min-width: var(--target-size); justify-content: center; }
+}
+
+.nav-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.quiz-disclosure { position: relative; }
+.mobile-grid .quiz-disclosure { position: static; width: 100%; }
+.quiz-links {
+  position: absolute;
+  top: calc(100% + var(--space-3));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(15rem, calc(100vw - 2rem));
+  padding: var(--space-2);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-2);
+}
+
+.mobile-grid .quiz-links {
+  top: auto;
+  bottom: calc(100% + var(--space-2));
+}
+
+.quiz-links button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--target-size);
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  border-radius: var(--radius-sm);
+  padding: var(--space-2) var(--space-3);
+  font: 600 var(--fs-sm)/1.4 var(--font-body);
+}
+
+.quiz-links button:is(:hover, :focus-visible, [aria-current]),
+.nav-link-btn[aria-expanded="true"] {
+  background: var(--brand-soft);
+  color: var(--brand-ink);
+}
+
+.signin-btn-text {
+  max-width: 7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .nav-container { padding-inline: var(--space-3); }
+  .nav-glass-pill { padding-inline: var(--space-3); gap: var(--space-1); }
+  .nav-link-btn { padding-inline: var(--space-2); }
+  .signin-gradient-btn { width: var(--target-size); padding: 0; }
+  .signin-btn-text { display: none; }
+}
+
+@media (max-width: 1023px) {
+  html { scroll-padding-block-end: calc(6rem + env(safe-area-inset-bottom, 0px)); }
+  .mobile-bottom-nav[data-keyboard] { visibility: hidden; }
+  main :is(input, textarea, select, button) { scroll-margin-block: var(--space-4); }
 }

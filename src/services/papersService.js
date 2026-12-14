@@ -11,6 +11,7 @@ const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 const SUBJECTS_FALLBACK_TTL_MS = 30 * 1000;
 const memoryCache = new Map();
 let subjectsRequest = null;
+let papersRequest = null;
 
 function getCached(key) {
   const entry = memoryCache.get(key);
@@ -227,6 +228,16 @@ export async function fetchAllPapersFromSupabase() {
   const cached = getCached('papers_all');
   if (cached) return cached;
 
+  if (papersRequest) return papersRequest;
+  papersRequest = loadPaperCatalog();
+  try {
+    return await papersRequest;
+  } finally {
+    papersRequest = null;
+  }
+}
+
+async function loadPaperCatalog() {
   const buildAllFallbackPapers = () =>
     DEFAULT_SUBJECTS.flatMap((subj) => buildFallbackPapers(subj.code, subj.name));
 

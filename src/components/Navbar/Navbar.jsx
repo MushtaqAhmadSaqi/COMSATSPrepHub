@@ -1,26 +1,111 @@
 import IconButton from '../ui/IconButton';
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef, useId } from 'react';
 import AppIcon from '../ui/AppIcon';
 import './Navbar.css';
 
-// Desktop navigation items (6 core student destinations — single-tier)
 const desktopNavItems = [
-  { id: 'home',              label: 'Home',      icon: 'home' },
-  { id: 'subjects',          label: 'Papers',    icon: 'menu_book' },
-  { id: 'ai-quiz-generator', label: 'AI Quiz',   icon: 'auto_awesome' },
-  { id: 'study-hub',         label: 'Study Hub', icon: 'psychology' },
-  { id: 'gpa',               label: 'GPA Calc',  icon: 'calculate' },
-  { id: 'dashboard',         label: 'Dashboard', icon: 'dashboard' }
+  { id: 'home', label: 'Home' },
+  { id: 'subjects', label: 'Past Papers' },
+  { id: 'quizzes', label: 'Quizzes' },
+  { id: 'gpa', label: 'GPA Calculator' },
+  { id: 'study-hub', label: 'Study Hub' }
 ];
 
-// Mobile bottom navigation bar — core student study tabs plus one-hand Dashboard access
 const mobileNavItems = [
-  { id: 'subjects',          label: 'Papers',    icon: 'menu_book' },
-  { id: 'ai-quiz-generator', label: 'AI Quiz',   icon: 'auto_awesome' },
-  { id: 'study-hub',         label: 'Study Hub', icon: 'psychology' },
-  { id: 'gpa',               label: 'GPA',       icon: 'calculate' },
-  { id: 'dashboard',         label: 'Dashboard', icon: 'dashboard' }
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'subjects', label: 'Papers', icon: 'menu_book' },
+  { id: 'quizzes', label: 'Quizzes', icon: 'quiz' },
+  { id: 'gpa', label: 'GPA', icon: 'calculate' },
+  { id: 'search', label: 'Search', icon: 'search' }
 ];
+
+const quizLinks = [
+  { id: 'quiz', label: 'Practice Quiz', icon: 'quiz' },
+  { id: 'ai-quiz-generator', label: 'AI Quiz Generator', icon: 'auto_awesome' }
+];
+
+// A disclosure, with native Tab order and optional arrow-key shortcuts.
+function QuizLinks({ mobile, activePath, onNavigate }) {
+  const [open, setOpen] = useState(false);
+  const container = useRef(null);
+  const trigger = useRef(null);
+  const id = useId();
+  const current = activePath === 'take-ai-quiz' ? 'ai-quiz-generator' : activePath;
+  const active = quizLinks.some(link => link.id === current);
+
+  useEffect(() => {
+    setOpen(false);
+  }, [activePath]);
+
+  useEffect(() => {
+    if (!open) return;
+    function outside(event) {
+      if (!container.current?.contains(event.target)) setOpen(false);
+    }
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('focusin', outside);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('focusin', outside);
+    };
+  }, [open]);
+
+  function onKeyDown(event) {
+    if (open && event.key === 'Escape') {
+      event.preventDefault();
+      setOpen(false);
+      trigger.current.focus();
+      return;
+    }
+    if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const options = Array.from(container.current.querySelectorAll('.quiz-links button'));
+    const index = options.indexOf(event.target);
+    const last = options.length - 1;
+    const next = event.key === 'Home' ? 0 : event.key === 'End' ? last :
+      event.key === 'ArrowUp' ? (index <= 0 ? last : index - 1) : (index + 1) % options.length;
+    if (open) options[next]?.focus();
+    else {
+      setOpen(true);
+      requestAnimationFrame(() => options[next]?.focus());
+    }
+  }
+
+  return (
+    <div ref={container} className="quiz-disclosure" onKeyDown={onKeyDown}>
+      <button
+        ref={trigger}
+        type="button"
+        className={`${mobile ? 'mobile-nav-item' : 'nav-link-btn'}${active ? ' active' : ''}`}
+        aria-expanded={open}
+        aria-controls={id}
+        aria-current={active ? 'true' : undefined}
+        onClick={() => setOpen(value => !value)}
+      >
+        {mobile && <AppIcon name="quiz" size={22} />}
+        <span className="text-label">Quizzes</span>
+        {!mobile && <AppIcon name="expand_more" size={16} />}
+      </button>
+      <div className="quiz-links" id={id} hidden={!open}>
+        {quizLinks.map(link => (
+          <button
+            key={link.id}
+            type="button"
+            aria-current={link.id === current ? 'page' : undefined}
+            onClick={() => {
+              setOpen(false);
+              trigger.current.focus({ preventScroll: true });
+              onNavigate(link.id);
+            }}
+          >
+            <AppIcon name={link.icon} size={18} />
+            {link.label}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 export default function Navbar({
   activePath = 'home',
@@ -34,6 +119,24 @@ export default function Navbar({
   onOpenCommandPalette = () => {}
 }) {
   const [scrolled, setScrolled] = useState(false);
+  const dock = useRef(null);
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!viewport) return;
+    const syncKeyboard = () => {
+      const editing = document.activeElement?.matches('input, textarea, [contenteditable="true"]');
+      dock.current?.toggleAttribute('data-keyboard', editing && window.innerHeight - viewport.height > 96);
+    };
+    viewport.addEventListener('resize', syncKeyboard);
+    document.addEventListener('focusin', syncKeyboard);
+    document.addEventListener('focusout', syncKeyboard);
+    return () => {
+      viewport.removeEventListener('resize', syncKeyboard);
+      document.removeEventListener('focusin', syncKeyboard);
+      document.removeEventListener('focusout', syncKeyboard);
+    };
+  }, []);
+
   const firstName =
     user?.user_metadata?.full_name?.split(' ')[0] ||
     user?.email?.split('@')[0] ||
@@ -48,20 +151,28 @@ export default function Navbar({
     return () => window.removeEventListener('scroll', handleScroll);
   }, [handleScroll]);
 
-  const isNavItemActive = (itemId) => {
-    if (itemId === 'subjects' && (activePath === 'subjects' || activePath === 'subject-papers' || activePath === 'paper-view')) {
-      return true;
+  const isNavItemActive = id => id === activePath ||
+    (id === 'subjects' && ['subject-papers', 'paper-view'].includes(activePath));
+
+  const renderItem = (item, mobile) => {
+    if (item.id === 'quizzes') {
+      return <QuizLinks key={item.id} mobile={mobile} activePath={activePath} onNavigate={onNavigate} />;
     }
-    if (itemId === 'ai-quiz-generator' && (activePath === 'ai-quiz-generator' || activePath === 'take-ai-quiz')) {
-      return true;
-    }
-    if (itemId === 'dashboard' && (activePath === 'dashboard' || activePath === 'account')) {
-      return true;
-    }
-    if (itemId === 'about' && (activePath === 'about' || activePath === 'team')) {
-      return true;
-    }
-    return activePath === itemId;
+    const search = item.id === 'search';
+    const active = isNavItemActive(item.id);
+    return (
+      <button
+        key={item.id}
+        type="button"
+        onClick={search ? onOpenCommandPalette : () => onNavigate(item.id)}
+        className={`${mobile ? 'mobile-nav-item' : 'nav-link-btn'}${active ? ' active' : ''}`}
+        aria-current={active ? 'page' : undefined}
+        aria-haspopup={search ? 'dialog' : undefined}
+      >
+        {mobile && <AppIcon name={item.icon} size={22} />}
+        <span className="text-label">{item.label}</span>
+      </button>
+    );
   };
 
   return (
@@ -95,18 +206,7 @@ export default function Navbar({
 
             {/* Desktop Pill Navigation */}
             <nav className="desktop-nav-links" aria-label="Primary">
-              {desktopNavItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(item.id)}
-                  className={`nav-link-btn${isNavItemActive(item.id) ? ' active' : ''}`}
-                  aria-label={item.label}
-                  aria-current={isNavItemActive(item.id) ? 'page' : undefined}
-                >
-                  {item.label}
-                </button>
-              ))}
+              {desktopNavItems.map(item => renderItem(item, false))}
             </nav>
 
             {/* Right Side Controls */}
@@ -114,13 +214,15 @@ export default function Navbar({
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
+                aria-haspopup="dialog"
+                aria-keyshortcuts="Control+k Meta+k"
                 className="cmd-trigger-btn"
                 aria-label="Search papers, courses, exam types, and pages (Ctrl+K or Cmd+K)"
                 title="Quick search (Ctrl+K / ⌘K)"
               >
                 <AppIcon name="search" size={18} />
                 <span className="cmd-trigger-text">Search</span>
-                <kbd className="cmd-trigger-kbd">Ctrl K</kbd>
+                <kbd className="cmd-trigger-kbd">{/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}</kbd>
               </button>
 
               <IconButton
@@ -166,22 +268,10 @@ export default function Navbar({
         </div>
       </header>
 
-      {/* Mobile Bottom Navigation Bar — Papers, AI Quiz, Study Hub, GPA, Dashboard */}
-      <nav className="mobile-bottom-nav" aria-label="Mobile primary navigation">
+      {/* Mobile study dock */}
+      <nav ref={dock} className="mobile-bottom-nav" aria-label="Mobile primary navigation">
         <div className="mobile-grid">
-          {mobileNavItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onNavigate(item.id)}
-              className={`mobile-nav-item${isNavItemActive(item.id) ? ' active' : ''}`}
-              aria-label={item.label}
-              aria-current={isNavItemActive(item.id) ? 'page' : undefined}
-            >
-              <AppIcon name={item.icon} size={22} />
-              <span className="text-label">{item.label}</span>
-            </button>
-          ))}
+          {mobileNavItems.map(item => renderItem(item, true))}
         </div>
       </nav>
     </>

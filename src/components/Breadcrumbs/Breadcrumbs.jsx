@@ -16,10 +16,6 @@ export default function Breadcrumbs({ items = [] }) {
       <ol className="breadcrumbs-list">
         {items.map((item, idx) => {
           const isLast = idx === items.length - 1;
-          const displayLabel = item.label && item.label.length > 24
-            ? item.label.slice(0, 24) + '…'
-            : item.label;
-
           return (
             <li key={idx} className="breadcrumbs-item">
               {idx > 0 && (
@@ -31,7 +27,7 @@ export default function Breadcrumbs({ items = [] }) {
                   className="breadcrumbs-current"
                   title={item.label}
                 >
-                  {displayLabel}
+                  {item.label}
                 </span>
               ) : (
                 <button
@@ -40,7 +36,7 @@ export default function Breadcrumbs({ items = [] }) {
                   className="breadcrumbs-link"
                   title={item.label}
                 >
-                  {displayLabel}
+                  {item.label}
                 </button>
               )}
             </li>

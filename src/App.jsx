@@ -18,7 +18,7 @@ import { isAdminUser } from './utils/adminGuard';
 import { updatePageSeo } from './utils/seo';
 import { getStudentPrefs, saveStudentPrefs, setStudentWorkspaceOwner } from './utils/studyTracker';
 import { DEFAULT_SUBJECTS } from './constants/subjects';
-import { resolveSubjectFromRoute, getRouteSubjectCode, isPasswordRecoveryUrl } from './utils/routeState';
+import { currentRoute, routeParams, studyTab, resolveSubjectFromRoute, getRouteSubjectCode, isPasswordRecoveryUrl } from './utils/routeState';
 import { recordRecentCourse } from './utils/fuzzySearch';
 import { supabase } from './services/supabase';
 
@@ -59,14 +59,8 @@ function normalizeRoute(path = 'home') {
 
 function getCourseCodeFromLocation() {
   if (typeof window === 'undefined') return null;
-  const searchParams = new URLSearchParams(window.location.search);
-  if (searchParams.get('code')) return searchParams.get('code').toUpperCase();
-  const hashQuery = window.location.hash.split('?')[1];
-  if (hashQuery) {
-    const hashParams = new URLSearchParams(hashQuery);
-    if (hashParams.get('code')) return hashParams.get('code').toUpperCase();
-  }
-  return null;
+  const code = routeParams().get('code') || new URLSearchParams(window.location.search).get('code');
+  return code?.trim().toUpperCase() || null;
 }
 
 function RouteLoadingFallback() {
@@ -133,6 +127,10 @@ function AdminGuardView({ user, onOpenAuth, onNavigate, children }) {
 
 export default function App() {
   const [activePath, setActivePath] = useState('home');
+  const [intent, setIntent] = useState(() => currentRoute());
+  const [filterEntry, setFilterEntry] = useState(0);
+  const params = routeParams(intent);
+  const tab = studyTab(intent);
   const { preference, isDark } = useSyncExternalStore(theme.subscribe, theme.getSnapshot);
   const toggleTheme = () => theme.setPreference(isDark ? 'light' : 'dark');
   const [lang, setLang] = useState(() => getStudentPrefs().lang || 'en');
@@ -173,17 +171,18 @@ export default function App() {
     const handleGlobalKeyDown = (e) => {
       if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
         e.preventDefault();
-        setIsCmdPaletteOpen((prev) => !prev);
+        if (e.repeat || examActive || isAuthOpen || document.querySelector('dialog[open]:not(.cmd-palette-dialog)')) return;
+        setIsCmdPaletteOpen(prev => !prev);
       }
     };
     window.addEventListener('keydown', handleGlobalKeyDown);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-  }, []);
+  }, [examActive, isAuthOpen]);
 
   // Update document title, meta description, canonical URL, and Open Graph tags on route changes
   useEffect(() => {
-    updatePageSeo(activePath, { selectedSubject, selectedPaper });
-  }, [activePath, selectedSubject, selectedPaper]);
+    updatePageSeo(activePath, { selectedSubject, selectedPaper, tab, intent });
+  }, [activePath, selectedSubject, selectedPaper, tab, intent]);
 
   // Persist sub-page navigation state across refreshes within the same tab
   useEffect(() => {
@@ -243,30 +242,30 @@ export default function App() {
   // Listen to Browser Back / Forward & Hash changes
   useEffect(() => {
     const syncRouteFromLocation = (e) => {
-      const pathFromState = e?.state?.path;
-      const pathFromHash = window.location.hash.replace(/^#/, '');
-      const targetPath = pathFromState || pathFromHash || 'home';
-      const code = getRouteSubjectCode(e, getCourseCodeFromLocation());
-      const matched = resolveSubjectFromRoute(code, DEFAULT_SUBJECTS);
-      if (matched) setSelectedSubject(matched);
-      setActivePath(normalizeRoute(targetPath));
+      const targetPath = currentRoute();
+      const path = normalizeRoute(targetPath);
+      const state = window.history.state;
+      setIsCmdPaletteOpen(false);
+      setIntent(targetPath);
+      if (path === 'subjects' || path === 'subject-papers') setFilterEntry(n => n + 1);
+      if (path === 'subject-papers' || path === 'paper-view') {
+        const code = getRouteSubjectCode(e, getCourseCodeFromLocation());
+        const matched = state?.subject || resolveSubjectFromRoute(code, DEFAULT_SUBJECTS);
+        if (matched) setSelectedSubject(matched);
+        else if (code) {
+          // A live course can be absent from the built-in fallback catalog.
+          setSelectedSubject(previous => previous?.code === code ? previous : { code, name: code });
+        }
+        if (path === 'paper-view' && state?.paper) setSelectedPaper(state.paper);
+      }
+      setActivePath(path);
     };
 
-    const initialCode = getCourseCodeFromLocation();
-    const initialSubject = resolveSubjectFromRoute(initialCode, DEFAULT_SUBJECTS);
-    if (initialSubject) setSelectedSubject(initialSubject);
-
-    const initialHash = window.location.hash.replace(/^#/, '');
-    const initialPathname = window.location.pathname.replace(/^\/+|\/+$/g, '');
     if (isPasswordRecoveryUrl(window.location.hash, window.location.search)) {
       setPasswordRecovery(true);
       setActivePath('account');
-    } else if (initialHash) {
-      setActivePath(normalizeRoute(initialHash));
-    } else if (initialPathname) {
-      setActivePath(normalizeRoute(initialPathname));
     } else {
-      window.history.replaceState({ path: 'home' }, '', '/');
+      syncRouteFromLocation({ state: window.history.state });
     }
 
     window.addEventListener('popstate', syncRouteFromLocation);
@@ -293,27 +292,57 @@ export default function App() {
     }
   };
 
-  const handleNavigate = (path) => {
-    const [rawPath, rawQuery] = String(path).split('?');
-    const normalized = normalizeRoute(rawPath);
+  const handleNavigate = (path, state = {}) => {
+    const normalized = normalizeRoute(path);
+    const url = path === 'home' ? '/' : '#' + path;
+    const changed = currentRoute() !== path;
+    if (changed || state.paper) {
+      window.history.pushState({ path: normalized, ...state }, '', url);
+    }
     runViewTransition(() => {
+      setIntent(path);
+      if (changed && (normalized === 'subjects' || normalized === 'subject-papers')) setFilterEntry(n => n + 1);
+      if (state.subject) setSelectedSubject(state.subject);
+      if (state.paper) setSelectedPaper(state.paper);
       setActivePath(normalized);
     });
-    const querySuffix = rawQuery ? `?${rawQuery}` : '';
-    const newUrl = normalized === 'home' ? '/' : `#${normalized}${querySuffix}`;
-    window.history.pushState({ path: normalized }, '', newUrl);
     window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
   };
 
-  const handleSelectSubject = (subj) => {
-    recordRecentCourse(subj);
-    runViewTransition(() => {
-      setSelectedSubject(subj);
-      setActivePath('subject-papers');
+  const handleSelectSubject = subject => {
+    recordRecentCourse(subject);
+    const library = activePath === 'subjects' ? currentRoute() : 'subjects';
+    handleNavigate(`subject-papers?code=${encodeURIComponent(subject.code)}`, {
+      subject, code: subject.code, library
     });
-    const codeParam = subj?.code ? `?code=${encodeURIComponent(subj.code)}` : '';
-    window.history.pushState({ path: 'subject-papers', code: subj?.code }, '', `#subject-papers${codeParam}`);
-    window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
+  };
+
+  const handleSelectPaper = paper => {
+    const code = paper.subjectCode || paper.courseCode || selectedSubject?.code;
+    const subject = selectedSubject?.code === code ? selectedSubject :
+      resolveSubjectFromRoute(code, DEFAULT_SUBJECTS) || { code, name: paper.subjectName || code };
+    const course = activePath === 'subject-papers' && selectedSubject?.code === code
+      ? currentRoute() : code ? `subject-papers?code=${encodeURIComponent(code)}` : 'subjects';
+    const library = activePath === 'subjects' ? currentRoute() : window.history.state?.library || 'subjects';
+    if (code) recordRecentCourse(subject);
+    handleNavigate('paper-view', { subject, code, paper, course, library });
+  };
+
+  const clearQuizCourse = () => {
+    const query = routeParams(intent);
+    query.delete('code');
+    const route = 'quiz' + (query.size ? '?' + query : '');
+    window.history.replaceState({ path: 'quiz' }, '', '#' + route);
+    setIntent(route);
+  };
+
+  const changeStudyTab = next => {
+    const query = routeParams(intent);
+    query.delete('code');
+    query.set('tab', next);
+    const route = 'study-hub?' + query;
+    if (currentRoute() !== route) window.history.pushState({ path: 'study-hub' }, '', '#' + route);
+    setIntent(route);
   };
 
   const handleToggleLanguage = () => {
@@ -340,31 +369,30 @@ export default function App() {
       case 'subjects':
         return (
           <Subjects
+            key={filterEntry}
             onSelectSubject={handleSelectSubject}
             onNavigate={handleNavigate}
-            onViewPaper={(paper) => {
-              setSelectedPaper(paper);
-              handleNavigate('paper-view');
-            }}
+            onViewPaper={handleSelectPaper}
           />
         );
       case 'subject-papers':
         return (
           <SubjectPapers
+            key={filterEntry}
             subject={selectedSubject || undefined}
-            onBack={() => handleNavigate('subjects')}
+            onBack={() => handleNavigate(window.history.state?.library || 'subjects')}
             onNavigate={handleNavigate}
-            onViewPaper={(paper) => {
-              setSelectedPaper(paper);
-              handleNavigate('paper-view');
-            }}
+            onViewPaper={handleSelectPaper}
           />
         );
       case 'paper-view':
         return (
           <PaperView
             paper={selectedPaper || undefined}
-            onBack={() => handleNavigate('subject-papers')}
+            key={selectedPaper?.id}
+            onBack={() => handleNavigate(window.history.state?.course || 'subject-papers', {
+              subject: selectedSubject, code: selectedSubject?.code, library: window.history.state?.library
+            })}
             onNavigate={handleNavigate}
             onStartPaperQuiz={(params) => {
               setAiQuizParams(params);
@@ -380,7 +408,14 @@ export default function App() {
           />
         );
       case 'quiz':
-        return <Quiz onExamActiveChange={setExamActive} />;
+        return (
+          <Quiz
+            key={intent}
+            courseCode={params.get('code')}
+            onClearCourse={clearQuizCourse}
+            onExamActiveChange={setExamActive}
+          />
+        );
       case 'ai-quiz-generator':
         return (
           <AiQuizGenerator
@@ -398,7 +433,7 @@ export default function App() {
           />
         );
       case 'study-hub':
-        return <StudyHub />;
+        return <StudyHub activeTab={tab} setActiveTab={changeStudyTab} sheetCode={params.get('code')} />;
       case 'dashboard':
         return (
           <Dashboard
@@ -584,10 +619,7 @@ export default function App() {
           onClose={() => setIsCmdPaletteOpen(false)}
           onNavigate={handleNavigate}
           onSelectSubject={handleSelectSubject}
-          onSelectPaper={(paper) => {
-            setSelectedPaper(paper);
-            handleNavigate('paper-view');
-          }}
+          onSelectPaper={handleSelectPaper}
           onExecuteAction={handleExecuteCmdAction}
           isLoggedIn={!!user}
         />

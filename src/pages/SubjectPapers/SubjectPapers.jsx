@@ -1,3 +1,4 @@
+import { routeParams, replaceRouteFilters } from '../../utils/routeState';
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { fetchPapersForSubjectFromSupabase } from '../../services/papersService';
@@ -14,11 +15,8 @@ import './SubjectPapers.css';
 function readInitialSubjectFilters() {
   const defaults = { exam: 'All', sem: 'All', year: 'All', teacher: 'All', sort: 'newest', q: '' };
   if (typeof window === 'undefined') return defaults;
-  const hash = window.location.hash || '';
-  const idx = hash.indexOf('?');
-  if (idx === -1) return defaults;
   try {
-    const p = new URLSearchParams(hash.slice(idx + 1));
+    const p = routeParams();
     return {
       exam: p.get('exam') || 'All',
       sem: p.get('sem') || 'All',
@@ -99,20 +97,6 @@ export default function SubjectPapers({
     };
   }, [subject.code, subject.name, reloadKey]);
 
-  useEffect(() => {
-    const hash = typeof window !== 'undefined' ? window.location.hash : '';
-    const idx = hash.indexOf('?');
-    const hashCode = idx !== -1 ? new URLSearchParams(hash.slice(idx + 1)).get('code') : '';
-    if (hashCode && subject?.code && hashCode.toLowerCase() !== subject.code.toLowerCase()) {
-      setExamFilter('All');
-      setSemesterFilter('All');
-      setYearFilter('All');
-      setTeacherFilter('All');
-      setSearchText('');
-      setVisibleCount(8);
-    }
-  }, [subject.code]);
-
   // Sync subject filter controls into URL query parameters
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -124,8 +108,7 @@ export default function SubjectPapers({
     if (teacherFilter !== 'All') params.set('teacher', teacherFilter);
     if (sortBy !== 'newest') params.set('sort', sortBy);
     if (searchText.trim()) params.set('q', searchText.trim());
-    const qs = params.toString();
-    window.history.replaceState({ path: 'subject-papers', code: subject?.code }, '', `#subject-papers${qs ? `?${qs}` : ''}`);
+    replaceRouteFilters('subject-papers', ['code', 'exam', 'sem', 'year', 'teacher', 'sort', 'q'], params, { code: subject?.code });
   }, [subject?.code, examFilter, semesterFilter, yearFilter, teacherFilter, sortBy, searchText]);
 
   const availableExamTypes = useMemo(() => {
@@ -193,8 +176,8 @@ export default function SubjectPapers({
   const visiblePapers = filteredPapers.slice(0, visibleCount);
 
   const breadcrumbItems = [
-    { label: 'Subjects', onClick: onBack },
-    { label: subject.name }
+    { label: 'Past Papers', onClick: onBack },
+    { label: subject.code || subject.name }
   ];
 
   const handleUploadRedirect = () => {

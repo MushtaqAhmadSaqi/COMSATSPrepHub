@@ -18,6 +18,8 @@
 }
 
 .breadcrumbs-item {
+  max-width: 100%;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
 }
@@ -49,10 +51,11 @@
   color: var(--text);
   background: transparent;
   transform: none;
-  text-decoration: none;
+  text-decoration: underline;
 }
 
 .breadcrumbs-current {
+  overflow-wrap: anywhere;
   color: var(--text);
   font-weight: 700;
 }

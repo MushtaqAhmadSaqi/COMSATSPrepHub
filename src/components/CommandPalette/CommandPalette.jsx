@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo, useId } from 'react';
-import { getCommandPaletteResults } from '../../utils/fuzzySearch';
+import { buildCommandIndex, getCommandPaletteResults } from '../../utils/fuzzySearch';
 import { fetchSubjectsFromSupabase, fetchAllPapersFromSupabase } from '../../services/papersService';
 import { DEFAULT_SUBJECTS } from '../../constants/subjects';
 import { usePrefersReducedMotion } from '../../utils/usePrefersReducedMotion';
@@ -33,10 +33,11 @@ export default function CommandPalette({
 }) {
   const prefersReduced = usePrefersReducedMotion();
   const [query, setQuery] = useState('');
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selection, setSelection] = useState(null);
   const [subjects, setSubjects] = useState(DEFAULT_SUBJECTS);
   const [papers, setPapers] = useState([]);
-  const hasLoadedCatalog = useRef(false);
+  const [loadingPapers, setLoadingPapers] = useState(false);
+  const searchPapers = isOpen && query.trim().length >= 2;
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const previousFocusRef = useRef(null);
@@ -44,31 +45,45 @@ export default function CommandPalette({
   const listId = useId();
 
   useEffect(() => {
-    if (!isOpen || hasLoadedCatalog.current) return undefined;
+    if (!isOpen) return;
     let active = true;
-    hasLoadedCatalog.current = true;
-    Promise.all([
-      fetchSubjectsFromSupabase().catch(() => DEFAULT_SUBJECTS),
-      fetchAllPapersFromSupabase().catch(() => [])
-    ]).then(([loadedSubjects, loadedPapers]) => {
-      if (!active) return;
-      if (Array.isArray(loadedSubjects) && loadedSubjects.length > 0) {
-        setSubjects(loadedSubjects);
-      }
-      if (Array.isArray(loadedPapers)) {
-        setPapers(loadedPapers);
-      }
-    });
+    fetchSubjectsFromSupabase().then(rows => {
+      if (active && rows?.length) setSubjects(rows);
+    }).catch(() => { if (active) setSubjects(DEFAULT_SUBJECTS); });
     return () => { active = false; };
   }, [isOpen]);
 
-  const results = useMemo(() => {
-    return getCommandPaletteResults(query, { isLoggedIn, subjects, papers });
-  }, [query, isLoggedIn, subjects, papers]);
-
+  // Opening the dialog alone never requests paper rows. The service shares
+  // its capped catalog request with Subjects, including through quick reopens.
   useEffect(() => {
-    setSelectedIndex(0);
-  }, [query, results]);
+    if (!searchPapers) return;
+    let active = true;
+    setLoadingPapers(true);
+    const timer = setTimeout(async () => {
+      try {
+        const rows = await fetchAllPapersFromSupabase();
+        if (active) setPapers(rows);
+      } catch {
+        if (active) setPapers([]);
+      } finally {
+        if (active) setLoadingPapers(false);
+      }
+    }, 150);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [searchPapers]);
+
+  const index = useMemo(() => buildCommandIndex({ isLoggedIn, subjects, papers }), [isLoggedIn, subjects, papers]);
+  const results = useMemo(() => getCommandPaletteResults(query, { index, subjects }), [query, index, subjects]);
+
+  // Keep an explicitly selected row stable when metadata arrives.
+  const selectedIndex = Math.max(0, results.findIndex(item => item.id === selection));
+  const setSelectedIndex = next => {
+    const position = typeof next === 'function' ? next(selectedIndex) : next;
+    setSelection(results[position]?.id ?? null);
+  };
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -79,31 +94,42 @@ export default function CommandPalette({
         dialog.showModal();
       }
       setQuery('');
-      setSelectedIndex(0);
-      const timer = setTimeout(() => {
-        if (inputRef.current) inputRef.current.focus();
-      }, 20);
-      return () => clearTimeout(timer);
+      setSelection(null);
+      inputRef.current?.focus({ preventScroll: true });
+      if (listRef.current) listRef.current.scrollTop = 0;
+      return undefined;
     }
     if (dialog.open && typeof dialog.close === 'function') {
       dialog.close();
     }
     if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
-      previousFocusRef.current.focus();
+      previousFocusRef.current.focus({ preventScroll: true });
       previousFocusRef.current = null;
     }
     return undefined;
   }, [isOpen]);
 
   useEffect(() => {
-    if (!listRef.current) return;
+    if (!isOpen || !listRef.current) return;
     const selectedEl = listRef.current.querySelector('.cmd-palette__item--selected');
     if (selectedEl) {
       selectedEl.scrollIntoView({ block: 'nearest', behavior: prefersReduced ? 'instant' : 'smooth' });
     }
-  }, [selectedIndex, prefersReduced]);
+  }, [selectedIndex, prefersReduced, isOpen, results]);
+
+  useEffect(() => {
+    const viewport = window.visualViewport;
+    if (!isOpen || !viewport) return;
+    const resize = () => dialogRef.current?.style.setProperty('--palette-height', (viewport.height - 32) + 'px');
+    resize();
+    viewport.addEventListener('resize', resize);
+    return () => viewport.removeEventListener('resize', resize);
+  }, [isOpen]);
 
   const handleSelect = (item) => {
+    // Release the native top layer before an action opens another dialog.
+    dialogRef.current?.close();
+    previousFocusRef.current = null;
     onClose();
     if (item.actionId) {
       onExecuteAction(item.actionId);
@@ -117,12 +143,14 @@ export default function CommandPalette({
   };
 
   const handleKeyDown = (e) => {
+    if (e.isComposing || e.nativeEvent?.isComposing) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       onClose();
       return;
     }
 
+    if (e.target?.tagName === 'BUTTON') return;
     if (results.length === 0) {
       if (e.key === 'Tab') {
         e.preventDefault();
@@ -202,9 +230,13 @@ export default function CommandPalette({
                 spellCheck={false}
                 autoComplete="off"
                 className="cmd-palette__input"
-                placeholder="Search course codes (CSC211), teachers, Midterm, Terminal…"
+                maxLength={160}
+                placeholder="Courses, papers, quizzes, tools…"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={event => {
+                  setQuery(event.target.value);
+                  setSelection(null);
+                }}
                 aria-label="Search courses, papers, teachers, and pages"
                 role="combobox"
                 aria-autocomplete="list"
@@ -212,7 +244,13 @@ export default function CommandPalette({
                 aria-controls={`${listId}-results`}
                 aria-activedescendant={results[selectedIndex] ? `${listId}-option-${selectedIndex}` : undefined}
               />
+              <button type="button" aria-label="Close search" className="cmd-palette__close" onClick={onClose}>
+                <AppIcon name="close" size={18} />
+              </button>
             </div>
+            <span className="sr-only" role="status">
+              {searchPapers && loadingPapers ? 'Searching papers' : `${results.length} results`}
+            </span>
 
             {/* Results List */}
             <div className="cmd-palette__list" ref={listRef} id={`${listId}-results`} role="listbox" aria-label="Search results">
@@ -221,7 +259,12 @@ export default function CommandPalette({
                   <div className="cmd-palette__empty-icon">
                     <AppIcon name="search_off" size={28} />
                   </div>
-                  <p className="cmd-palette__empty-text">No results for &ldquo;{query}&rdquo;</p>
+                  {searchPapers && loadingPapers ? <p>Searching papers…</p> : (
+                    <>
+                      <strong>No matches for “{query}”</strong>
+                      <p className="cmd-palette__empty-text">Try a course code like CSC211, an instructor, or a tool like GPA.</p>
+                    </>
+                  )}
                 </div>
               ) : (
                 groupedResults.map((group) => (
@@ -239,7 +282,7 @@ export default function CommandPalette({
                           tabIndex={-1}
                           className={`cmd-palette__item ${isSelected ? 'cmd-palette__item--selected' : ''}`}
                           onClick={() => handleSelect(item)}
-                          onMouseEnter={() => setSelectedIndex(item.flatIndex)}
+                          onMouseMove={() => setSelectedIndex(item.flatIndex)}
                         >
                           <AppIcon name={item.icon} className="cmd-palette__item-icon" size={18} />
                           <span className="cmd-palette__item-text">

@@ -1,3 +1,4 @@
+import { routeParams, replaceRouteFilters } from '../../utils/routeState';
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { fetchSubjectsFromSupabase, fetchAllPapersFromSupabase } from '../../services/papersService';
@@ -126,11 +127,8 @@ function FacetSelect({ id, label, value, options, onChange }) {
 function readInitialFilters() {
   const defaults = { q: '', dept: 'All', examType: 'All', department: 'All', semester: 'All', year: 'All' };
   if (typeof window === 'undefined') return defaults;
-  const hash = window.location.hash || '';
-  const queryIndex = hash.indexOf('?');
-  if (queryIndex === -1) return defaults;
   try {
-    const params = new URLSearchParams(hash.slice(queryIndex + 1));
+    const params = routeParams();
     return {
       q: params.get('q') || '',
       dept: params.get('dept') || 'All',
@@ -186,8 +184,7 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
     if (paperFilters.department !== 'All') params.set('pdept', paperFilters.department);
     if (paperFilters.semester !== 'All') params.set('sem', paperFilters.semester);
     if (paperFilters.year !== 'All') params.set('year', paperFilters.year);
-    const qs = params.toString();
-    window.history.replaceState({ path: 'subjects' }, '', `#subjects${qs ? `?${qs}` : ''}`);
+    replaceRouteFilters('subjects', ['q', 'dept', 'exam', 'pdept', 'sem', 'year'], params);
   }, [debouncedQuery, selectedDept, paperFilters]);
 
   const loadSubjects = async () => {

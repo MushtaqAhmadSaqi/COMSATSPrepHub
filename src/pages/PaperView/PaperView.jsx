@@ -317,13 +317,13 @@ export default function PaperView({
 
   const breadcrumbItems = [
     {
-      label: 'Subjects',
+      label: 'Past Papers',
       onClick: () => {
-        if (typeof onNavigate === 'function') onNavigate('subjects');
+        if (typeof onNavigate === 'function') onNavigate(window.history.state?.library || 'subjects');
         else onBack();
       }
     },
-    { label: displaySubject, onClick: onBack },
+    { label: paper.subjectCode || displaySubject, onClick: onBack },
     { label: paper.title || 'Paper View' }
   ];
 

@@ -1,3 +1,4 @@
+import { routeParams } from './routeState.js';
 /**
  * SEO utility to update document metadata dynamically on route change.
  *
@@ -119,11 +120,18 @@ export function updatePageSeo(route = 'home', context = {}) {
   let title = metadata.title;
   let description = metadata.description;
 
-  if (route === 'subject-papers' && selectedSubject) {
+  if (route === 'quiz' && context.intent && routeParams(context.intent).has('code')) {
+    title = `${routeParams(context.intent).get('code')} · Practice Quiz — COMSATSPrepHub`;
+  } else if (route === 'study-hub') {
+    const section = { daily: 'Daily Challenge', revision: 'Revision Deck', flashcards: 'Flashcards', cheatsheets: 'Cheat Sheets' }[context.tab];
+    if (section) title = `${section} · Study Hub — COMSATSPrepHub`;
+  } else if (route === 'privacy' || route === 'disclaimer') {
+    title = `${route === 'privacy' ? 'Privacy Policy' : 'Copyright & Disclaimer'} — COMSATSPrepHub`;
+  } else if (route === 'subject-papers' && selectedSubject) {
     title = `${selectedSubject.name} (${selectedSubject.code}) Past Papers — COMSATSPrepHub`;
     description = `Study ${selectedSubject.name} (${selectedSubject.code}) with verified COMSATS University past papers, model solutions, and practice resources.`;
   } else if (route === 'paper-view' && selectedPaper) {
-    title = `${selectedPaper.title || 'Paper'} — ${selectedSubject?.code || 'COMSATS'} — COMSATSPrepHub`;
+    title = `${selectedPaper.title || 'Paper'} — ${selectedPaper.subjectCode || selectedSubject?.code || 'COMSATS'} — COMSATSPrepHub`;
     description = `View the ${selectedPaper.title || 'COMSATS exam paper'}${selectedSubject?.code ? ` for ${selectedSubject.code}` : ''}, with related solutions and study resources.`;
   }
 

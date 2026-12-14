@@ -1,3 +1,4 @@
+import { CHEAT_SHEETS } from '../../constants/cheatSheets';
 import React, { useEffect, useRef, useState } from 'react';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import {
@@ -52,51 +53,39 @@ const SAMPLE_DAILY_QUESTIONS = [
   }
 ];
 
-const HIGH_YIELD_CHEATSHEETS = [
-  {
-    code: 'CSC211',
-    title: 'Data Structures & Algorithms',
-    points: [
-      'AVL Tree Balance Factor: BF = height(left) - height(right) ∈ {-1, 0, +1}',
-      'QuickSort: Avg O(n log n), Worst O(n²) on sorted pivot; MergeSort: Guaranteed O(n log n)',
-      'BFS uses a Queue (Level-order); DFS uses a Stack / Recursion',
-      'Hash Table Open Addressing: Linear Probing (primary clustering) vs Double Hashing'
-    ]
-  },
-  {
-    code: 'CSC371',
-    title: 'Database Systems (SQL & Normalization)',
-    points: [
-      '1NF: Atomic values; 2NF: No partial dependency on composite PK',
-      '3NF: No transitive dependency (non-key → non-key); BCNF: Every determinant is a candidate key',
-      'SQL Execution Order: FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY',
-      'ACID: Atomicity (all/nothing), Consistency, Isolation, Durability'
-    ]
-  },
-  {
-    code: 'CSC322',
-    title: 'Operating Systems',
-    points: [
-      '4 Coffman Deadlock Conditions: Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait',
-      'SJF / SRTF minimizes average waiting time; Round Robin optimizes response time',
-      'Paging eliminates external fragmentation; Segmentation matches logical user view',
-      'Banker’s Algorithm checks if a safe sequence exists before granting resource requests'
-    ]
-  },
-  {
-    code: 'MTH104',
-    title: 'Calculus & Analytical Geometry',
-    points: [
-      'Fundamental Limit: lim(x→0) [sin(x)/x] = 1; lim(x→0) [(1-cos x)/x] = 0',
-      'Integration by Parts: ∫ u dv = u·v - ∫ v du (LIATE rule for choosing u)',
-      'Critical Points: f′(c) = 0 or undefined; f″(c) > 0 → Local Min, f″(c) < 0 → Local Max',
-      'L’Hôpital’s Rule applies strictly to 0/0 or ∞/∞ indeterminate forms'
-    ]
-  }
-];
+const sheetPoints = {
+  CSC211: [
+    'AVL Tree Balance Factor: BF = height(left) - height(right) ∈ {-1, 0, +1}',
+    'QuickSort: Avg O(n log n), Worst O(n²) on sorted pivot; MergeSort: Guaranteed O(n log n)',
+    'BFS uses a Queue (Level-order); DFS uses a Stack / Recursion',
+    'Hash Table Open Addressing: Linear Probing (primary clustering) vs Double Hashing'
+  ],
+  CSC371: [
+    '1NF: Atomic values; 2NF: No partial dependency on composite PK',
+    '3NF: No transitive dependency (non-key → non-key); BCNF: Every determinant is a candidate key',
+    'SQL Execution Order: FROM → JOIN → WHERE → GROUP BY → HAVING → SELECT → ORDER BY',
+    'ACID: Atomicity (all/nothing), Consistency, Isolation, Durability'
+  ],
+  CSC322: [
+    '4 Coffman Deadlock Conditions: Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait',
+    'SJF / SRTF minimizes average waiting time; Round Robin optimizes response time',
+    'Paging eliminates external fragmentation; Segmentation matches logical user view',
+    'Banker’s Algorithm checks if a safe sequence exists before granting resource requests'
+  ],
+  MTH104: [
+    'Fundamental Limit: lim(x→0) [sin(x)/x] = 1; lim(x→0) [(1-cos x)/x] = 0',
+    'Integration by Parts: ∫ u dv = u·v - ∫ v du (LIATE rule for choosing u)',
+    'Critical Points: f′(c) = 0 or undefined; f″(c) > 0 → Local Min, f″(c) < 0 → Local Max',
+    'L’Hôpital’s Rule applies strictly to 0/0 or ∞/∞ indeterminate forms'
+  ]
+};
 
-export default function StudyHub() {
-  const [activeTab, setActiveTab] = useState('daily');
+export default function StudyHub({ activeTab, setActiveTab, sheetCode }) {
+  useEffect(() => {
+    if (activeTab === 'cheatsheets' && sheetCode) {
+      document.getElementById('sheet-' + sheetCode)?.focus();
+    }
+  }, [activeTab, sheetCode]);
   const [challengeStatus, setChallengeStatus] = useState(() => getDailyChallengeStatus());
   const [qIndex, setQIndex] = useState(0);
   const [selectedOpt, setSelectedOpt] = useState(null);
@@ -552,12 +541,12 @@ export default function StudyHub() {
       {activeTab === 'cheatsheets' && (
         <div className="study-hub-card" id="study-hub-panel" role="tabpanel" aria-labelledby={`study-tab-${activeTab}`} tabIndex={0}>
           <div className="cheatsheet-grid">
-            {HIGH_YIELD_CHEATSHEETS.map((sheet) => (
-              <article key={sheet.code} className="cheatsheet-item">
+            {CHEAT_SHEETS.map((sheet) => (
+              <article id={`sheet-${sheet.code}`} tabIndex={-1} key={sheet.code} className="cheatsheet-item">
                 <span className="leitner-badge mono-code" translate="no">{sheet.code}</span>
                 <h3>{sheet.title}</h3>
                 <ul>
-                  {sheet.points.map((pt, i) => (
+                  {sheetPoints[sheet.code].map((pt, i) => (
                     <li key={i}>{pt}</li>
                   ))}
                 </ul>

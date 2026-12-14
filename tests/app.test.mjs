@@ -96,6 +96,35 @@ await runTest('Fuzzy Search: Matches COMSATS course codes and titles accurately'
   assert.equal(results[0].subjectCode, 'CSC211');
 });
 
+await runTest('Global search: course and department matches, resource intent and session actions', () => {
+  const first = query => getCommandPaletteResults(query)[0];
+  for (const query of ['CSC211', 'csc 211', 'csc-211', 'data structures', 'DSA']) {
+    assert.equal(first(query).subject.code, 'CSC211');
+  }
+  assert.equal(first('CS & IT').subject.department, 'CS & IT');
+  assert.equal(first('csc 211 quiz').path, 'quiz?code=CSC211');
+  assert.equal(first('flashcards').path, 'study-hub?tab=flashcards');
+  assert.equal(first('CSC371 cheat sheet').path, 'study-hub?tab=cheatsheets&code=CSC371');
+  assert.equal(first('gpa').path, 'gpa');
+  assert.equal(first('sign in').actionId, 'open_auth');
+  assert.equal(getCommandPaletteResults('sign out', { isLoggedIn: true })[0].actionId, 'sign_out');
+  assert.equal(getCommandPaletteResults('zzzzzzz').length, 0);
+});
+
+await runTest('Global search: paper metadata uses service keys without inventing papers', () => {
+  const paper = {
+    id: 'test', subjectCode: 'CSC211', subjectName: 'Data Structures', term: 'Midterm',
+    instructorName: 'Dr Example', semester: 'Fall', year: 2025, title: 'Algorithms'
+  };
+  assert.ok(!getCommandPaletteResults('CSC211').some(row => row.group === 'Papers'));
+  for (const query of ['dr example', 'Fall 2025', 'csc 211 midterm', 'example algorithms']) {
+    const result = getCommandPaletteResults(query, { papers: [paper] })[0];
+    assert.equal(result.paper, paper);
+    assert.equal(result.path, 'paper-view');
+    assert.ok(result.meta.includes('2025'));
+  }
+});
+
 await runTest('API Security (/api/generate-quiz): Rejects non-POST and missing subject', async () => {
   let statusCode = 200;
   let bodyPayload = null;
@@ -472,7 +501,10 @@ await runTest('Accessibility: Contact labels, FAQ disclosure, and mobile nav sem
   assert.match(navbarCss, /\.mobile-grid\s*\{[^}]*grid-template-columns: repeat\(5, auto\)/,
     'Five mobile tracks must accommodate different label widths');
   const navbarJsx = readFileSync(new URL('../src/components/Navbar/Navbar.jsx', import.meta.url), 'utf8');
-  assert.ok(navbarJsx.includes("id: 'dashboard'"), 'Mobile bottom nav must include one-hand Dashboard access');
+  const dock = navbarJsx.split('const mobileNavItems = [')[1].split('];')[0];
+  assert.deepEqual([...dock.matchAll(/id: '([^']+)'/g)].map(match => match[1]),
+    ['home', 'subjects', 'quizzes', 'gpa', 'search']);
+  assert.ok(getCommandPaletteResults('').some(item => item.path === 'dashboard'));
 });
 
 await runTest('Auth: Signup without an immediate session asks for email confirmation', () => {
@@ -768,7 +800,7 @@ await runTest('Quiz: Exam mode hides site chrome only while a timed exam runs', 
   const appSource = readFileSync(new URL('../src/App.jsx', import.meta.url), 'utf8');
   const quizSource = readFileSync(new URL('../src/pages/Quiz/Quiz.jsx', import.meta.url), 'utf8');
   assert.ok(appSource.includes('const [examActive, setExamActive] = useState(false);'));
-  assert.ok(appSource.includes('<Quiz onExamActiveChange={setExamActive} />'));
+  assert.ok(appSource.match(/<Quiz\s[^>]*onExamActiveChange=\{setExamActive\}/));
   assert.ok(appSource.includes('{!examActive && (') && appSource.includes('{!examActive && <Footer'));
   assert.ok(quizSource.includes("const active = step === 'playing' && quizMode === 'timed';"));
   assert.ok(quizSource.includes('onExamActiveChange?.(active);'));
