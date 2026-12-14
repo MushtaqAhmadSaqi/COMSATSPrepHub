@@ -1,9 +1,10 @@
 /* ─── Footer ────────────────────────────────────────────────────── */
 .app-footer {
+  --focus-outline: var(--footer-accent);
   background: linear-gradient(180deg, var(--footer-bg) 0%, var(--footer-bg-end) 100%);
   color: var(--footer-text);
   padding: 4rem 1.5rem 2rem;
-  border-top: none;  /* replaced by animated border line below */
+  border-top: none;  /* replaced by border line below */
   position: relative;
   overflow: hidden;
 }
@@ -60,11 +61,12 @@
 
 /* ─── Brand ─────────────────────────────────────────────────────── */
 .footer-brand-title {
+  font-family: var(--font-display);
   color: var(--footer-brand-ink);
-  font-weight: 900;
+  font-weight: 700;
   font-size: var(--fs-heading);
   margin-bottom: 0.875rem;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.03em;
 }
 
 .footer-brand-title span {
@@ -83,11 +85,12 @@
 
 /* ─── Column Headings ───────────────────────────────────────────── */
 .footer-heading {
+  font-family: var(--font-display);
   color: var(--footer-heading);
   font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 0.01em;
-  margin-bottom: 1.25rem;
+  margin-bottom: 1rem;
 }
 
 /* ─── Links ─────────────────────────────────────────────────────── */
@@ -95,7 +98,7 @@
   list-style: none;
   display: flex;
   flex-direction: column;
-  gap: 0.625rem;
+  gap: 0.25rem;
 }
 
 .footer-links button,
@@ -106,7 +109,8 @@
   font-size: var(--fs-sm);
   font-family: inherit;
   text-align: left;
-  padding: 0;
+  min-height: 2.25rem;
+  padding: 0.25rem 0;
   cursor: pointer;
   transition: color 0.2s var(--ease), transform 0.2s var(--ease-spring);
   display: inline-flex;
@@ -204,4 +208,20 @@
 
 .footer-back-top:active {
   transform: translateY(0) scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-links button,
+  .footer-links a,
+  .footer-social-btn,
+  .footer-back-top {
+    transition: none;
+  }
+
+  .footer-links button:hover,
+  .footer-links a:hover,
+  .footer-social-btn:hover,
+  .footer-back-top:hover {
+    transform: none;
+  }
 }

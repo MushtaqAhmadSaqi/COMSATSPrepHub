@@ -13,6 +13,7 @@ import { resolveDisplayMath } from '../src/components/MathText/mathRenderSafety.
 import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../src/utils/quizSession.js';
 import { getPaperKey, hasPaperIdentity } from '../src/utils/paperSelection.js';
 import { resolveSubjectFromRoute, getRouteSubjectCode, isPasswordRecoveryUrl } from '../src/utils/routeState.js';
+import { buildHomeSearchSuggestions, buildContinueStudyingItems, buildHomeStatistics, buildDepartmentSummaries } from '../src/utils/homeWorkspace.js';
 import { DEFAULT_SUBJECTS } from '../src/constants/subjects.js';
 import { mergeRemoteActivity, getStudyStreak, getSemesterGpaHistory, getDueFlashcards, exportAllStudentData, getFlashcardsQueue, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard, reviewFlashcard, setStudentWorkspaceOwner, clearAllStudentData } from '../src/utils/studyTracker.js';
 import { getAnalyticsConsent, setAnalyticsConsent, disableAnalytics } from '../src/utils/analytics.js';
@@ -1618,6 +1619,73 @@ await runTest('UI polish: internal marks labels target their existing obtained i
     assert.ok(source.includes(`aria-label="${name}"`));
   }
   assert.match(source, /<label[^>]*>\s*<input\s*type="checkbox"\s*checked=\{sessionalInputs\.hasLab\}/);
+});
+
+await runTest('Home workspace: empty guest state never fabricates study activity', () => {
+  assert.deepEqual(buildContinueStudyingItems(), []);
+  assert.deepEqual(
+    buildContinueStudyingItems({
+      recentActivity: [],
+      bookmarkedPapers: [],
+      revisionDeckIds: [],
+      gpaHistory: [],
+      recentCourses: [],
+      dailyChallenge: { completedToday: false, todayScore: null, dailyStreak: 0 }
+    }),
+    []
+  );
+});
+
+await runTest('Home workspace: populated study states prioritize and deduplicate real items', () => {
+  const items = buildContinueStudyingItems({
+    recentActivity: [
+      { id: 'a1', type: 'paper', paperId: 'p1', title: 'DSA Midterm 2025', subjectCode: 'CSC211', term: 'Midterm', time: 'Today' },
+      { id: 'a2', type: 'quiz', title: 'Object Oriented Programming', subjectCode: 'CSC241', description: '4/5 correct', time: 'Today' }
+    ],
+    bookmarkedPapers: [
+      { id: 'p1', title: 'DSA Midterm 2025', subjectCode: 'CSC211', term: 'Midterm' },
+      { id: 'p2', title: 'Calculus Terminal 2024', subjectCode: 'MTH104', term: 'Terminal' }
+    ],
+    revisionDeckIds: ['fc-1', 'fc-2'],
+    gpaHistory: [{ id: 's1', label: 'Fall 2026', sgpa: 3.66, credits: 16 }],
+    recentCourses: [{ code: 'CSC211', name: 'Data Structures & Algorithms', department: 'CS & IT' }],
+    limit: 5
+  });
+  assert.equal(items.length, 5);
+  assert.equal(items[0].kind, 'paper');
+  assert.equal(items[0].paper.id, 'p1');
+  assert.equal(items[1].kind, 'route');
+  assert.equal(items[1].path, 'quiz?code=CSC241');
+  assert.equal(items[2].paper.id, 'p2');
+  assert.equal(items[3].path, 'study-hub?tab=revision');
+  assert.equal(items[4].path, 'gpa');
+});
+
+await runTest('Home workspace: unified search reuses fuzzy ranking and distinguishes live vs fallback stats', () => {
+  const emptyResults = buildHomeSearchSuggestions({
+    query: '',
+    recentCourses: [{ code: 'MTH104', name: 'Calculus & Analytical Geometry', department: 'Math' }]
+  });
+  assert.equal(emptyResults[0].subjectCode, 'MTH104');
+  assert.equal(emptyResults[0].isRecent, true);
+
+  const codeResults = buildHomeSearchSuggestions({ query: 'csc 211' });
+  assert.equal(codeResults[0].subjectCode, 'CSC211');
+
+  const fallbackStats = buildHomeStatistics({ isLiveCatalog: false, cheatSheetCount: 4 });
+  assert.equal(fallbackStats.isLiveCatalog, false);
+  assert.equal(fallbackStats.items[0].label, 'Catalog courses');
+  assert.ok(fallbackStats.sourceNote.includes('Built-in catalog preview'));
+
+  const liveStats = buildHomeStatistics({
+    subjects: [{ code: 'CSC211', name: 'DSA', papers: 12, department: 'CS & IT' }],
+    isLiveCatalog: true
+  });
+  assert.equal(liveStats.isLiveCatalog, true);
+  assert.deepEqual(liveStats.items.map((item) => item.num), [12, 1, 1]);
+
+  const depts = buildDepartmentSummaries(DEFAULT_SUBJECTS);
+  assert.ok(depts.some((d) => d.department === 'CS & IT' && d.courseCount > 0 && d.sampleCodes.includes('CSC101')));
 });
 
 if (failed > 0) {

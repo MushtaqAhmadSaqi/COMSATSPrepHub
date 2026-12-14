@@ -1,5 +1,56 @@
 # UI upgrade progress
 
+## Phase 4 · Home & landing experience, 14 December 2026
+
+**Implemented locally. Phase 5 awaits approval.** Redesigned the COMSATSPrepHub Home and landing experience on top of the Phase 2–3 design system (`src/index.css`, `DESIGN.md`) and navigation shell. Started from `aeecbbd`. No new runtime dependencies, schema edits, or deployment.
+
+### Decisions and affected files
+
+| Area | Summary and files |
+| --- | --- |
+| Workspace logic | Added `src/utils/homeWorkspace.js` (`buildHomeSearchSuggestions`, `buildContinueStudyingItems`, `buildHomeStatistics`, `buildDepartmentSummaries`). Reuses `getCommandPaletteResults` from `src/utils/fuzzySearch.js`, derives Continue Studying strictly from genuine local/remote activity without fabrication, and distinguishes live Supabase catalog counts from the built-in catalog preview. Added `.js` extension in `src/constants/platformStats.js` for Node ESM compatibility. |
+| Hero & unified search | Updated `src/pages/Home/Home.{jsx,css}` with a shorter student-focused headline (`COMSATS Past Papers & Exam Prep`), subtle static ambient gradients, a glass-framed combobox reusing the global search index (lazy paper loading after 2+ typed characters), quick-jump course chips (`CSC211`, `MTH104`, `CSC241`, `CSC371`), and direct Browse / Quick Switcher actions. Wired `onSelectPaper` from `src/App.jsx`. |
+| Bento grid & Continue Studying | Replaced repetitive feature cards with a 12-column responsive `@container` bento layout (`Past Paper Vault`, `Continue studying`, `Smart Quiz Arena`, `COMSATS GPA Calculator`) featuring restrained custom inline SVG illustrations. Returning students resume real papers, quizzes, AI sessions, revision cards, saved GPA terms, or recent courses; new guests see an honest empty state. |
+| Discovery, resources & deferred showcase | Added dynamic department summary cards, exam/semester discovery filters, Study Hub & Cheat Sheets links, Contribute & Support links, and gated `ExamLoopPlayer` behind an `IntersectionObserver` and explicit `"Load workflow preview"` button inside a reserved `16:9` stage. |
+| Entry bundle & shell polish | Lazy-loaded `geminiService` offline fallback inside `src/services/papersService.js` (`loadOfflineExamQuestions`) to keep the entry bundle under budget. Fixed a query-reset race on `Escape` and selection in `src/components/CommandPalette/CommandPalette.jsx`. Refined typography, focus outline contrast, and link targets in `src/components/Footer/Footer.css`. |
+| Regression coverage | Extended `tests/app.test.mjs` (+3 Home workspace suites), added `tests/ui-home.test.jsx` (4 Vitest integration tests registered in `vitest.config.js`), and added `tests/ui-home-audit.mjs` (`UI_AUDIT_HOME=1` in `tests/.ui-audit-browser.mjs`). |
+
+### Bundle & performance comparison
+
+| Metric | Phase 4 Before (`aeecbbd`) | Phase 4 After | Budget / Target |
+| --- | ---: | ---: | ---: |
+| Entry JS gzip | 49.96 kB | 45.66 kB (45,602 B) | — |
+| Entry CSS gzip | 13.56 kB (13,557 B) | 13.32 kB (13,318 B) | ≤14.0 kB |
+| HTML-linked total gzip | 204.93 kB | 200.39 kB (200,228 B) | ≤205.0 kB |
+| Fresh 360 px Home encoded JS/CSS | 328,299 B (eager `ExamLoopPlayer`) | 200,919 B (showcase deferred) | ≤210 kB |
+| Dark search placeholder contrast (360 px) | 6.92:1 | 7.04:1 | ≥4.5:1 |
+
+### Verification
+
+- `npm run lint` passed across 66 client files, 3 API files, 4 scripts, 33 syntax checks, and 7 SQL migrations.
+- `npm test` passed 83/83 suites (`tests/app.test.mjs`).
+- `npm run test:security` passed 30/30 tests across 6 files.
+- `npx vitest run tests/ui-foundation.test.jsx tests/ui-home.test.jsx` passed 8/8 tests.
+- `npm run build` passed cleanly; `git diff --check` passed.
+- Headless Chrome 158 against local production preview (`http://127.0.0.1:4173`):
+  - `UI_AUDIT_HOME=1`: 14/14 passed (`360×640`, `390×844`, `768×900`, `1280×900`, `1536×900` in light & dark, zero overflowing/undersized controls, deferred showcase height delta `< 2 px`, unified search `csc 211` → `#subject-papers?code=CSC211`, returning-guest paper resume → `#paper-view`).
+  - `UI_AUDIT_NAV=1`: 22/22 passed (36 screenshots, 0 errors).
+  - `UI_AUDIT_COMPARE=1`: 70/70 passed (70 screenshots, 0 errors).
+  - `UI_AUDIT_GUEST=1`: 43/43 passed (13 screenshots, 0 errors).
+- **Authenticated & live catalog scope:** Empty-guest, returning-guest, and JSDOM authenticated/workspace-switch states (`user` prop + `setStudentWorkspaceOwner`) were verified locally. Live Supabase sign-in and live catalog reads were not exercised in headless Chrome because no local `.env` credentials exist.
+
+### Matched screenshots
+
+| View | Before | After |
+| --- | --- | --- |
+| Home · light 360×640 | [Before](docs/v2/phase-04/before/home-light-360-before.png) | [After](docs/v2/phase-04/after/home-light-360-after.png) |
+| Home · dark 360×640 | [Before](docs/v2/phase-04/before/home-dark-360-before.png) | [After](docs/v2/phase-04/after/home-dark-360-after.png) |
+| Home · light 768×900 | [Before](docs/v2/phase-04/before/home-light-768-before.png) | [After](docs/v2/phase-04/after/home-light-768-after.png) |
+| Home · dark 1280×900 | [Before](docs/v2/phase-04/before/home-dark-1280-before.png) | [After](docs/v2/phase-04/after/home-dark-1280-after.png) |
+| Home · dark 1536×900 | [Before](docs/v2/phase-04/before/home-dark-1536-before.png) | [After](docs/v2/phase-04/after/home-dark-1536-after.png) |
+| Returning guest · light 360 | — | [After](docs/v2/phase-04/after/home-returning-light-360-after.png) |
+| Returning guest · dark 1280 | — | [After](docs/v2/phase-04/after/home-returning-dark-1280-after.png) |
+
 ## Phase 2 · Shared design system, 14 December 2026
 
 **Implemented locally. Phase 3 awaits approval.** Reviewed the four Phase 1 reports, design guidance, existing controls and status first. The checkout advanced from `c9b5bc7` to `e47b82d` during implementation. That commit includes the earlier audit plus the first theme, shell, Account and Tailwind edits. Review the combined changes against `c9b5bc7`, including new files. No dependency, backend, grading, scoring, question data, route or authorization change. No deployment.

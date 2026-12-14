@@ -1,4 +1,4 @@
-import { DEFAULT_SUBJECTS, DEPARTMENTS } from './subjects';
+import { DEFAULT_SUBJECTS, DEPARTMENTS } from './subjects.js';
 
 /**
  * Derive verified catalog statistics from a single source of truth.

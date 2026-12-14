@@ -102,6 +102,8 @@ export default function CommandPalette({
     if (dialog.open && typeof dialog.close === 'function') {
       dialog.close();
     }
+    setQuery('');
+    setSelection(null);
     if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
       previousFocusRef.current.focus({ preventScroll: true });
       previousFocusRef.current = null;
@@ -130,6 +132,8 @@ export default function CommandPalette({
     // Release the native top layer before an action opens another dialog.
     dialogRef.current?.close();
     previousFocusRef.current = null;
+    setQuery('');
+    setSelection(null);
     onClose();
     if (item.actionId) {
       onExecuteAction(item.actionId);
@@ -146,6 +150,13 @@ export default function CommandPalette({
     if (e.isComposing || e.nativeEvent?.isComposing) return;
     if (e.key === 'Escape') {
       e.preventDefault();
+      dialogRef.current?.close();
+      setQuery('');
+      setSelection(null);
+      if (previousFocusRef.current && typeof previousFocusRef.current.focus === 'function') {
+        previousFocusRef.current.focus({ preventScroll: true });
+        previousFocusRef.current = null;
+      }
       onClose();
       return;
     }

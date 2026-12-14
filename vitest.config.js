@@ -5,7 +5,7 @@ export default defineConfig({
   plugins: [react()],
   test: {
     environment: 'jsdom',
-    include: ['tests/security/**/*.test.{js,jsx,mjs}', 'tests/ui-foundation.test.jsx'],
+    include: ['tests/security/**/*.test.{js,jsx,mjs}', 'tests/ui-foundation.test.jsx', 'tests/ui-home.test.jsx'],
     globals: false
   }
 });

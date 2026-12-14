@@ -1,6 +1,5 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import { DEFAULT_SUBJECTS } from '../constants/subjects';
-import { getOfflineExamQuestions } from './geminiService';
 import { logger } from '../utils/logger';
 
 const catalogByCode = new Map(
@@ -273,6 +272,17 @@ async function loadPaperCatalog() {
   }
 }
 
+async function loadOfflineExamQuestions(paperMeta = {}) {
+  const { getOfflineExamQuestions } = await import('./geminiService');
+  return getOfflineExamQuestions(
+    paperMeta.subjectName,
+    paperMeta.subjectCode,
+    paperMeta.title,
+    paperMeta.term,
+    paperMeta.year
+  );
+}
+
 /**
  * Fetches the real questions attached to a selected paper from Supabase,
  * with a fallback to curated subject exam questions when offline or for sample papers.
@@ -281,13 +291,7 @@ export async function fetchQuestionsForPaperFromSupabase(paperId, paperMeta = {}
   const isFallbackPaper = String(paperId || '').startsWith('fallback-');
 
   if (!isSupabaseConfigured || isFallbackPaper || paperId === undefined || paperId === null || paperId === '') {
-    return getOfflineExamQuestions(
-      paperMeta.subjectName,
-      paperMeta.subjectCode,
-      paperMeta.title,
-      paperMeta.term,
-      paperMeta.year
-    );
+    return loadOfflineExamQuestions(paperMeta);
   }
 
   const cacheKey = `questions_${paperId}`;
@@ -303,13 +307,7 @@ export async function fetchQuestionsForPaperFromSupabase(paperId, paperMeta = {}
 
     if (error) {
       logger.warn('papersService.fetchQuestions', error.message);
-      return getOfflineExamQuestions(
-        paperMeta.subjectName,
-        paperMeta.subjectCode,
-        paperMeta.title,
-        paperMeta.term,
-        paperMeta.year
-      );
+      return loadOfflineExamQuestions(paperMeta);
     }
 
     const rows = (data || [])
@@ -333,22 +331,10 @@ export async function fetchQuestionsForPaperFromSupabase(paperId, paperMeta = {}
       return rows;
     }
 
-    return getOfflineExamQuestions(
-      paperMeta.subjectName,
-      paperMeta.subjectCode,
-      paperMeta.title,
-      paperMeta.term,
-      paperMeta.year
-    );
+    return loadOfflineExamQuestions(paperMeta);
   } catch (err) {
     logger.warn('papersService.fetchQuestions', err?.message || err);
-    return getOfflineExamQuestions(
-      paperMeta.subjectName,
-      paperMeta.subjectCode,
-      paperMeta.title,
-      paperMeta.term,
-      paperMeta.year
-    );
+    return loadOfflineExamQuestions(paperMeta);
   }
 }
 

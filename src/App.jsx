@@ -358,6 +358,7 @@ export default function App() {
           <Home
             onNavigate={handleNavigate}
             onSelectSubject={handleSelectSubject}
+            onSelectPaper={handleSelectPaper}
             onOpenCommandPalette={() => setIsCmdPaletteOpen(true)}
             user={user}
             isDark={isDark}

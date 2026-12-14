@@ -1,0 +1,277 @@
+{
+  "browser": "Chrome/158.0.8127.109",
+  "checks": [
+    {
+      "name": "Home layout light at 360px",
+      "passed": true
+    },
+    {
+      "name": "Home layout light at 390px",
+      "passed": true
+    },
+    {
+      "name": "Home layout light at 768px",
+      "passed": true
+    },
+    {
+      "name": "Home layout light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "Home layout light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 1536px",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-light-360-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-light-390-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-light-768-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-light-1280-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-light-1536-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-dark-360-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-dark-390-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-dark-768-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-dark-1280-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-04/before/home-dark-1536-before.png"
+  ],
+  "blockedRequests": [],
+  "networkErrors": [],
+  "consoleErrors": [],
+  "exceptions": [],
+  "target": "home",
+  "stage": "before",
+  "measurements": [
+    {
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "viewportHeight": 640,
+      "documentScrollWidth": 354,
+      "searchRect": {
+        "top": 351,
+        "bottom": 395,
+        "width": 181,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": {
+        "ratio": 7.577663953533317,
+        "placeholderColor": "rgb(71, 85, 105)",
+        "boxBg": "rgb(255, 255, 255)"
+      }
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "viewportHeight": 844,
+      "documentScrollWidth": 384,
+      "searchRect": {
+        "top": 313,
+        "bottom": 357,
+        "width": 211,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "viewportHeight": 900,
+      "documentScrollWidth": 762,
+      "searchRect": {
+        "top": 450,
+        "bottom": 494,
+        "width": 463,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "viewportHeight": 900,
+      "documentScrollWidth": 1274,
+      "searchRect": {
+        "top": 489,
+        "bottom": 533,
+        "width": 463,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "viewportHeight": 900,
+      "documentScrollWidth": 1530,
+      "searchRect": {
+        "top": 489,
+        "bottom": 533,
+        "width": 463,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "viewportHeight": 640,
+      "documentScrollWidth": 354,
+      "searchRect": {
+        "top": 351,
+        "bottom": 395,
+        "width": 181,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": {
+        "ratio": 6.9186546948218375,
+        "placeholderColor": "rgb(148, 163, 184)",
+        "boxBg": "rgb(17, 24, 39)"
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "viewportHeight": 844,
+      "documentScrollWidth": 384,
+      "searchRect": {
+        "top": 313,
+        "bottom": 357,
+        "width": 211,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "viewportHeight": 900,
+      "documentScrollWidth": 762,
+      "searchRect": {
+        "top": 450,
+        "bottom": 494,
+        "width": 463,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "viewportHeight": 900,
+      "documentScrollWidth": 1274,
+      "searchRect": {
+        "top": 489,
+        "bottom": 533,
+        "width": 463,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "viewportHeight": 900,
+      "documentScrollWidth": 1530,
+      "searchRect": {
+        "top": 489,
+        "bottom": 533,
+        "width": 463,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    }
+  ],
+  "initial360Network": {
+    "totalEncodedBytes": 328299,
+    "hasShowcaseChunk": true,
+    "files": [
+      {
+        "name": "theme-init.js",
+        "encodedBodySize": 563
+      },
+      {
+        "name": "index-DqUWMaIo.js",
+        "encodedBodySize": 49956
+      },
+      {
+        "name": "vendor-react-CdkWbty6.js",
+        "encodedBodySize": 45490
+      },
+      {
+        "name": "vendor-supabase-D2gm834s.js",
+        "encodedBodySize": 53465
+      },
+      {
+        "name": "index-SsgZ3jdS.css",
+        "encodedBodySize": 13535
+      },
+      {
+        "name": "vendor-motion-BrMj_XAI.js",
+        "encodedBodySize": 42445
+      },
+      {
+        "name": "ExamLoopPlayer-B1UiE3IJ.js",
+        "encodedBodySize": 122222
+      },
+      {
+        "name": "ExamLoopPlayer-QiFAY01M.css",
+        "encodedBodySize": 623
+      }
+    ]
+  },
+  "fontStatus": {
+    "inter": true,
+    "display": true,
+    "icons": true
+  },
+  "completed": true
+}
