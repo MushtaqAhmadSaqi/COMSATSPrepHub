@@ -887,7 +887,7 @@ await runTest('Navbar: tablet widths keep the bottom nav instead of overflowing 
 
 await runTest('Service Worker: navigation refreshes the cached shell', () => {
   const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-  assert.ok(sw.includes("comsatsprephub-shell-v3"), 'Cache name must be bumped when shell logic changes');
+  assert.ok(sw.includes("comsatsprephub-shell-v4"), 'Cache name must be bumped when shell logic changes');
   assert.ok(
     /cache\.put\('\/index\.html', clone\)/.test(sw),
     'Successful navigations must refresh the offline shell'

@@ -2,12 +2,14 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'comsatsprephub-ui-audit-'));
 const polish = process.env.UI_AUDIT_POLISH === '1';
 const guest = process.env.UI_AUDIT_GUEST === '1';
-const routeSweep = process.env.UI_AUDIT_ROUTES === '1';
+const compare = process.env.UI_AUDIT_COMPARE === '1';
+const routeSweep = compare || process.env.UI_AUDIT_ROUTES === '1';
 const scenarios = process.env.UI_AUDIT_SCENARIOS === '1';
 const stage = process.env.UI_AUDIT_STAGE || 'after';
 const target = process.env.UI_AUDIT_TARGET || 'all';
@@ -466,16 +468,17 @@ try {
   }
   if (routeSweep) {
     report.stage = stage;
-    report.target = 'all-routes';
+    report.target = compare ? 'comparison' : 'all-routes';
+    report.origin = baseOrigin;
     report.measurements = [];
-    const routes = [
+    const routes = compare ? ['', 'subjects', 'subject-papers', 'paper-view', 'quiz', 'study-hub', 'gpa'] : [
       '', 'about', 'subjects', 'subject-papers', 'paper-view', 'quiz',
       'ai-quiz-generator', 'take-ai-quiz', 'study-hub', 'dashboard',
       'account', 'upload', 'faq', 'auth', 'terms', 'privacy', 'disclaimer',
       'admin-generate', 'admin-paste', 'gpa', 'missing-page'
     ];
-    const widths = [360, 390, 768, 1280, 1440];
-    const settlingRoutes = new Set(['subjects', 'subject-papers', 'quiz', 'take-ai-quiz']);
+    const widths = [360, 390, 768, 1280, compare ? 1536 : 1440];
+    const settlingRoutes = new Set(['subjects', 'subject-papers', 'paper-view', 'quiz', 'take-ai-quiz']);
     for (const theme of ['light', 'dark']) {
       await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
       await navigate('');
@@ -493,6 +496,13 @@ try {
               await wait("!document.querySelector('main [aria-busy=true]')");
             }
             await evaluate('document.fonts.ready');
+            if (compare) {
+              await wait("document.readyState === 'complete' && !document.querySelector('.route-loading-grid')");
+              if (route === 'paper-view') await wait("document.querySelector('.paperview-question-card')");
+              if (route === '') await wait("document.querySelector('.exam-loop-section')");
+              await wait("Array.from(document.querySelectorAll('.quiz-subject-card, .subject-card')).every(c => getComputedStyle(c).opacity === '1')");
+              await wait("!document.querySelector('.mobile-bottom-nav')?.getAnimations().some(a => a.playState === 'running')");
+            }
             const geometry = await evaluate(`(() => {
               const viewportWidth = document.documentElement.clientWidth;
               const main = document.querySelector('main');
@@ -533,10 +543,36 @@ try {
                 clipped
               };
             })()`);
+            if (compare) {
+              const details = await evaluate(`(() => {
+                const main = document.querySelector('main');
+                const rect = selector => {
+                  const element = document.querySelector(selector);
+                  if (!element?.getClientRects().length) return null;
+                  const { top, width, height } = element.getBoundingClientRect();
+                  return [top, width, height].map(Math.round);
+                };
+                return {
+                  entry: document.querySelector('script[type=module][src]')?.getAttribute('src'),
+                  headingCount: main.querySelectorAll('h1').length,
+                  search: rect('.home-search-input'),
+                  bookmark: rect('.btn-bookmark-paper'),
+                  question: rect('.paperview-question-card'),
+                  course: rect('.grade-workspace__course-row'),
+                  fileInput: rect('.grade-workspace__file-input'),
+                  importButton: rect('.grade-workspace__image-import-button'),
+                  nav: rect('.mobile-bottom-nav'),
+                  content: main.innerText.replace(/\\s+/g, ' ').trim(),
+                  fcp: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime) || null
+                };
+              })()`);
+              const { content, ...metrics } = details;
+              Object.assign(geometry, metrics, { textHash: createHash('sha256').update(content).digest('hex') });
+            }
             report.measurements.push({ route: route || 'home', theme, width, ...geometry });
             assert.equal(await evaluate("document.documentElement.classList.contains('dark')"), dark);
             assert.ok(geometry.documentScrollWidth <= geometry.viewportWidth, 'Document overflows viewport');
-            if ([360, 1440].includes(width)) {
+            if (compare || [360, 1440].includes(width)) {
               await screenshot(`${route || 'home'}-${theme}-${width}-${stage}`);
             }
           });

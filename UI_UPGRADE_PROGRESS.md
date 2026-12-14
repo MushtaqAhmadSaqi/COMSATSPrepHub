@@ -1,5 +1,21 @@
 # UI upgrade progress
 
+## Phase 1 · v2 audit package, 14 December 2026
+
+**Ready for review. Phase 2 awaits approval.** The application tree matches `2bef400`. Commit `c9b5bc7` contains the preceding audit work. This extension changes documentation, baseline evidence and the browser harness only.
+
+- [Repository and live audit](docs/v2/PHASE_01_AUDIT.md) records the source contracts, completed work, open issues and a paired screenshot gallery.
+- [Design direction](docs/v2/DESIGN_DIRECTION.md) applies the research to course search, reading and study tasks. Keep the identity and make the first question or editable field visible sooner.
+- [Implementation roadmap](docs/v2/IMPLEMENTATION_ROADMAP.md) assigns file owners, dependencies and acceptance checks to Phases 2–10.
+- [Performance baseline](docs/v2/PERFORMANCE_BASELINE.md) includes reproduction commands, load and interaction measurements, budgets and limitations.
+- [Comparison mode](tests/.ui-audit-browser.mjs) now records text hashes, settled geometry, first contentful paint and screenshots. [140 measurements](docs/v2/baseline/matrix.csv) and 19 selected PNGs are in `docs/v2/baseline/`. No component redesign or after capture was performed.
+
+### Verification and unresolved work
+
+Both harness syntax checks, lint, 78 application suites, production build and 30 security tests passed. Vite warned about large diagram chunks and Node emitted an experimental localStorage warning. Local and public guest previews passed 70 renders each across 360, 390, 768, 1280 and 1536 px in both themes. A first comparison caught loading states. The final run waited for rendered questions and settled controls. The public read-only catalog showed 30 subjects versus 27 in the local fallback.
+
+Natural five-question expiry produced 0/5 and restored navigation. The urgent timer styling did not activate. The Flashcards alias opened Daily, the dark Home placeholder measured 3.85:1, and the previous queue, GPA, provenance and offline findings remain open. File delivery and structured graph round trips require verification. No authenticated or privileged tests, live AI/OCR calls, submissions, database changes or deployment. Physical devices, assistive technology, cold offline behavior and field performance remain unverified.
+
 ## Phase 1 · Repository audit and creative direction, 14 December 2026
 
 **Audit delivered. Phase 2 awaits explicit approval.** Started with a clean `main` at `2bef400`. Reviewed the prior baseline, audit, product, design, security, contribution and CI guidance against the React/Vite source. No application, data, schema, dependency, deployment or infrastructure changes.
@@ -28,7 +44,7 @@ An initial harness run did not activate native buttons and compared the immediat
 
 - Starring the first default card produced a false empty queue in all six combinations. Reloading restored the queue. The persistence assertions pass independently of this defect.
 - The app still shows duplicate screenshot controls, unexplained curated fallback, several targets below 44 px and missing offline shell resources. The below-fold Home showcase loaded before interaction. See the audit for measurements.
-- Only guest flows and unauthenticated guards were exercised. Live providers, successful OCR, authenticated accounts, admin operations, timed expiry, cold offline navigation, physical touch devices and screen readers remain unverified. Headless dialog focus needs a normal-browser check. No production data was used.
+- Only guest flows and unauthenticated guards were exercised in this earlier pass. The subsequent v2 audit covered timed expiry and a read-only public catalog visit. Headless dialog focus still needs a normal-browser check.
 
 
 ## Phase 0 · Baseline

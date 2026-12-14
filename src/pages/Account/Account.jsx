@@ -9,6 +9,8 @@ import './Account.css';
 
 export default function Account({
   user,
+  themePreference,
+  onThemeChange,
   onOpenAuth = () => {},
   passwordRecovery = false,
   onPasswordUpdated = () => {}
@@ -205,7 +207,7 @@ export default function Account({
       <div className="account-card">
         <h2 className="account-card-title">
           <AppIcon name="school" size={20} className="account-card-icon" />
-          Campus Preference
+          Preferences
         </h2>
         <label htmlFor="account-campus-select" className="account-label account-label--spaced">
           Primary COMSATS Campus:
@@ -219,6 +221,19 @@ export default function Account({
           {['Islamabad', 'Lahore', 'Wah', 'Abbottabad', 'Attock', 'Sahiwal', 'Vehari', 'Virtual Campus'].map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
+        </select>
+        <label htmlFor="account-theme" className="account-label account-label--spaced">
+          Appearance on this device
+        </label>
+        <select
+          id="account-theme"
+          className="account-select"
+          value={themePreference}
+          onChange={event => onThemeChange(event.target.value)}
+        >
+          <option value="system">Use system setting</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
         </select>
       </div>
 

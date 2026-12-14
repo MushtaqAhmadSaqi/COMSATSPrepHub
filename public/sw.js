@@ -1,5 +1,5 @@
-const CACHE_NAME = 'comsatsprephub-shell-v3';
-const PRECACHE_URLS = ['/', '/index.html', '/logo.png', '/site.webmanifest'];
+const CACHE_NAME = 'comsatsprephub-shell-v4';
+const PRECACHE_URLS = ['/', '/index.html', '/theme-init.js', '/logo.png', '/site.webmanifest'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -26,6 +26,12 @@ self.addEventListener('fetch', (event) => {
     url.hostname.includes('supabase.co') ||
     url.hostname.includes('google-analytics.com')
   ) {
+    return;
+  }
+
+  // The synchronous theme script must match the shell on offline reload.
+  if (url.origin === self.location.origin && url.pathname === '/theme-init.js') {
+    event.respondWith(caches.match(request).then(cached => cached || fetch(request)));
     return;
   }
 

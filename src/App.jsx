@@ -1,4 +1,5 @@
-import React, { useState, useEffect, Suspense, lazy } from 'react';
+import { theme } from './utils/theme';
+import React, { useState, useEffect, useSyncExternalStore, Suspense, lazy } from 'react';
 import { flushSync } from 'react-dom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Navbar from './components/Navbar/Navbar';
@@ -88,7 +89,7 @@ function AdminGuardView({ user, onOpenAuth, onNavigate, children }) {
     return (
       <div className="guard-shell">
         <div className="card guard-card">
-          <EmptyState
+          <EmptyState heading="h1"
             icon="lock"
             title="Authentication Required"
             description="Please sign in with an authorized administrator account to access this tool."
@@ -104,7 +105,7 @@ function AdminGuardView({ user, onOpenAuth, onNavigate, children }) {
     return (
       <div className="guard-shell">
         <div className="card guard-card">
-          <EmptyState
+          <EmptyState heading="h1"
             icon="admin_panel_settings"
             title="Admin Access Restricted"
             description={`Signed in as "${user.email}". This email is not in the administrator allowlist (VITE_ADMIN_EMAILS) or Supabase admin role.`}
@@ -130,9 +131,8 @@ function AdminGuardView({ user, onOpenAuth, onNavigate, children }) {
 
 export default function App() {
   const [activePath, setActivePath] = useState('home');
-  const [isDark, setIsDark] = useState(() => {
-    try { return localStorage.getItem('pph_dark') === 'true'; } catch { return false; }
-  });
+  const { preference, isDark } = useSyncExternalStore(theme.subscribe, theme.getSnapshot);
+  const toggleTheme = () => theme.setPreference(isDark ? 'light' : 'dark');
   const [lang, setLang] = useState(() => getStudentPrefs().lang || 'en');
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
@@ -182,23 +182,6 @@ export default function App() {
   useEffect(() => {
     updatePageSeo(activePath, { selectedSubject, selectedPaper });
   }, [activePath, selectedSubject, selectedPaper]);
-
-  // Initialize Dark Mode + sync document color-scheme & browser theme-color
-  useEffect(() => {
-    const root = document.documentElement;
-    if (isDark) {
-      root.classList.add('dark');
-      root.style.colorScheme = 'dark';
-    } else {
-      root.classList.remove('dark');
-      root.style.colorScheme = 'light';
-    }
-    const metaTheme = document.querySelector('meta[name="theme-color"]');
-    if (metaTheme) {
-      metaTheme.setAttribute('content', isDark ? '#090e1a' : '#f7f8fa');
-    }
-    try { localStorage.setItem('pph_dark', isDark); } catch { /* quota exceeded */ }
-  }, [isDark]);
 
   // Persist sub-page navigation state across refreshes within the same tab
   useEffect(() => {
@@ -429,6 +412,8 @@ export default function App() {
       case 'account':
         return (
           <Account
+            themePreference={preference}
+            onThemeChange={theme.setPreference}
             user={user}
             onNavigate={handleNavigate}
             onOpenAuth={() => setIsAuthOpen(true)}
@@ -485,7 +470,7 @@ export default function App() {
         return (
           <div className="notfound-shell">
             <div className="card notfound-card">
-              <EmptyState
+              <EmptyState heading="h1"
                 icon="explore_off"
                 title="Page Not Found (404)"
                 description={`The page "#${activePath}" could not be found. Use the navigation bar or return to the home workspace.`}
@@ -500,7 +485,7 @@ export default function App() {
 
   const handleExecuteCmdAction = async (actionId) => {
     if (actionId === 'toggle_dark_mode') {
-      setIsDark(!isDark);
+      toggleTheme();
     } else if (actionId === 'toggle_language') {
       handleToggleLanguage();
     } else if (actionId === 'open_auth') {
@@ -546,7 +531,7 @@ export default function App() {
             activePath={activePath}
             onNavigate={handleNavigate}
             isDark={isDark}
-            onToggleDarkMode={() => setIsDark(!isDark)}
+            onToggleDarkMode={toggleTheme}
             lang={lang}
             onToggleLanguage={handleToggleLanguage}
             user={user}
