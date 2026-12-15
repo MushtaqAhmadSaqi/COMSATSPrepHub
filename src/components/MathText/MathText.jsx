@@ -465,7 +465,7 @@ function MarkdownTable({ lines }) {
 /**
  * Universal Math, Table, Diagram, and Markdown text renderer for university exam papers.
  */
-export default function MathText({ text, className = '' }) {
+function MathText({ text, className = '' }) {
   const renderedElements = useMemo(() => {
     if (!text || typeof text !== 'string') return null;
 
@@ -797,3 +797,5 @@ export default function MathText({ text, className = '' }) {
 
   return <div className={`math-text-container ${className}`}>{renderedElements}</div>;
 }
+
+export default React.memo(MathText);

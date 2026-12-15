@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { DEFAULT_SUBJECTS } from '../../constants/subjects';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import AppIcon from '../../components/ui/AppIcon';
@@ -908,7 +908,7 @@ export default function AiQuizGenerator({ onStartAiQuiz = () => {} }) {
         </div>
 
         {/* ── Launch Action Button ── */}
-        <motion.button
+        <m.button
           type="submit"
           className="btn-generate-ai"
           whileHover={{ y: -2, scale: 1.01 }}
@@ -917,7 +917,7 @@ export default function AiQuizGenerator({ onStartAiQuiz = () => {} }) {
           <AppIcon name="rocket_launch" size={19} />
           <span>Generate Practice Quiz</span>
           <AppIcon name="arrow_forward" size={19} />
-        </motion.button>
+        </m.button>
       </form>
     </div>
   );

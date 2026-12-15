@@ -128,7 +128,13 @@ try {
     report.screenshots.push(file);
   };
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
-  if (process.env.UI_AUDIT_GPA === '1') {
+  if (process.env.UI_AUDIT_PERF === '1') {
+    const { auditPerfA11y } = await import('./ui-perf-a11y-audit.mjs');
+    await auditPerfA11y({ send, check, navigate, evaluate, wait, key, screenshot, report, stage, baseOrigin });
+  } else if (process.env.UI_AUDIT_STUDY === '1') {
+    const { auditStudy } = await import('./ui-study-audit.mjs');
+    await auditStudy({ send, check, navigate, evaluate, wait, key, screenshot, report, stage });
+  } else if (process.env.UI_AUDIT_GPA === '1') {
     const { auditGpa } = await import('./ui-gpa-audit.mjs');
     await auditGpa({ send, check, navigate, evaluate, wait, key, screenshot, report, stage, baseOrigin });
   } else if (process.env.UI_AUDIT_QUIZ === '1') {

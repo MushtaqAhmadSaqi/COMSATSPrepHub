@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { fetchSubjectsFromSupabase } from '../../services/papersService';
 import { generateQuizWithGemini } from '../../services/aiQuizService';
 import { recordQuizAttempt, getStudentPrefs, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard } from '../../utils/studyTracker';
@@ -61,7 +61,7 @@ function AnimatedOption({ letter, opt, index, selectedOption, revealed, showFeed
   }
 
   return (
-    <motion.button
+    <m.button
       key={index}
       type="button"
       className={optionClass}
@@ -86,7 +86,7 @@ function AnimatedOption({ letter, opt, index, selectedOption, revealed, showFeed
       {showFeedback && isSelected && index !== correct && (
         <AppIcon name="cancel" size={20} className="quiz-opt-icon quiz-opt-icon--incorrect" />
       )}
-    </motion.button>
+    </m.button>
   );
 }
 
@@ -451,7 +451,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
   // SELECT SUBJECT
   if (step === 'select') {
     return (
-      <motion.div
+      <m.div
         className="quiz-container"
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -524,7 +524,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
         ) : (
           <div className="quiz-subjects-grid">
             {filteredSubjects.map((subj, idx) => (
-              <motion.button
+              <m.button
                 key={subj.code}
                 type="button"
                 className="quiz-subject-card"
@@ -542,18 +542,18 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
                     {subj.papers} Papers
                   </span>
                 </div>
-              </motion.button>
+              </m.button>
             ))}
           </div>
         )}
-      </motion.div>
+      </m.div>
     );
   }
 
   // CONFIGURE QUIZ
   if (step === 'configure') {
     return (
-      <motion.div
+      <m.div
         className="quiz-container"
         initial={{ opacity: 0, x: 16 }}
         animate={{ opacity: 1, x: 0 }}
@@ -607,7 +607,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
             <label className="quiz-config-label">Difficulty Level</label>
             <div className="quiz-difficulty-grid" role="group" aria-label="Select difficulty level">
               {DIFFICULTIES.map((d) => (
-                <motion.button
+                <m.button
                   key={d}
                   type="button"
                   aria-pressed={difficulty === d}
@@ -618,7 +618,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
                 >
                   <span className={`quiz-diff-dot quiz-diff-dot--${d.toLowerCase()}`} aria-hidden="true" />
                   {d}
-                </motion.button>
+                </m.button>
               ))}
             </div>
           </div>
@@ -627,7 +627,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
             <label className="quiz-config-label">Number of Questions</label>
             <div className="quiz-count-grid" role="group" aria-label="Select number of questions">
               {QUESTION_COUNTS.map((n) => (
-                <motion.button
+                <m.button
                   key={n}
                   type="button"
                   aria-pressed={numQuestions === n}
@@ -637,7 +637,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
                   whileTap={{ scale: 0.97 }}
                 >
                   {n} Qs
-                </motion.button>
+                </m.button>
               ))}
             </div>
           </div>
@@ -649,7 +649,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
             </div>
           )}
 
-          <motion.button
+          <m.button
             type="button"
             className="quiz-generate-btn"
             onClick={handleGenerateQuiz}
@@ -658,9 +658,9 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
           >
             <AppIcon name="auto_awesome" size={18} />
             Start {quizMode === 'timed' ? 'Timed Exam' : 'Practice'} Quiz
-          </motion.button>
+          </m.button>
         </div>
-      </motion.div>
+      </m.div>
     );
   }
 
@@ -668,7 +668,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
   if (step === 'loading') {
     return (
       <div className="quiz-container" aria-busy="true" aria-label="Generating quiz questions">
-        <motion.div
+        <m.div
           className="quiz-loading-card"
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
@@ -682,7 +682,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
             Preparing {numQuestions} {difficulty.toLowerCase()} questions for {selectedSubject?.name}
           </p>
           <div className="quiz-loading-bar">
-            <motion.div
+            <m.div
               className="quiz-loading-bar-fill"
               initial={{ width: '0%' }}
               animate={{ width: '100%' }}
@@ -698,7 +698,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
               Cancel
             </button>
           </div>
-        </motion.div>
+        </m.div>
       </div>
     );
   }
@@ -715,7 +715,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
     const isLowTime = isExamMode && timeLeftSec < 30;
 
     return (
-      <motion.div
+      <m.div
         className={`quiz-container${isExamMode ? ' quiz-container--exam' : ''}`}
         key={currentIdx}
         initial={{ opacity: 0, x: 14 }}
@@ -841,14 +841,14 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
         </div>
 
         <div className="quiz-card" key={currentIdx}>
-          <motion.h2
+          <m.h2
             className="quiz-question"
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.22 }}
           >
             {q.question}
-          </motion.h2>
+          </m.h2>
 
           <div className="quiz-options">
             {q.options.map((opt, i) => (
@@ -885,7 +885,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
 
               <AnimatePresence>
                 {showHint && (
-                  <motion.div
+                  <m.div
                     className="quiz-hint-box"
                     initial={{ height: 0, opacity: 0 }}
                     animate={{ height: 'auto', opacity: 1 }}
@@ -893,7 +893,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
                     transition={{ duration: 0.22 }}
                   >
                     <strong>Hint:</strong> {q.hint}
-                  </motion.div>
+                  </m.div>
                 )}
               </AnimatePresence>
             </div>
@@ -907,7 +907,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
           )}
 
           {showFeedback && (
-            <motion.div
+            <m.div
               className="quiz-explanation-box quiz-explanation-box--stack"
               role="status"
               aria-live="polite"
@@ -951,7 +951,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
                   {buildStepByStepExplanation(q, explainLang)}
                 </div>
               )}
-            </motion.div>
+            </m.div>
           )}
 
           <div className="quiz-footer">
@@ -966,7 +966,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
             </button>
 
             {!revealed ? (
-              <motion.button
+              <m.button
                 type="button"
                 className="btn-quiz-next"
                 onClick={handleSubmitAnswer}
@@ -976,9 +976,9 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
               >
                 Submit Answer
                 <AppIcon name="check" size={18} />
-              </motion.button>
+              </m.button>
             ) : (
-              <motion.button
+              <m.button
                 type="button"
                 className="btn-quiz-next btn-quiz-finish-next"
                 onClick={handleNextQuestion}
@@ -987,7 +987,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
               >
                 {currentIdx + 1 === questions.length ? 'View Results' : 'Next Question'}
                 <AppIcon name="arrow_forward" size={18} />
-              </motion.button>
+              </m.button>
             )}
           </div>
         </div>
@@ -1042,7 +1042,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
             </button>
           </div>
         </Modal>
-      </motion.div>
+      </m.div>
     );
   }
 
@@ -1071,7 +1071,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
     const skippedPct = Math.max(0, 100 - correctPct - incorrectPct);
 
     return (
-      <motion.div
+      <m.div
         className="quiz-container"
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -1274,7 +1274,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
             </button>
           </div>
         </div>
-      </motion.div>
+      </m.div>
     );
   }
   return null;

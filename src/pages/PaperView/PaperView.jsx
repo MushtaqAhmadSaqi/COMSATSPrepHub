@@ -438,6 +438,7 @@ export default function PaperView({
     return (
       <div className="paperview-container">
         <EmptyState
+          heading="h1"
           icon="find_in_page"
           title="No past paper selected"
           description="Choose a course and past paper from the library to open the reader."

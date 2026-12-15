@@ -11,10 +11,9 @@
 }
 
 .account-title {
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--brand);
-  margin: 0;
+  font: 700 var(--fs-page)/1.15 var(--font-display);
+  color: var(--text);
+  margin: 0 0 var(--space-2);
 }
 
 .account-subtitle {

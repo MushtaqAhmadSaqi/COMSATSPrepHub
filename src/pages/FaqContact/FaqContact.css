@@ -11,10 +11,9 @@
 }
 
 .faq-title {
-  font-size: 2rem;
-  font-weight: 800;
-  color: var(--brand);
-  margin: 0;
+  font: 700 var(--fs-page)/1.15 var(--font-display);
+  color: var(--text);
+  margin: 0 0 var(--space-2);
 }
 
 .faq-subtitle {
@@ -160,3 +159,12 @@
   opacity: 0.65;
   cursor: not-allowed;
 }
+
+.contact-error {
+  padding: var(--space-3);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-sm);
+  background: var(--danger-soft);
+  color: var(--danger-ink);
+}
+.faq-toggle-btn, .contact-submit-btn { min-height: var(--target-size); }

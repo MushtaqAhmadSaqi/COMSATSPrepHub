@@ -1778,6 +1778,12 @@ html.dark .grade-workspace {
 }
 
 /* Reduced Motion */
+@media (max-width: 359px) {
+  .grade-workspace__course-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .grade-workspace *,
   .grade-workspace *::before,

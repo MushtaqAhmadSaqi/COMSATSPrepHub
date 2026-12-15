@@ -26,13 +26,6 @@
   }
 }
 
-.terms-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--brand), var(--accent));
-}
 
 .terms-title {
   font-size: 2rem;
@@ -71,3 +64,6 @@
   line-height: 1.75;
   font-size: var(--fs-body);
 }
+
+.terms-card { box-shadow: var(--shadow-1); }
+.terms-card p, .terms-card li { max-width: var(--measure); }

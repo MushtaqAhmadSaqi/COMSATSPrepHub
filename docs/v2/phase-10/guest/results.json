@@ -1,0 +1,569 @@
+{
+  "browser": "Chrome/159.0.8154.59",
+  "checks": [
+    {
+      "name": "Bookmark and notes · light 360",
+      "passed": true
+    },
+    {
+      "name": "GPA import failure, manual save and reload · light 360",
+      "passed": true
+    },
+    {
+      "name": "Keyboard practice and review · light 360",
+      "passed": true
+    },
+    {
+      "name": "Keyboard exam and review · light 360",
+      "passed": true
+    },
+    {
+      "name": "Curated quiz and review · light 360",
+      "passed": true
+    },
+    {
+      "name": "Flashcard rating and revision deck · light 360",
+      "passed": true
+    },
+    {
+      "name": "Daily challenge persistence · light 360",
+      "passed": true
+    },
+    {
+      "name": "Bookmark and notes · light 768",
+      "passed": true
+    },
+    {
+      "name": "GPA import failure, manual save and reload · light 768",
+      "passed": true
+    },
+    {
+      "name": "Keyboard practice and review · light 768",
+      "passed": true
+    },
+    {
+      "name": "Keyboard exam and review · light 768",
+      "passed": true
+    },
+    {
+      "name": "Curated quiz and review · light 768",
+      "passed": true
+    },
+    {
+      "name": "Flashcard rating and revision deck · light 768",
+      "passed": true
+    },
+    {
+      "name": "Daily challenge persistence · light 768",
+      "passed": true
+    },
+    {
+      "name": "Bookmark and notes · light 1280",
+      "passed": true
+    },
+    {
+      "name": "GPA import failure, manual save and reload · light 1280",
+      "passed": true
+    },
+    {
+      "name": "Keyboard practice and review · light 1280",
+      "passed": true
+    },
+    {
+      "name": "Keyboard exam and review · light 1280",
+      "passed": true
+    },
+    {
+      "name": "Curated quiz and review · light 1280",
+      "passed": true
+    },
+    {
+      "name": "Flashcard rating and revision deck · light 1280",
+      "passed": true
+    },
+    {
+      "name": "Daily challenge persistence · light 1280",
+      "passed": true
+    },
+    {
+      "name": "Bookmark and notes · dark 360",
+      "passed": true
+    },
+    {
+      "name": "GPA import failure, manual save and reload · dark 360",
+      "passed": true
+    },
+    {
+      "name": "Keyboard practice and review · dark 360",
+      "passed": true
+    },
+    {
+      "name": "Keyboard exam and review · dark 360",
+      "passed": true
+    },
+    {
+      "name": "Curated quiz and review · dark 360",
+      "passed": true
+    },
+    {
+      "name": "Flashcard rating and revision deck · dark 360",
+      "passed": true
+    },
+    {
+      "name": "Daily challenge persistence · dark 360",
+      "passed": true
+    },
+    {
+      "name": "Bookmark and notes · dark 768",
+      "passed": true
+    },
+    {
+      "name": "GPA import failure, manual save and reload · dark 768",
+      "passed": true
+    },
+    {
+      "name": "Keyboard practice and review · dark 768",
+      "passed": true
+    },
+    {
+      "name": "Keyboard exam and review · dark 768",
+      "passed": true
+    },
+    {
+      "name": "Curated quiz and review · dark 768",
+      "passed": true
+    },
+    {
+      "name": "Flashcard rating and revision deck · dark 768",
+      "passed": true
+    },
+    {
+      "name": "Daily challenge persistence · dark 768",
+      "passed": true
+    },
+    {
+      "name": "Bookmark and notes · dark 1280",
+      "passed": true
+    },
+    {
+      "name": "GPA import failure, manual save and reload · dark 1280",
+      "passed": true
+    },
+    {
+      "name": "Keyboard practice and review · dark 1280",
+      "passed": true
+    },
+    {
+      "name": "Keyboard exam and review · dark 1280",
+      "passed": true
+    },
+    {
+      "name": "Curated quiz and review · dark 1280",
+      "passed": true
+    },
+    {
+      "name": "Flashcard rating and revision deck · dark 1280",
+      "passed": true
+    },
+    {
+      "name": "Daily challenge persistence · dark 1280",
+      "passed": true
+    },
+    {
+      "name": "Warm GPA reload offline and reconnect",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-10/guest/curated-review-light-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-10/guest/curated-review-light-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-10/guest/curated-review-light-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-10/guest/curated-review-dark-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-10/guest/curated-review-dark-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-10/guest/curated-review-dark-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-10/guest/offline-gpa-dark-1280-after.png"
+  ],
+  "blockedRequests": [
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    },
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    }
+  ],
+  "networkErrors": [
+    {
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/analyze-screenshot",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/offline-probe",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "host": "fonts.googleapis.com",
+      "path": "/css2",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/site.webmanifest",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/logo.png",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    },
+    {
+      "host": "127.0.0.1",
+      "path": "/site.webmanifest",
+      "error": "net::ERR_INTERNET_DISCONNECTED"
+    }
+  ],
+  "consoleErrors": [],
+  "exceptions": [],
+  "target": "guest",
+  "stage": "after",
+  "measurements": [
+    {
+      "theme": "light",
+      "width": 360,
+      "timed": false,
+      "missed": 4
+    },
+    {
+      "theme": "light",
+      "width": 360,
+      "timed": true,
+      "missed": 4
+    },
+    {
+      "theme": "light",
+      "width": 360,
+      "emptyAfterStar": false
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "timed": false,
+      "missed": 4
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "timed": true,
+      "missed": 4
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "emptyAfterStar": false
+    },
+    {
+      "theme": "light",
+      "width": 1280,
+      "timed": false,
+      "missed": 4
+    },
+    {
+      "theme": "light",
+      "width": 1280,
+      "timed": true,
+      "missed": 4
+    },
+    {
+      "theme": "light",
+      "width": 1280,
+      "emptyAfterStar": false
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "timed": false,
+      "missed": 4
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "timed": true,
+      "missed": 4
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "emptyAfterStar": false
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "timed": false,
+      "missed": 4
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "timed": true,
+      "missed": 4
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "emptyAfterStar": false
+    },
+    {
+      "theme": "dark",
+      "width": 1280,
+      "timed": false,
+      "missed": 4
+    },
+    {
+      "theme": "dark",
+      "width": 1280,
+      "timed": true,
+      "missed": 4
+    },
+    {
+      "theme": "dark",
+      "width": 1280,
+      "emptyAfterStar": false
+    }
+  ],
+  "fontStatus": {
+    "inter": true,
+    "display": true,
+    "icons": true
+  },
+  "completed": true
+}

@@ -1,6 +1,6 @@
 import { routeParams, replaceRouteFilters } from '../../utils/routeState';
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { fetchSubjectsFromSupabase, fetchAllPapersFromSupabase } from '../../services/papersService';
 import { DEPARTMENTS } from '../../constants/subjects';
 import { getPaperFacets, filterPapers } from '../../utils/paperSearch';
@@ -43,7 +43,7 @@ function triggerSubjectViewTransition(e) {
 /* ── Subject Card ── */
 function SubjectCard({ subject, idx, searchQuery = '', onSelect }) {
   return (
-    <motion.button
+    <m.button
       type="button"
       className="subject-card"
       onClick={(e) => {
@@ -69,7 +69,7 @@ function SubjectCard({ subject, idx, searchQuery = '', onSelect }) {
           {subject.papers} Papers
         </span>
       </div>
-    </motion.button>
+    </m.button>
   );
 }
 
@@ -364,7 +364,7 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
   };
 
   return (
-    <motion.div
+    <m.div
       className="subjects-container"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -706,7 +706,7 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
           ))}
         </div>
       ) : (
-        <motion.div
+        <m.div
           className="subjects-grid"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -723,8 +723,8 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
               />
             ))}
           </AnimatePresence>
-        </motion.div>
+        </m.div>
       )}
-    </motion.div>
+    </m.div>
   );
 }

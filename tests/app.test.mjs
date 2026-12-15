@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { createClient } from '@supabase/supabase-js';
-import { GRADING_SCALE, getGradeInfo, calcSessionalCourseResult, isValidCourseCredits, calculateRequiredSgpa, calculateNtsAggregate, NTS_NAT_WEIGHTS } from '../src/services/gpaEngine.js';
+import { GRADING_SCALE, getGradeInfo, calcSessionalCourseResult, isValidCourseCredits, calculateRequiredSgpa, calculateNtsAggregate, calculateSemesterGpa, summarizeSavedSemesters, NTS_NAT_WEIGHTS } from '../src/services/gpaEngine.js';
 import { isSafeRedirectUrl, isSafePdfUrl, sanitizePlainText } from '../src/utils/sanitize.js';
 import { getCommandPaletteResults } from '../src/utils/fuzzySearch.js';
 import generateQuizHandler, { parseAndValidateQuiz } from '../api/generate-quiz.js';
@@ -1260,7 +1260,7 @@ await runTest('UI: hidden scroll controls and upload picker remain keyboard-safe
   const fileInput = upload.match(/<input\s+id="paper-file-input"[\s\S]*?\/>/)[0];
   assert.ok(fileInput.includes('className="sr-only"'));
   assert.equal(fileInput.includes("display: 'none'"), false);
-  assert.ok(fileInput.includes("aria-describedby={fileError ? 'upload-file-error' : undefined}"));
+  assert.ok(fileInput.includes("aria-describedby={fileError ? 'upload-file-scope upload-file-error' : 'upload-file-scope'}"));
   assert.ok(upload.includes('id="upload-file-error" role="alert"'));
   const css = readFileSync(new URL('../src/pages/Upload/Upload.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.upload-dropzone:focus-within'));
@@ -1408,6 +1408,7 @@ await runTest('UI: contact submission prevents duplicate pending requests and pe
     submittingRef: { current: false },
     setSubmitting: (value) => { busy = value; },
     setSent: (value) => { sent = value; },
+    setSubmissionError: () => {},
     toast: { error() {}, success() {} },
     addModerationSubmission: () => { queued++; return { sync: new Promise((resolve) => { finish = resolve; }) }; }
   };
@@ -1772,6 +1773,36 @@ await runTest('Quiz provenance & analytics: derives honest source metadata and v
     { topic: 'Trees', total: 2, correct: 1, accuracyPct: 50 },
     { topic: 'Graphs', total: 1, correct: 1, accuracyPct: 100 }
   ]);
+});
+
+await runTest('GPA Engine: semester, retake and saved-history calculations preserve established weighting', () => {
+  const course = (credits, grade, rest = {}) => ({ credits, grade, ...rest });
+  assert.equal(calculateSemesterGpa([course('3', 'A')]).sgpa, 4);
+  assert.equal(calculateSemesterGpa([course('1', 'F')]).sgpa, 0);
+  assert.equal(calculateSemesterGpa([course('3', 'A'), course('1', 'B')]).sgpa, 3.75);
+  const rounded = calculateSemesterGpa([course(3, 'B+'), course(2, 'A')]);
+  assert.equal(rounded.totalCredits, 5);
+  assert.equal(rounded.sgpa, (3 * 3.33 + 2 * 4) / 5);
+  assert.equal(rounded.sgpa.toFixed(2), '3.60');
+  const history = { includeHistory: true, previousGpa: 2.5, previousCreditCount: 30 };
+  const retake = calculateSemesterGpa([course(3, 'A', { isRetake: true, oldGrade: 'D' })], history);
+  assert.equal(retake.cgpa, 2.8);
+  assert.equal(retake.netCombinedCredits, 30);
+
+  for (const rows of [[], [course(0, 'A')], [course(2.5, 'A')], [course(7, 'A')], [course(3, 'invalid')]]) {
+    const result = calculateSemesterGpa(rows, history);
+    assert.equal(result.sgpa, null);
+    assert.equal(result.cgpa, null);
+  }
+
+  const summary = summarizeSavedSemesters([
+    { sgpa: '3.33', credits: '3' }, { sgpa: 4, credits: 2 }, { sgpa: null, credits: 20 },
+    { sgpa: 4, credits: 0 }, null, { sgpa: 5, credits: 6 }
+  ]);
+  assert.equal(summary.semesters.length, 2);
+  assert.equal(summary.credits, 5);
+  assert.equal(summary.cgpa, rounded.sgpa);
+  assert.equal(summarizeSavedSemesters([]).cgpa, null);
 });
 
 await runTest('GPA Engine: COMSATS scale boundaries, projections, NAT weights, and sessional rounding', () => {

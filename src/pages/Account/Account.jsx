@@ -20,6 +20,7 @@ export default function Account({
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [updatingPassword, setUpdatingPassword] = useState(false);
+  const [recoveryError, setRecoveryError] = useState('');
 
   useEffect(() => {
     const handleOwnerChange = () => setPrefs(getStudentPrefs());
@@ -81,14 +82,15 @@ export default function Account({
   const handleSetNewPassword = async (e) => {
     e.preventDefault();
     if (updatingPassword) return;
+    setRecoveryError('');
 
     const check = validatePasswordStrength(newPassword);
     if (!check.valid) {
-      toast.error(check.error);
+      setRecoveryError(check.error);
       return;
     }
     if (newPassword !== confirmPassword) {
-      toast.error('The two passwords do not match.');
+      setRecoveryError('The two passwords do not match.');
       return;
     }
 
@@ -97,7 +99,7 @@ export default function Account({
     setUpdatingPassword(false);
 
     if (!res.ok) {
-      toast.error(res.error);
+      setRecoveryError(res.error);
       return;
     }
 
@@ -125,7 +127,7 @@ export default function Account({
           <div>
             <p><strong>Signed in as:</strong> {user.email}</p>
             <p className="account-note">
-              Your activity feed is synced with your account. Bookmarks, notes, flashcards, GPA plans,
+              Your activity feed can sync with your account. Bookmarks, notes, flashcards, GPA plans,
               and exam countdowns stay in this browser.
             </p>
           </div>
@@ -153,7 +155,7 @@ export default function Account({
           </h2>
 
           {user ? (
-            <form onSubmit={handleSetNewPassword} noValidate>
+            <form onSubmit={handleSetNewPassword} aria-busy={updatingPassword} noValidate>
               <p className="account-copy">
                 You reached this page from a password reset link. Choose a new password to finish recovery.
               </p>
@@ -184,6 +186,7 @@ export default function Account({
                 className="account-input account-input--last"
               />
 
+              {recoveryError && <p className="account-alert" role="alert">{recoveryError}</p>}
               <p className="account-hint">
                 Use 8+ characters with uppercase, lowercase, and a number.
               </p>

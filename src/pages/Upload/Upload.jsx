@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import PageHeader from '../../components/PageHeader/PageHeader';
 import AppIcon from '../../components/ui/AppIcon';
 import { fireConfetti } from '../../utils/confetti';
@@ -18,6 +18,8 @@ export default function Upload() {
   const [fileError, setFileError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [submitError, setSubmitError] = useState('');
+  const submittingRef = useRef(false);
 
   const toast = useToast();
   const MAX_SIZE_MB = 15;
@@ -55,8 +57,10 @@ export default function Upload() {
   };
   const handleDragLeave = () => setDragOver(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current) return;
+    setSubmitError('');
     if (activeTab === 'upload' && !selectedFile) {
       setFileError('Please select a file to upload.');
       return;
@@ -68,10 +72,9 @@ export default function Upload() {
       });
       return;
     }
-    if (submitting) return;
+    submittingRef.current = true;
     setSubmitting(true);
-
-    setTimeout(async () => {
+    try {
       const { sync } = addModerationSubmission({
         type: activeTab,
         subjectCode: subjectCode.trim(),
@@ -80,21 +83,23 @@ export default function Upload() {
         details: activeTab === 'upload' ? selectedFile?.name : requestDetails.trim()
       });
       const result = await sync;
-      setSubmitting(false);
       if (!result.ok) {
-        toast.error(
-          'We could not reach the server, so this was saved on your device only. Please retry before closing the page.'
-        );
+        setSubmitError('The moderation queue is unavailable. Your submission details are saved in this browser. For direct help, use Contact.');
         return;
       }
       setSubmitted(true);
       toast.success(
         activeTab === 'upload'
-          ? 'Paper submitted to moderation queue!'
+          ? 'Paper details added to the moderation queue.'
           : 'Paper request submitted to community queue!'
       );
       fireConfetti({ count: 90, spread: 80 });
-    }, 450);
+    } catch {
+      setSubmitError('The submission could not be completed. Please try again.');
+    } finally {
+      submittingRef.current = false;
+      setSubmitting(false);
+    }
   };
 
   const validateFieldOnBlur = (field, value) => {
@@ -121,9 +126,8 @@ export default function Upload() {
   return (
     <div className="upload-container">
       <PageHeader
-        badge="Contribute & Request"
         title="Upload or Request a Past Paper"
-        subtitle="Help fellow COMSATS students by uploading exam papers (reviewed by moderators before publishing) or requesting a paper you need."
+        subtitle="Share paper details for moderation or request an exam paper you need."
       />
 
       {/* Mode Switcher */}
@@ -135,7 +139,12 @@ export default function Upload() {
           id="upload-tab-upload"
           aria-controls="upload-panel"
           tabIndex={activeTab === 'upload' ? 0 : -1}
-          onClick={() => { setActiveTab('upload'); setSubmitted(false); }}
+          onClick={() => {
+            if (submittingRef.current) return;
+            setSubmitError('');
+            setActiveTab('upload');
+            setSubmitted(false);
+          }}
           className={`upload-tab-btn${activeTab === 'upload' ? ' upload-tab-btn--active' : ''}`}
         >
           <AppIcon name="upload_file" size={18} />
@@ -148,7 +157,12 @@ export default function Upload() {
           id="upload-tab-request"
           aria-controls="upload-panel"
           tabIndex={activeTab === 'request' ? 0 : -1}
-          onClick={() => { setActiveTab('request'); setSubmitted(false); }}
+          onClick={() => {
+            if (submittingRef.current) return;
+            setSubmitError('');
+            setActiveTab('request');
+            setSubmitted(false);
+          }}
           className={`upload-tab-btn${activeTab === 'request' ? ' upload-tab-btn--active' : ''}`}
         >
           <AppIcon name="campaign" size={18} />
@@ -158,7 +172,7 @@ export default function Upload() {
 
       <div className="upload-card" id="upload-panel" role="tabpanel" aria-labelledby={`upload-tab-${activeTab}`} tabIndex={0}>
         {submitted ? (
-          <div className="upload-success">
+          <div className="upload-success" role="status">
             <div className="upload-success-icon">
               <AppIcon name="check_circle" size={40} />
             </div>
@@ -166,8 +180,8 @@ export default function Upload() {
               Thank You, {uploaderName || 'Contributor'}
             </h3>
             <p className="upload-success-text">
-              Your {activeTab === 'upload' ? 'upload' : 'paper request'} for <strong>{subjectCode || 'Past Paper'}</strong> has been placed in the moderation queue.
-              Approved papers are published after verification.
+              Submitted to moderation for <strong>{subjectCode}</strong>.
+              {activeTab === 'upload' && ' Keep the original file so the team can arrange delivery.'}
             </p>
             <button
               type="button"
@@ -185,9 +199,11 @@ export default function Upload() {
             </button>
           </div>
         ) : (
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} aria-busy={submitting}>
+            {submitError && <p className="upload-file-error" role="alert">{submitError}</p>}
             {activeTab === 'upload' && (
               <>
+                <p className="upload-file-scope" id="upload-file-scope">The queue receives the filename and course details. Keep the original PDF or image for the moderation team.</p>
                 <label
                   htmlFor="paper-file-input"
                   className={`upload-dropzone upload-dropzone--label${dragOver ? ' drag-over' : ''}${selectedFile ? ' has-file' : ''}`}
@@ -203,7 +219,7 @@ export default function Upload() {
                     onChange={handleFileInputChange}
                     aria-label="Choose past paper file"
                     aria-invalid={Boolean(fileError)}
-                    aria-describedby={fileError ? 'upload-file-error' : undefined}
+                    aria-describedby={fileError ? 'upload-file-scope upload-file-error' : 'upload-file-scope'}
                   />
                   <div className="upload-dropzone-icon">
                     <AppIcon name={selectedFile ? 'description' : 'cloud_upload'} size={36} />
@@ -300,7 +316,7 @@ export default function Upload() {
               ) : (
                 <>
                   <AppIcon name={activeTab === 'upload' ? 'upload' : 'campaign'} size={18} />
-                  {activeTab === 'upload' ? 'Submit Paper for Moderation' : 'Submit Paper Request'}
+                  {activeTab === 'upload' ? 'Submit Paper Details' : 'Submit Paper Request'}
                 </>
               )}
             </button>

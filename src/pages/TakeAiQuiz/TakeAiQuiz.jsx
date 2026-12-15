@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { generateQuizWithGemini, AiQuizRequestError } from '../../services/aiQuizService';
 import { recordAiQuizGeneration, recordQuizAttempt, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard } from '../../utils/studyTracker';
 import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../../utils/quizSession';
@@ -325,7 +325,7 @@ export default function TakeAiQuiz({
             {PROGRESS_MESSAGES[progressStep]}
           </p>
           <div className="quiz-loading-bar">
-            <motion.div
+            <m.div
               className="quiz-loading-bar-fill"
               initial={{ width: '0%' }}
               animate={{ width: '100%' }}
@@ -424,7 +424,7 @@ export default function TakeAiQuiz({
     const skippedPct = Math.max(0, 100 - correctPct - incorrectPct);
 
     return (
-      <motion.div
+      <m.div
         className="take-ai-container"
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -585,7 +585,7 @@ export default function TakeAiQuiz({
             </button>
           </div>
         </div>
-      </motion.div>
+      </m.div>
     );
   }
 
@@ -595,7 +595,7 @@ export default function TakeAiQuiz({
   const isMarked = Boolean(markedForReview[currentIdx]);
 
   return (
-    <motion.div
+    <m.div
       className="take-ai-container"
       key={currentIdx}
       initial={{ opacity: 0, x: 14 }}
@@ -687,7 +687,7 @@ export default function TakeAiQuiz({
       </div>
 
       <div className="quiz-progress-bar" role="progressbar" aria-label="Quiz progress" aria-valuenow={currentIdx + 1} aria-valuemin={1} aria-valuemax={questions.length}>
-        <motion.div
+        <m.div
           className="quiz-progress-fill ai-quiz-progress-fill"
           initial={{ width: `${(currentIdx / questions.length) * 100}%` }}
           animate={{ width: `${progress}%` }}
@@ -756,7 +756,7 @@ export default function TakeAiQuiz({
 
             <AnimatePresence>
               {showHint && (
-                <motion.div
+                <m.div
                   className="quiz-hint-box"
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: 'auto', opacity: 1 }}
@@ -764,14 +764,14 @@ export default function TakeAiQuiz({
                   transition={{ duration: 0.22 }}
                 >
                   <strong>Hint:</strong> {q.hint}
-                </motion.div>
+                </m.div>
               )}
             </AnimatePresence>
           </div>
         )}
 
         {revealed && q.hint && (
-          <motion.div
+          <m.div
             className="quiz-explanation-box"
             role="status"
             aria-live="polite"
@@ -786,7 +786,7 @@ export default function TakeAiQuiz({
                 {q.hint}
               </p>
             </div>
-          </motion.div>
+          </m.div>
         )}
 
         <div className="quiz-footer">
@@ -822,6 +822,6 @@ export default function TakeAiQuiz({
           )}
         </div>
       </div>
-    </motion.div>
+    </m.div>
   );
 }

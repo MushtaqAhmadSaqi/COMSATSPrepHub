@@ -46,7 +46,6 @@ export default function Terms({ section = 'terms' }) {
   return (
     <div className="terms-container">
       <PageHeader
-        badge="Legal, Privacy & Copyright"
         title={headerTitles[section] || headerTitles.terms}
         subtitle="Transparent policies for COMSATSPrepHub's past paper library, AI quiz tools, GPA calculator, and student privacy."
       />

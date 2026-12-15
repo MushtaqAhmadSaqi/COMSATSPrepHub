@@ -9,8 +9,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  justify-content: center;
-  margin-bottom: 2rem;
+  justify-content: flex-start;
+  margin-bottom: var(--space-5);
 }
 
 .study-hub-tab {
@@ -46,7 +46,7 @@
 
 .study-hub-card {
   background: var(--surface);
-  padding: clamp(1.5rem, 3.5vw, 2.25rem);
+  padding: clamp(1rem, 3.5vw, 2rem);
   border-radius: var(--radius-xl);
   border: 1.5px solid var(--border);
   box-shadow: var(--shadow-2);
@@ -384,4 +384,12 @@
   font-size: var(--fs-sm);
   color: var(--text-muted);
   line-height: 1.65;
+}
+
+.study-hub-tab { border-radius: var(--radius-sm); }
+.study-hub-tab.active { box-shadow: var(--shadow-inset); }
+.flashcard-face > p, .cheatsheet-grid li, .revision-card-list summary { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .study-hub-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .study-hub-tab { justify-content: center; padding-inline: var(--space-2); }
 }

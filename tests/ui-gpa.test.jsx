@@ -250,6 +250,20 @@ describe('COMSATS GPA & CGPA Calculator UI', () => {
     expect(screen.getByLabelText('Course 2 grade').value).toBe('A');
   });
 
+  it('recovers weighted saved history with legacy strings and skips incomplete entries', () => {
+    localStorage.setItem('pph_gpa_semesters', JSON.stringify([
+      { id: 'one', label: 'Fall', sgpa: '3.33', credits: '3' },
+      { id: 'two', label: 'Spring', sgpa: 4, credits: 2 },
+      { id: 'bad', label: 'Missing grade', sgpa: null, credits: 15 },
+    ]));
+    renderGpa();
+    expect(screen.getByText('2 semesters · 5 cr · 3.60 weighted CGPA')).toBeTruthy();
+    expect(screen.queryByText('Missing grade')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Use saved history in CGPA/i }));
+    expect(screen.getByLabelText('Current CGPA').value).toBe('3.60');
+    expect(screen.getByLabelText('Completed credit hours').value).toBe('5');
+  });
+
   it('persists semester GPA history across remounts and loads history into CGPA calculation', () => {
     const firstRender = renderGpa();
     fireEvent.change(screen.getByLabelText('Course 1 grade'), { target: { value: 'A-' } });

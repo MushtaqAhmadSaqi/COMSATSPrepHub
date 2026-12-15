@@ -44,6 +44,7 @@
     padding: var(--space-4);
     background: var(--nav-glass-bg);
     backdrop-filter: var(--glass-filter);
+    -webkit-backdrop-filter: var(--glass-filter);
     box-shadow: var(--glass-highlight), var(--shadow-2);
   }
 }

@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useMemo, useEffect, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import AppIcon from '../components/ui/AppIcon';
 import './toast.css';
 
@@ -84,13 +84,12 @@ export function ToastProvider({ children }) {
     <ToastContext.Provider value={toastObj}>
       {children}
       <div className="toast-container">
-        <AnimatePresence mode="popLayout">
+        <AnimatePresence mode="sync">
           {toasts.map((t) => (
-            <motion.div
+            <m.div
               key={t.id}
               className={`toast toast--${t.type}`}
               role={t.type === 'error' ? 'alert' : 'status'}
-              layout={!prefersReducedMotion}
               initial={variants.initial}
               animate={variants.animate}
               exit={variants.exit}
@@ -106,7 +105,7 @@ export function ToastProvider({ children }) {
               >
                 <AppIcon name="close" size={16} />
               </button>
-            </motion.div>
+            </m.div>
           ))}
         </AnimatePresence>
       </div>

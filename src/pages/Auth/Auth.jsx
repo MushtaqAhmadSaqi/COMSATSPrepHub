@@ -121,8 +121,8 @@ export default function Auth({ onLoginSuccess = () => {} }) {
             {isReset
               ? 'We will send a password recovery link to your registered email'
               : isSignUp
-                ? 'Join COMSATSPrepHub to track your progress & save papers'
-                : 'Sign in with your account to access your study workspace'}
+                ? 'Create an account to sync your study activity.'
+                : 'Sign in to access your account activity.'}
           </p>
         </div>
 
@@ -140,7 +140,7 @@ export default function Auth({ onLoginSuccess = () => {} }) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} noValidate>
+        <form onSubmit={handleSubmit} aria-busy={loading} noValidate>
           <input
             type="text"
             name="website_url"

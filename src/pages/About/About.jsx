@@ -19,7 +19,6 @@ export default function About() {
   return (
     <div className="about-container">
       <PageHeader
-        badge="Our Team & Mission"
         title="Meet the Team"
         subtitle="Built by students, for students. We're passionate about helping COMSATS students across Islamabad, Lahore, Wah, Abbottabad, Sahiwal, Attock, and Vehari campuses excel academically."
       />

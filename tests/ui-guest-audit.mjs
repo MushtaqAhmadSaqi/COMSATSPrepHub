@@ -123,10 +123,7 @@ export async function auditGuest({ send, check, navigate, evaluate, wait, key, s
     await visible('.flashcard-box, .flashcard-empty');
     const emptyAfterStar = await evaluate("!!document.querySelector('.flashcard-empty')");
     report.measurements.push({ theme, width, emptyAfterStar });
-    if (emptyAfterStar) {
-      console.warn('First star emptied the due queue', theme, width);
-      await screenshot(`first-star-${theme}-${width}-${stage}`);
-    }
+    assert.equal(emptyAfterStar, false, 'Starring a due card must keep the other due cards visible');
     await navigate('study-hub');
     await click('#study-tab-flashcards');
     await visible('.flashcard-box');

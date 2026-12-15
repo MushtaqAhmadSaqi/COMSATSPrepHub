@@ -19,7 +19,7 @@ const FAQS = [
   },
   {
     q: 'How do I contribute a past paper or solution?',
-    a: 'Navigate to the Upload page from the top navigation or footer. You can submit PDF scans or clear images of past midterms and finals.'
+    a: 'Navigate to the Upload page from the top navigation or footer. You can submit paper details and the filename for moderation, or request a paper.'
   }
 ];
 
@@ -30,15 +30,17 @@ export default function FaqContact() {
   const [message, setMessage] = useState('');
   const [sent, setSent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [submissionError, setSubmissionError] = useState('');
   const submittingRef = useRef(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (submittingRef.current) return;
-    if (!name || !email || !message) {
-      toast.error('Please fill in all fields.');
+    if (!name.trim() || !email.trim() || !message.trim()) {
+      setSubmissionError('Enter your name, email, and message.');
       return;
     }
+    setSubmissionError('');
     submittingRef.current = true;
     setSubmitting(true);
     try {
@@ -54,10 +56,10 @@ export default function FaqContact() {
         setSent(true);
         toast.success('Your message was submitted to the student team queue.');
       } else {
-        toast.error(
-          'We could not reach the server, so your message is only saved in this browser. Please retry or email us directly.'
-        );
+        setSubmissionError('The support queue is unavailable. Your message is saved in this browser. You can email the team using the footer link.');
       }
+    } catch {
+      setSubmissionError('The message could not be submitted. Please try again.');
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -105,13 +107,14 @@ export default function FaqContact() {
         </p>
 
         {sent ? (
-          <div className="contact-success">
+          <div className="contact-success" role="status">
             <AppIcon name="check_circle" size={48} className="contact-success-icon" />
             <h3 className="contact-success-title">Thank you!</h3>
             <p className="contact-success-desc">Your message is in the support queue. You can also email us using the links in the footer.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} aria-busy={submitting} className="contact-form">
+            {submissionError && <p className="contact-error" role="alert">{submissionError}</p>}
             <div>
               <label htmlFor="contact-name" className="contact-label">Name</label>
               <input

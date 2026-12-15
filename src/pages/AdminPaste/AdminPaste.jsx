@@ -709,7 +709,6 @@ export default function AdminPaste({ user, onNavigate, onSelectSubject, onSelect
   return (
     <div className="admin-paste-container">
       <PageHeader
-        badge="Admin Workspace"
         title="AI Past Paper Ingestor"
         subtitle="Extract questions, render textbook LaTeX math, interactive tables, and system diagrams for all COMSATS courses, then sync directly to Supabase."
       />

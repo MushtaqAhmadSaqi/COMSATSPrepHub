@@ -55,7 +55,6 @@ export default function AdminGenerateQuizzes() {
   return (
     <div className="admin-gen-container">
       <PageHeader
-        badge="Admin Workspace"
         title="Admin Dashboard & Moderation Queue"
         subtitle="Manage student uploads, paper requests, issue reports, and batch-generate course quizzes."
       />

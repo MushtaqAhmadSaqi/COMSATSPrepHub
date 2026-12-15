@@ -63,13 +63,6 @@ html.dark .about-badge {
   animation: scaleIn 0.4s 0.1s var(--ease) both;
 }
 
-.founder-card::before {
-  content: '';
-  position: absolute;
-  top: 0; left: 0; right: 0;
-  height: 4px;
-  background: linear-gradient(90deg, var(--brand), var(--accent));
-}
 
 @media (min-width: 768px) {
   .founder-card {
@@ -191,3 +184,6 @@ html.dark .founder-role-badge {
   font-weight: 600;
   margin-top: 0.1875rem;
 }
+
+.founder-card { box-shadow: var(--shadow-1); }
+.founder-card p { max-width: var(--measure); }

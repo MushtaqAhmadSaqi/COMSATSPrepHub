@@ -30,7 +30,8 @@ export default class ErrorBoundary extends Component {
   };
 
   handleGoHome = () => {
-    window.location.hash = '';
+    if (this.props.onGoHome) this.props.onGoHome();
+    else window.location.hash = 'home';
     this.setState({ hasError: false, error: null });
   };
 
@@ -44,8 +45,7 @@ export default class ErrorBoundary extends Component {
             </div>
             <h2 className="error-boundary__title">Something went wrong</h2>
             <p className="error-boundary__message">
-              An unexpected error occurred. Don&apos;t worry, your study data is safe.
-              Try recovering the view, reloading the page, or returning home.
+              This page could not load. Try again, reload the page, or return home.
             </p>
             {import.meta.env.DEV && this.state.error && (
               <details className="error-boundary__details">

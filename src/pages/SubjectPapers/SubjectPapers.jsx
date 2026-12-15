@@ -1,7 +1,7 @@
 import { paperMatchesQuery } from '../../utils/paperSearch';
 import { routeParams, replaceRouteFilters } from '../../utils/routeState';
 import React, { useState, useEffect, useMemo } from 'react';
-import { motion } from 'framer-motion';
+import { m } from 'framer-motion';
 import { fetchPapersForSubjectFromSupabase } from '../../services/papersService';
 import { isPaperBookmarked, togglePaperBookmark } from '../../utils/studyTracker';
 import { useToast } from '../../utils/toast';
@@ -226,7 +226,7 @@ export default function SubjectPapers({
   };
 
   return (
-    <motion.div
+    <m.div
       className="papers-container"
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
@@ -557,6 +557,6 @@ export default function SubjectPapers({
           )}
         </>
       )}
-    </motion.div>
+    </m.div>
   );
 }

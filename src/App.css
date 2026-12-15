@@ -13,6 +13,7 @@
 .main-content {
   flex: 1;
   width: 100%;
+  min-height: calc(100dvh - var(--nav-height));
   padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
   position: relative;
   z-index: var(--z-base);
@@ -30,9 +31,11 @@
 
 .route-loading-grid {
   max-width: 64rem;
+  min-height: calc(100dvh - var(--nav-height) - 5rem);
   margin: 2.5rem auto;
   padding: 0 1.5rem;
   display: grid;
+  align-content: start;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 1rem;
 }

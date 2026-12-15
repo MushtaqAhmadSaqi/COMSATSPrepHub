@@ -33,7 +33,7 @@ export async function auditGpa({ send, check, navigate, evaluate, wait, key, scr
     await evaluate('document.fonts.ready');
   };
 
-  const widths = [360, 390, 768, 1280, 1536];
+  const widths = stage === 'before' ? [360, 390, 768, 1280, 1536] : [320, 360, 390, 768, 1280, 1536];
 
   for (const theme of ['light', 'dark']) {
     await setTheme(theme);

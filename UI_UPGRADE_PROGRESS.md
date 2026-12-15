@@ -1,5 +1,52 @@
 # UI upgrade progress
 
+## Phase 10 · Final QA & production readiness, 15 December 2026
+
+**Conditionally Ready for Preview/Production Deployment — awaiting release approval.** Executed the end-to-end Phase 10 QA, regression, security, visual-comparison, and release-documentation audit across Phases 1–10 on the final production bundle with zero design feature additions.
+
+- **Deliverables created/updated**: [Final QA Report](docs/v2/FINAL_QA_REPORT.md) · [Release Notes](docs/v2/RELEASE_NOTES.md) · [Deployment Checklist](docs/v2/DEPLOYMENT_CHECKLIST.md) · [Known Limitations](docs/v2/KNOWN_LIMITATIONS.md) · [Phase 9 Optimization](docs/v2/PHASE_09_OPTIMIZATION.md) · [README.md](README.md) · [QA_SMOKE_CHECKLIST.md](QA_SMOKE_CHECKLIST.md).
+- **Final automated & browser verification**: `npm run lint` clean, `npm test` (`88/88`), `npm run test:security` (`6/6` files / `30/30` tests), `npx vitest run` (`14/14` files / `61/61` tests), and **398/398** Chrome checks across `UI_AUDIT_PERF=1` (`102/102`, `docs/v2/phase-09/`), `UI_AUDIT_GUEST=1` (`43/43`, `docs/v2/phase-10/guest/`), `UI_AUDIT_NAV=1` (`22/22`, `docs/v2/phase-10/nav/`), `UI_AUDIT_COMPARE=1` (`70/70`, `docs/v2/phase-10/compare/`), and `UI_AUDIT_STUDY=1` (`161/161`, `docs/v2/phase-10/study/`) with `0` failures, `0` console errors, and `0` exceptions.
+- **Security & release readiness**: Confirmed `api/` fail-closed guards, zero tracked secrets/keys, strict `vercel.json` CSP/HSTS/cache headers, and offline `npm run audit:deps` failure (`ENOTFOUND registry.npmjs.org`) + live Supabase/AI/OCR/Lighthouse/Safari/Firefox limitations logged explicitly for pre-production preview verification.
+
+## Phase 9 · Performance, motion & accessibility, 15 December 2026
+
+Optimized bundle delivery, Liquid Glass fallbacks, View Transitions & motion timings, `MathText` memoization, and WCAG 2.2 AA compliance across `320–1536 px` in both themes. See [docs/v2/PHASE_09_OPTIMIZATION.md](docs/v2/PHASE_09_OPTIMIZATION.md) for full before/after metrics and limitations.
+
+### Decisions and affected files
+
+| Area | Summary and files |
+| --- | --- |
+| `LazyMotion` tree-shaking & toast simplification | Wrapped root in `<LazyMotion features={domAnimation}>` (`src/main.jsx`, keeping `<MotionConfig reducedMotion="user">`) and converted all UI consumers (`src/App.jsx`, `src/utils/toast.jsx`, `CookieNotice.jsx`, `InstallPrompt.jsx`, `Quiz.jsx`, `TakeAiQuiz.jsx`, `Subjects.jsx`, `SubjectPapers.jsx`, `AiQuizGenerator.jsx`) to `m.*`, shrinking `vendor-motion` from `129.14 kB` (`42.45 kB` gzip) to `81.58 kB` (`28.69 kB` Vite gzip / `27.99 KiB` gz-9) and HTML-linked 5-file total from `200.70 kB` (Phase 1 baseline) to `~186.54 kB` (`182.11 KiB` gz-9). |
+| Deep-link route init & CLS elimination | Initialized `activePath` synchronously from `currentRoute()` and bypassed `AnimatePresence` exit wrappers when native `document.startViewTransition` or `reduceMotion` is active (`src/App.jsx`). Reserved viewport `min-height` on `.main-content` and `.route-loading-grid` (`src/App.css`), eliminating lazy-route footer CLS (`0.11–0.26` → `0.00` across secondary routes). |
+| Motion standardization, Liquid Glass & `MathText` | Standardized `.reveal`, `.reveal-fade`, `::view-transition-*(root)`, and modal/banner timings to `160–220 ms` (`src/index.css`), added `-webkit-backdrop-filter` parity (`Home.css`, `Subjects.css`, `SubjectPapers.css`), added `heading="h1"` to `PaperView.jsx` no-paper fallback, and memoized `MathText` (`React.memo(MathText)`). |
+| Automated regression & a11y harness | Added `tests/ui-perf.test.jsx` (`vitest.config.js`) and `tests/ui-perf-a11y-audit.mjs` wired via `UI_AUDIT_PERF=1` in `tests/.ui-audit-browser.mjs`. |
+
+### Verification & limitations
+
+- `npx vitest run`: `14/14` test files (`61` tests) passed; `UI_AUDIT_PERF=1`: `102/102` checks passed (`FCP 392–588 ms`, `LCP 464–748 ms`, `CLS <= 0.0238`, GPA tab switch `14.9 ms`, `0` overflow/undersized controls `320–1536 px`, light/dark CTA & body contrast `>= 7.02:1`, `200%` zoom, reduced motion/transparency, skip link, focus return, Urdu RTL).
+- Lighthouse CLI (`>= 90`/`>= 95` numeric scores), field INP CrUX telemetry, Firefox, and live Safari WebDriver execution remain unexecuted locally (details in [PHASE_09_OPTIMIZATION.md](docs/v2/PHASE_09_OPTIMIZATION.md)).
+
+## Phase 8 · Study Hub, Dashboard & remaining pages, 15 December 2026
+
+Extended the COMSATSPrepHub design system across the remaining application routes and secondary workflows while preserving guest-first persistence, spaced-repetition study rules, Supabase authentication, and server-side security boundaries.
+
+### Decisions and affected files
+
+| Area | Summary and files |
+| --- | --- |
+| Dashboard & Study Hub | Refined `src/pages/Dashboard/Dashboard.{jsx,css}` and `src/pages/StudyHub/StudyHub.{jsx,css}` to separate local guest data from synced account activity, guard against cross-workspace stale reads and channel leaks, preserve empty/honest states without fabricated metrics, and refine flashcard/daily-challenge/cheat-sheet/exam-planner cards across light and dark modes. |
+| Auth & Account | Updated `src/pages/Account/Account.{jsx,css}`, `src/pages/Auth/Auth.{jsx,css}`, and `src/App.jsx` (`AdminGuardView`, password-recovery preservation, dialog focus return on `data-clear` cancellation, theme/campus preferences) without relaxing Supabase session or RLS rules. |
+| Secondary, Contribution, Legal & System routes | Aligned `src/pages/Upload/Upload.{jsx,css}` (explicit invalid-file feedback and local-only request state disclosure), `src/pages/FaqContact/FaqContact.{jsx,css}`, `src/pages/About/About.{jsx,css}`, `src/pages/Terms/Terms.{jsx,css}`, `src/pages/AdminGenerateQuizzes/AdminGenerateQuizzes.{jsx,css}`, `src/pages/AdminPaste/AdminPaste.{jsx,css}`, `src/components/ErrorBoundary/ErrorBoundary.jsx`, and `404` fallback styling under shared design tokens and `>= 44 px` interactive controls. |
+| Regression & browser suites | Extended `tests/app.test.mjs` (`88` suites total), added `tests/ui-study.test.jsx` (registered in `vitest.config.js`), and added `tests/ui-study-audit.mjs` wired via `UI_AUDIT_STUDY=1` in `tests/.ui-audit-browser.mjs`. Captures saved in `docs/v2/phase-08/before/` and `docs/v2/phase-08/after/`. |
+
+### Verification & untested workflows
+
+- `npm run lint` passed across `68` client files, `3` API files, `4` scripts, `35` syntax checks, and `7` SQL migrations.
+- `npm test` (`node tests/app.test.mjs`): `88/88` suites passed.
+- Vitest (`npx vitest run`): `13/13` test files (`59` tests, including `30` security tests and `tests/ui-study.test.jsx`) passed.
+- Chrome secondary-route audit (`docs/v2/phase-08/after/results.json`): `161/161` checks passed (`13` routes × `6` widths `320–1536 px` × `2` themes + `5` interactive guest/dashboard/upload/account/admin-guard checks; `0` console errors, `0` exceptions).
+- **Mocked / unexecuted live workflows**: Live authenticated Supabase account synchronization, OAuth/password-reset email delivery, and live authorized administrator uploads/generation require valid credentials and were not exercised against production Supabase; workspace isolation and admin sign-in guards were verified via mocked Supabase clients and browser guest audits.
+
 ## Phase 7 · COMSATS GPA & CGPA calculator, 14 December 2026
 
 **Implemented locally. Phase 8 awaits approval.** Redesigned the COMSATS GPA, CGPA, target projection, sessional marks estimator, and NTS NAT calculator into a responsive numeric planning workspace while keeping `src/services/gpaEngine.js`, `src/utils/studyTracker.js`, and `api/analyze-screenshot.js` unchanged as the single source of truth. No new runtime dependencies, schema edits, or deployment.
@@ -34,6 +81,16 @@
   - `UI_AUDIT_NAV=1` (`after`): 22/22 checks passed (`docs/v2/phase-07/nav/`).
   - `UI_AUDIT_COMPARE=1`: 70/70 checks passed (`docs/v2/phase-07/compare/`).
 - **Mocked / unexecuted live workflows**: Live CUOnline screenshot OCR analysis via `/api/analyze-screenshot` and upstream Gemini vision credentials was not executed against a live backend; upload validation, HTTP `503` error recovery with `Dismiss`, `pendingScan` confirmation, and `Discard` preservation were verified using deterministic mocked `fetch` responses in `tests/ui-gpa.test.jsx` and network-isolated Chrome guest audit (`UI_AUDIT_GUEST=1`).
+
+### Current checkout verification · 15 December 2026
+
+The Phase 7 follow-up makes `src/services/gpaEngine.js` the source for semester and cumulative GPA. It extracts the existing formulas from `src/pages/GpaCalculator/GpaCalculator.jsx`, including course credit validation, weighting, retake replacement, and existing CGPA bounds. The grade scale and display and storage rounding are preserved. The saved history view uses weighted CGPA, accepts legacy numeric strings, and excludes malformed records from the chart and totals while preserving stored history. At 320 px, the credit stepper and native grade selector stack.
+
+- A deterministic comparison against `4dca248` matched 2,048 varied scenarios exactly for SGPA, CGPA, credits, quality points, retake credits and completion flags. Permanent fixtures cover single and unequal-credit courses, multiple semesters, retakes, two-decimal rounding, invalid grades, zero and fractional credits, legacy history and empty states.
+- Lint, all 88 application suites, 58 Vitest tests including 30 security tests, and the production build passed. The initial Vitest run overlapped the build and its artifact check ran before `dist/assets` was ready. The post-build run passed. HTML-linked assets total 200.65 kB gzip. Vite retained the existing diagram-chunk warning.
+- Chrome passed all 16 checks in light and dark at 320, 360, 390, 768, 1280 and 1536 CSS px. It exercised native grade selection, the credit stepper, weighted SGPA, retake CGPA, tab keyboard navigation and saved history recovery. The comparison used the local production build. OCR approval and recovery used mock responses. Live OCR and physical phones were not exercised.
+
+[Before screenshots](docs/v2/phase-07/before/) · [Latest screenshots](docs/v2/phase-07/verified/) · [Browser results](docs/v2/phase-07/verified/results.json)
 
 ## Phase 6 · Quiz engine & AI quiz experience, 14 December 2026
 

@@ -878,7 +878,7 @@ export function GpaCalculator() {
                                   aria-label={`Course ${index + 1} grade`}
                                   onChange={(event) => updateCourse(course.id, 'grade', event.target.value)}
                                 >
-                                  <option value="">Choose grade</option>
+                                  <option value="">Select</option>
                                   {GRADING_SCALE.map((grade) => (
                                     <option key={grade.letter} value={grade.letter}>
                                       {grade.letter} · {grade.point.toFixed(2)}

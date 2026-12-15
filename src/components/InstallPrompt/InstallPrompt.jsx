@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import AppIcon from '../ui/AppIcon';
 import './InstallPrompt.css';
 
@@ -45,13 +45,13 @@ export default function InstallPrompt() {
   return (
     <AnimatePresence>
       {show && (
-        <motion.div
+        <m.div
           className="install-prompt"
           style={{ x: '-50%' }}
           initial={{ opacity: 0, y: 60 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 60 }}
-          transition={{ duration: 0.35, ease: [0.4, 0, 0.2, 1] }}
+          transition={{ duration: 0.2, ease: [0.4, 0, 0.2, 1] }}
         >
           <div className="install-prompt__content">
             <AppIcon name="install_mobile" className="install-prompt__icon" size={24} />
@@ -77,7 +77,7 @@ export default function InstallPrompt() {
               <AppIcon name="close" size={18} />
             </button>
           </div>
-        </motion.div>
+        </m.div>
       )}
     </AnimatePresence>
   );

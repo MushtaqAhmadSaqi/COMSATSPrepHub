@@ -102,6 +102,7 @@ export default function StudyHub({ activeTab, setActiveTab, sheetCode }) {
   const [newBack, setNewBack] = useState('');
   const [revisionIds, setRevisionIds] = useState(() => getRevisionDeckIds());
   const [ratings, setRatings] = useState({ again: 0, hard: 0, good: 0, easy: 0 });
+  const challengeTimerRef = useRef(null);
   const swipeStartRef = useRef(null);
   const swipedRef = useRef(false);
 
@@ -116,9 +117,20 @@ export default function StudyHub({ activeTab, setActiveTab, sheetCode }) {
     return () => clearInterval(timer);
   }, []);
 
+  useEffect(() => () => clearTimeout(challengeTimerRef.current), []);
+
   useEffect(() => {
     const handleOwnerChange = () => {
+      clearTimeout(challengeTimerRef.current);
+      challengeTimerRef.current = null;
+      setQIndex(0);
+      setSelectedOpt(null);
+      setScore(0);
+      setIsFinished(false);
+      setNewFront('');
+      setNewBack('');
       setCards(getFlashcardsQueue());
+      setNow(Date.now());
       setRevisionIds(getRevisionDeckIds());
       setRatings({ again: 0, hard: 0, good: 0, easy: 0 });
       setChallengeStatus(getDailyChallengeStatus());
@@ -140,12 +152,13 @@ export default function StudyHub({ activeTab, setActiveTab, sheetCode }) {
   const currentCard = reviewCards[safeCardIndex] || null;
 
   const handleOptionSelect = (idx) => {
-    if (selectedOpt !== null) return;
+    if (selectedOpt !== null || challengeTimerRef.current !== null) return;
     setSelectedOpt(idx);
     const isCorrect = idx === currentQ.answer;
     if (isCorrect) setScore((s) => s + 1);
 
-    setTimeout(() => {
+    challengeTimerRef.current = setTimeout(() => {
+      challengeTimerRef.current = null;
       if (qIndex + 1 < SAMPLE_DAILY_QUESTIONS.length) {
         setQIndex((i) => i + 1);
         setSelectedOpt(null);
@@ -181,12 +194,14 @@ export default function StudyHub({ activeTab, setActiveTab, sheetCode }) {
   const handleStarCard = (card) => {
     setRevisionIds(toggleRevisionCard(card));
     setCards(getFlashcardsQueue());
+    setNow(Date.now());
   };
 
   useEffect(() => {
     if (!['flashcards', 'revision'].includes(activeTab) || !currentCard) return undefined;
     const handleFlashcardKeyDown = (event) => {
-      if (event.defaultPrevented || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (event.defaultPrevented || event.isComposing || event.repeat || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
       const active = document.activeElement;
       if (active?.isContentEditable || active?.closest('input, textarea, select, [role="dialog"], [role="tab"]')) return;
       if (event.key === ' ') {
@@ -248,10 +263,8 @@ export default function StudyHub({ activeTab, setActiveTab, sheetCode }) {
   return (
     <div className="study-hub-container">
       <PageHeader
-        badge="Active Recall Workspace"
-        title="Student Study Hub"
-        subtitle="Build daily consistency with the 5-Question Challenge, Leitner spaced-repetition flashcards, and high-yield COMSATS course cheat-sheets."
-        align="center"
+        title="Study Hub"
+        subtitle="Take today’s five-question challenge, review due flashcards, or open a course cheat sheet."
       />
 
       <div className="study-hub-tabs" role="tablist" aria-label="Study Hub sections" onKeyDown={handleTabKeyDown}>
@@ -378,8 +391,8 @@ export default function StudyHub({ activeTab, setActiveTab, sheetCode }) {
 
       {['flashcards', 'revision'].includes(activeTab) && (
         <div className="study-hub-card" id="study-hub-panel" role="tabpanel" aria-labelledby={`study-tab-${activeTab}`} tabIndex={0}>
-          <div className="flashcard-session" aria-live="polite">
-            <div><strong>{reviewed} reviewed</strong><span>{reviewCards.length} remaining</span></div>
+          <div className="flashcard-session">
+            <div role="status"><strong>{reviewed} reviewed</strong><span>{reviewCards.length} remaining</span></div>
             <progress value={reviewed} max={Math.max(1, reviewed + reviewCards.length)} aria-label="Flashcard session progress" />
             <p>Again {ratings.again} · Hard {ratings.hard} · Good {ratings.good} · Easy {ratings.easy}</p>
           </div>

@@ -150,7 +150,10 @@ Then open the local URL shown by Vite.
 |:---|:---|
 | `npm run dev` | Starts the Vite development server and quiz API |
 | `npm run lint` | Runs the AST syntax and security linter |
-| `npm run test` | Runs the application and API test suite |
+| `npm test` | Runs the application and API test suite (`tests/app.test.mjs`) |
+| `npm run test:security` | Runs the security Vitest suite (`tests/security/`) |
+| `npx vitest run` | Runs all security and UI Vitest integration suites |
+| `npm run audit:deps` | Checks production dependencies for high/critical advisories |
 | `npm run build` | Builds the production bundle |
 | `npm run analyze` | Builds and generates bundle statistics |
 
@@ -162,8 +165,10 @@ Then open the local URL shown by Vite.
 - Production security headers are configured in [`vercel.json`](./vercel.json).
 
 <details>
-<summary><strong>Project links</strong></summary>
+<summary><strong>Project &amp; v2.0 QA links</strong></summary>
 
+- [v2.0 Final QA Report](./docs/v2/FINAL_QA_REPORT.md) · [Release Notes](./docs/v2/RELEASE_NOTES.md) · [Deployment Checklist](./docs/v2/DEPLOYMENT_CHECKLIST.md) · [Known Limitations](./docs/v2/KNOWN_LIMITATIONS.md)
+- [Performance & Accessibility Report](./docs/v2/PHASE_09_OPTIMIZATION.md) · [UI Upgrade Progress](./UI_UPGRADE_PROGRESS.md) · [Smoke Checklist](./QA_SMOKE_CHECKLIST.md)
 - [Contributing guide](./CONTRIBUTING.md)
 - [Security policy](./SECURITY.md)
 - [MIT License](./LICENSE)

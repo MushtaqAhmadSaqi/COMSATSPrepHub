@@ -1,6 +1,6 @@
 # Smoke test checklist
 
-Run against the local production preview after each UI phase. Use an isolated profile, sample guest data, light and dark themes, and 360, 768 and 1280 px viewports. See [the audit procedure](UI_AUDIT.md#repeat-the-audit) for the automated subset. Record manual gaps separately.
+Run against the local production preview after each UI phase (or post-deploy against Vercel Preview). Use an isolated profile, sample guest data, light and dark themes, and 320, 360, 768 and 1280 px viewports. See [Final QA Report](docs/v2/FINAL_QA_REPORT.md), [Deployment Checklist](docs/v2/DEPLOYMENT_CHECKLIST.md), and [the audit procedure](UI_AUDIT.md#repeat-the-audit) for the automated subset (`UI_AUDIT_PERF=1`, `UI_AUDIT_GUEST=1`, `UI_AUDIT_NAV=1`, `UI_AUDIT_COMPARE=1`, `UI_AUDIT_STUDY=1`). Record manual and credentialed gaps separately.
 
 ## Core student tasks
 
@@ -21,7 +21,8 @@ Run against the local production preview after each UI phase. Use an isolated pr
 
 ## Layout, accessibility and resilience
 
-- Verify visible keyboard focus, logical tab order, dialog focus return, announced status changes, readable Urdu text, reduced motion and 200% zoom.
+- Verify visible keyboard focus, logical tab order, dialog focus return, announced status changes, readable Urdu RTL text, reduced motion, reduced transparency (`backdrop-filter: none`), `320 px` reflow, and `200%` text scaling.
+- Confirm cold deep links (`/#gpa`, `/#subjects`) mount without flashing Home and initial Home (`360 px`) defers `ExamLoopPlayer` and `MathText`/`KaTeX`/`Mermaid`.
 - Check header and mobile navigation clearance while scrolling and typing. The active timed exam hides the shell. Practice keeps navigation available.
-- Test touch targets and swipe gestures on a touch device. Check that equations can scroll independently without widening the page.
+- Test touch targets (`>= 44×44 px` standalone controls) and swipe gestures on a touch device. Check that equations can scroll independently without widening the page.
 - Revisit a previously loaded route offline with the service worker active, then reconnect. Check saved work, the banner and shell assets. Test an uncached route separately.

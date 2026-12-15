@@ -1,0 +1,1809 @@
+{
+  "browser": "Chrome/159.0.8154.59",
+  "checks": [
+    {
+      "name": "Fresh mobile 360px Home defers ExamLoopPlayer and requests only initial shell assets",
+      "passed": true
+    },
+    {
+      "name": "Cold deep-link #gpa mounts GpaCalculator directly without rendering Home",
+      "passed": true
+    },
+    {
+      "name": "Web Vitals (home) 390px light: CLS <= 0.1",
+      "passed": true
+    },
+    {
+      "name": "Web Vitals (subjects) 390px light: CLS <= 0.1",
+      "passed": true
+    },
+    {
+      "name": "Web Vitals (subject-papers?code=CSC211) 390px light: CLS <= 0.1",
+      "passed": true
+    },
+    {
+      "name": "Web Vitals (paper-view) 390px light: CLS <= 0.1",
+      "passed": true
+    },
+    {
+      "name": "Web Vitals (quiz) 390px light: CLS <= 0.1",
+      "passed": true
+    },
+    {
+      "name": "Web Vitals (study-hub) 390px light: CLS <= 0.1",
+      "passed": true
+    },
+    {
+      "name": "Web Vitals (gpa) 390px light: CLS <= 0.1",
+      "passed": true
+    },
+    {
+      "name": "Web Vitals (dashboard) 390px light: CLS <= 0.1",
+      "passed": true
+    },
+    {
+      "name": "Synthetic interaction latency: GPA tab switch < 100ms, Subject filter < 250ms",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home light @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects light @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view light @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz light @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa light @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard light @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home light @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects light @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view light @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz light @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa light @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard light @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home light @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects light @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view light @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz light @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa light @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard light @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home light @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects light @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view light @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz light @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa light @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard light @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home light @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects light @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view light @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz light @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa light @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard light @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home light @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects light @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view light @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz light @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa light @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard light @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home light @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects light @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view light @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz light @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa light @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard light @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home dark @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects dark @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view dark @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz dark @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa dark @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard dark @ 320px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home dark @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects dark @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view dark @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz dark @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa dark @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard dark @ 360px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home dark @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects dark @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view dark @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz dark @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa dark @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard dark @ 390px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home dark @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects dark @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view dark @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz dark @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa dark @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard dark @ 768px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home dark @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects dark @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view dark @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz dark @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa dark @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard dark @ 1024px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home dark @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects dark @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view dark @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz dark @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa dark @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard dark @ 1280px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix home dark @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix subjects dark @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix paper-view dark @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix quiz dark @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix gpa dark @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "WCAG matrix dashboard dark @ 1536px",
+      "passed": true
+    },
+    {
+      "name": "Skip link focuses #main-content without changing hash",
+      "passed": true
+    },
+    {
+      "name": "Command palette opens cleanly via keyboard and restores focus on Escape",
+      "passed": true
+    },
+    {
+      "name": "Urdu RTL explanation rendering preserves dir=\"rtl\" without horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "200% text scaling reflow at 1280px produces zero horizontal overflow",
+      "passed": true
+    },
+    {
+      "name": "prefers-reduced-transparency disables backdrop blur cleanly",
+      "passed": true
+    },
+    {
+      "name": "prefers-reduced-motion reduces CSS animation and transition durations",
+      "passed": true
+    },
+    {
+      "name": "Computed body and primary brand CTA contrast >= 4.5:1 in light and dark modes",
+      "passed": true
+    }
+  ],
+  "screenshots": [],
+  "blockedRequests": [
+    {
+      "method": "POST",
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz"
+    }
+  ],
+  "networkErrors": [
+    {
+      "host": "127.0.0.1",
+      "path": "/api/generate-quiz",
+      "status": 503
+    }
+  ],
+  "consoleErrors": [],
+  "exceptions": [],
+  "target": "perf-a11y",
+  "vitals": [
+    {
+      "route": "home",
+      "fcp": 588,
+      "lcp": 588,
+      "cls": 0.0238,
+      "longTasks": 2
+    },
+    {
+      "route": "subjects",
+      "fcp": 468,
+      "lcp": 748,
+      "cls": 0,
+      "longTasks": 3
+    },
+    {
+      "route": "subject-papers?code=CSC211",
+      "fcp": 468,
+      "lcp": 596,
+      "cls": 0,
+      "longTasks": 1
+    },
+    {
+      "route": "paper-view",
+      "fcp": 452,
+      "lcp": 556,
+      "cls": 0,
+      "longTasks": 1
+    },
+    {
+      "route": "quiz",
+      "fcp": 440,
+      "lcp": 628,
+      "cls": 0,
+      "longTasks": 1
+    },
+    {
+      "route": "study-hub",
+      "fcp": 488,
+      "lcp": 488,
+      "cls": 0,
+      "longTasks": 1
+    },
+    {
+      "route": "gpa",
+      "fcp": 392,
+      "lcp": 464,
+      "cls": 0,
+      "longTasks": 1
+    },
+    {
+      "route": "dashboard",
+      "fcp": 420,
+      "lcp": 512,
+      "cls": 0,
+      "longTasks": 1
+    }
+  ],
+  "interactions": [
+    {
+      "gpaTabSwitchMs": 14.9,
+      "subjectFilterMs": 246.5
+    }
+  ],
+  "matrix": [
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "light",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "light",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "light",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "light",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "light",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "light",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "light",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "dark",
+      "width": 320,
+      "vw": 314,
+      "sw": 314,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "dark",
+      "width": 360,
+      "vw": 354,
+      "sw": 354,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "dark",
+      "width": 390,
+      "vw": 384,
+      "sw": 384,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "dark",
+      "width": 768,
+      "vw": 762,
+      "sw": 762,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "dark",
+      "width": 1024,
+      "vw": 1018,
+      "sw": 1018,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "dark",
+      "width": 1280,
+      "vw": 1274,
+      "sw": 1274,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    },
+    {
+      "route": "dashboard",
+      "theme": "dark",
+      "width": 1536,
+      "vw": 1530,
+      "sw": 1530,
+      "h1s": 1,
+      "landmarks": {
+        "header": true,
+        "main": true,
+        "nav": true
+      },
+      "undersizedCount": 0,
+      "undersized": []
+    }
+  ],
+  "freshMobileHome": {
+    "assets": [
+      {
+        "name": "index-BdB7aApT.js",
+        "encoded": 152923,
+        "decoded": 152923,
+        "transfer": 0
+      },
+      {
+        "name": "vendor-react-CdkWbty6.js",
+        "encoded": 141963,
+        "decoded": 141963,
+        "transfer": 0
+      },
+      {
+        "name": "vendor-supabase-D2gm834s.js",
+        "encoded": 207089,
+        "decoded": 207089,
+        "transfer": 0
+      },
+      {
+        "name": "vendor-motion-Hvs256RP.js",
+        "encoded": 81582,
+        "decoded": 81582,
+        "transfer": 0
+      },
+      {
+        "name": "index-BfeD2TFM.css",
+        "encoded": 70416,
+        "decoded": 70416,
+        "transfer": 0
+      }
+    ],
+    "count": 5,
+    "totalEncoded": 653973,
+    "hasExamLoop": false,
+    "hasMath": false
+  },
+  "contrast_light": {
+    "bodyRatio": 16.8,
+    "ctaRatio": 8.72
+  },
+  "contrast_dark": {
+    "bodyRatio": 18.42,
+    "ctaRatio": 7.02
+  },
+  "fontStatus": {
+    "inter": true,
+    "display": true,
+    "icons": true
+  },
+  "completed": true
+}

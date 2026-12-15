@@ -8,7 +8,6 @@ import {
   getQuizHistory,
   getExamCountdowns,
   saveExamCountdowns,
-  getStudentPrefs,
   mapRemoteActivity,
   mergeRemoteActivity
 } from '../../utils/studyTracker';
@@ -24,22 +23,20 @@ const DEFAULT_ROUTES = {
   account: 'account'
 };
 
-const DEMO_ACTIVITY = [
-  {
-    id: 'demo-1',
-    title: 'Data Structures & Algorithms',
-    description: 'Practice quiz · 8/10 correct',
-    time: 'Sample activity',
-    icon: 'quiz'
-  },
-  {
-    id: 'demo-2',
-    title: 'Calculus & Analytical Geometry',
-    description: 'Past paper reviewed',
-    time: 'Sample activity',
-    icon: 'description'
-  }
-];
+const readExams = () => getExamCountdowns().filter(exam =>
+  exam?.course && /^\d{4}-\d{2}-\d{2}$/.test(exam.date) &&
+  !String(exam.id || '').startsWith('exam-default-')
+);
+
+function dateOrdinal(date) {
+  return Date.parse(date + 'T00:00:00Z') / 86400000;
+}
+
+function daysUntil(date) {
+  const now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 86400000;
+  return dateOrdinal(date) - today;
+}
 
 function Icon({ name, className = '' }) {
   return <AppIcon name={name} className={className} size={20} />;
@@ -49,6 +46,7 @@ export default function Dashboard({
   user = null,
   onNavigate = () => {},
   onOpenAuth,
+  onSelectPaper,
   onStartTargetedDrill,
   routes = DEFAULT_ROUTES,
   stats = null,
@@ -56,15 +54,17 @@ export default function Dashboard({
 }) {
   const [signingOut, setSigningOut] = useState(false);
   const [signOutError, setSignOutError] = useState('');
-  const [exams, setExams] = useState(() => getExamCountdowns());
+  const [exams, setExams] = useState(readExams);
   const [newExamCourse, setNewExamCourse] = useState('');
   const [newExamDate, setNewExamDate] = useState('');
   const [liveActivity, setLiveActivity] = useState(() => (
     activity.length > 0 ? activity : getRecentActivity()
   ));
   const [dataVersion, setDataVersion] = useState(0);
+  const [activitySync, setActivitySync] = useState(null);
+  const userId = user?.id;
+  const syncStatus = activitySync?.owner === userId ? activitySync?.status : undefined;
 
-  const prefs = useMemo(() => getStudentPrefs(), [dataVersion]);
   const fullName = user?.user_metadata?.full_name?.trim();
   const displayName =
     fullName?.split(/\s+/)[0] ||
@@ -72,17 +72,10 @@ export default function Dashboard({
     'Student';
 
   const localStats = useMemo(() => stats || getStudyStats(), [stats, dataVersion]);
-  const localActivity = liveActivity;
   const bookmarkedPapers = useMemo(() => getBookmarkedPapers(), [dataVersion]);
   const weakTopics = useMemo(() => getWeakTopicsSummary(), [dataVersion]);
   const quizHistory = useMemo(() => getQuizHistory(6), [dataVersion]);
 
-  const hasRealHistory =
-    (localStats?.quizzesAttempted || 0) > 0 ||
-    (localStats?.savedPapers || 0) > 0 ||
-    bookmarkedPapers.length > 0 ||
-    localActivity.length > 0;
-  const isDemo = !hasRealHistory && stats == null;
   const destinations = { ...DEFAULT_ROUTES, ...routes };
 
   useEffect(() => {
@@ -103,7 +96,10 @@ export default function Dashboard({
   useEffect(() => {
     const handleOwnerChange = () => {
       setLiveActivity(getRecentActivity());
-      setExams(getExamCountdowns());
+      setExams(readExams());
+      setNewExamCourse('');
+      setNewExamDate('');
+      setActivitySync(null);
       setDataVersion((version) => version + 1);
     };
 
@@ -117,24 +113,24 @@ export default function Dashboard({
     let channel;
     let cancelled = false;
 
+    setActivitySync({ owner: userId, status: 'loading' });
     async function loadActivity() {
-      const { data, error } = await supabase
-        .from('user_activity')
-        .select('id, client_id, type, title, description, metadata, created_at')
-        .eq('user_id', user.id)
-        .order('created_at', { ascending: false })
-        .limit(12);
+      try {
+        const { data, error } = await supabase
+          .from('user_activity')
+          .select('id, client_id, type, title, description, metadata, created_at')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(12);
+        if (cancelled) return;
+        if (error) throw error;
 
-      if (error) {
-        console.warn('Dashboard activity sync failed:', error.message);
-        return;
-      }
-
-      if (!cancelled) {
-        const remoteItems = (data || []).map(mapRemoteActivity);
-        mergeRemoteActivity(remoteItems);
-        setLiveActivity(remoteItems);
+        mergeRemoteActivity((data || []).map(mapRemoteActivity));
+        setLiveActivity(getRecentActivity(12));
         setDataVersion((version) => version + 1);
+        setActivitySync({ owner: userId, status: 'ready' });
+      } catch {
+        if (!cancelled) setActivitySync({ owner: userId, status: 'unavailable' });
       }
     }
 
@@ -152,6 +148,7 @@ export default function Dashboard({
             filter: `user_id=eq.${user.id}`
           },
           (payload) => {
+            if (cancelled) return;
             const item = mapRemoteActivity(payload.new);
             mergeRemoteActivity([item]);
             setLiveActivity((current) => [
@@ -175,35 +172,33 @@ export default function Dashboard({
   const metrics = [
     {
       label: 'Quizzes completed',
-      value: isDemo ? '12' : String(localStats.quizzesAttempted ?? 0),
-      description: 'Practice builds confidence',
+      value: String(localStats.quizzesAttempted ?? 0),
+      description: 'Recorded quiz attempts',
       icon: 'quiz'
     },
     {
       label: 'Average accuracy',
-      value: isDemo
-        ? '84%'
-        : Number.isFinite(localStats.averageAccuracy) && localStats.quizzesAttempted > 0
+      value: Number.isFinite(localStats.averageAccuracy) && localStats.quizzesAttempted > 0
           ? `${localStats.averageAccuracy}%`
           : '—',
       description: 'Across your completed quizzes',
       icon: 'track_changes'
     },
     {
-      label: 'Papers & bookmarks',
-      value: isDemo ? '8' : String((localStats.savedPapers || 0) + (localStats.bookmarkedCount || 0)),
+      label: 'Bookmarked papers',
+      value: String(bookmarkedPapers.length),
       description: 'Your revision collection',
       icon: 'bookmark'
     },
     {
       label: 'Study streak',
-      value: isDemo ? '4 days' : `${localStats.streakDays || 0} ${localStats.streakDays === 1 ? 'day' : 'days'}`,
+      value: `${localStats.streakDays || 0} ${localStats.streakDays === 1 ? 'day' : 'days'}`,
       description: `Level ${localStats.level || 1} · ${localStats.levelTitle || 'Focused Scholar'} (${localStats.xp || 0} XP)`,
       icon: 'local_fire_department'
     }
   ];
 
-  const recentActivity = isDemo ? DEMO_ACTIVITY : localActivity;
+  const recentActivity = liveActivity;
 
   async function handleSignOut() {
     if (signingOut) return;
@@ -224,7 +219,7 @@ export default function Dashboard({
 
   function handleAddExam(e) {
     e.preventDefault();
-    if (!newExamCourse.trim() || !newExamDate) return;
+    if (!newExamCourse.trim() || !newExamDate || exams.length >= 15) return;
     const updated = saveExamCountdowns([
       ...exams,
       {
@@ -244,20 +239,24 @@ export default function Dashboard({
     setExams(updated);
   }
 
-  function getDaysRemaining(dateStr) {
-    const target = new Date(dateStr);
-    if (Number.isNaN(target.getTime())) return null;
-    const diff = Math.ceil((target.getTime() - Date.now()) / (1000 * 60 * 60 * 24));
-    return diff;
-  }
+  const sortedExams = [...exams].sort((a, b) => {
+    const daysA = daysUntil(a.date);
+    const daysB = daysUntil(b.date);
+    return Number(daysA < 0) - Number(daysB < 0) || (daysA < 0 ? daysB - daysA : daysA - daysB);
+  });
+
+  const openPaper = paper => {
+    if (onSelectPaper) onSelectPaper(paper);
+    else onNavigate(paper.subjectCode ? `subject-papers?code=${encodeURIComponent(paper.subjectCode)}` : destinations.papers);
+  };
 
   return (
     <div className="study-dashboard">
       <header className="study-dashboard__header">
         <div>
-          <h1>Welcome back, {displayName}.</h1>
+          <h1>{user ? `${displayName}’s study dashboard` : 'Study dashboard'}</h1>
           <p className="study-dashboard__intro">
-            A little practice today. A little more confidence tomorrow.
+            {user ? 'Account activity and resources saved in this browser.' : 'Guest workspace · Your progress and saved resources stay in this browser.'}
           </p>
         </div>
 
@@ -301,15 +300,6 @@ export default function Dashboard({
         <p className="study-dashboard__error" role="alert">
           {signOutError}
         </p>
-      )}
-
-      {isDemo && (
-        <div className="study-dashboard__preview">
-          <Icon name="info" />
-          <p>
-            <strong>Guest mode preview.</strong> Complete a quiz, bookmark a paper, or try today’s Daily Challenge to replace these sample metrics with your real study history.
-          </p>
-        </div>
       )}
 
       <section
@@ -357,13 +347,12 @@ export default function Dashboard({
         <div className="study-dashboard__main">
           <section className="study-dashboard__feature">
             <div className="study-dashboard__feature-top">
-              <h2>Start with the questions<br />that came before.</h2>
+              <h2>Continue studying</h2>
               <Icon name="library_books" />
             </div>
 
             <p>
-              Explore past papers by subject. Get familiar with the format,
-              revisit the difficult topics, and make your next study session count.
+              Open a past paper or pick up a review session in Study Hub.
             </p>
 
             <div className="study-dashboard__feature-actions">
@@ -411,7 +400,7 @@ export default function Dashboard({
                       </span>
                       <div
                         className={`study-dashboard__chart-bar${q.accuracy >= 70 ? ' study-dashboard__chart-bar--high' : ''}`}
-                        style={{ '--bar-h': `${Math.max(12, q.accuracy)}%` }}
+                        style={{ '--bar-h': `${q.accuracy}%` }}
                         title={`${q.title}: ${q.accuracy}% (${q.dateLabel})`}
                       />
                     </div>
@@ -420,14 +409,14 @@ export default function Dashboard({
               </div>
             ) : (
               <p className="study-dashboard__chart-hint">
-                Complete your first practice or AI quiz to unlock your accuracy chart.
+                Complete a quiz to see its score here.
               </p>
             )}
 
             {weakTopics.length > 0 ? (
               <div>
                 <p className="study-dashboard__weak-label">
-                  Topics scoring under 75% (recommended for targeted drill):
+                  Courses below 75% average in your quiz history
                 </p>
                 <div className="study-dashboard__weak-list">
                   {weakTopics.map((wt) => (
@@ -467,7 +456,7 @@ export default function Dashboard({
             ) : (
               <p className="study-dashboard__weak-empty">
                 <Icon name="check_circle" />
-                <span>No weak topics detected below 75% accuracy yet. Keep up the momentum!</span>
+                <span>Targeted practice suggestions appear here when a course average is below 75%.</span>
               </p>
             )}
           </section>
@@ -500,7 +489,8 @@ export default function Dashboard({
                     <button
                       type="button"
                       className="study-dashboard__signout"
-                      onClick={() => onNavigate('subjects')}
+                      onClick={() => openPaper(bp)}
+                      aria-label={`Open ${bp.title}`}
                     >
                       Open
                     </button>
@@ -534,16 +524,11 @@ export default function Dashboard({
                 <h2 id="study-activity-title">Recent activity</h2>
               </div>
 
-              {user ? (
-                <span className="study-dashboard__live-label">
-                  <span aria-hidden="true" />
-                  Live sync
-                </span>
-              ) : isDemo ? (
-                <span className="study-dashboard__sample-label">
-                  Sample
-                </span>
-              ) : null}
+              <span className="study-dashboard__live-label" role="status">
+                {syncStatus === 'loading' ? 'Checking account activity…' :
+                  syncStatus === 'ready' ? 'Account and device activity' :
+                  syncStatus === 'unavailable' ? 'Sync unavailable · device activity' : 'Device activity'}
+              </span>
             </div>
 
             {recentActivity.length > 0 ? (
@@ -559,6 +544,16 @@ export default function Dashboard({
                       <p>{item.description}</p>
                     </div>
 
+                    {item.type === 'paper' && item.paperId && (
+                      <button type="button" className="study-dashboard__signout"
+                        aria-label={`Reopen ${item.title}`}
+                        onClick={() => openPaper({
+                          id: item.paperId, title: item.title, subjectCode: item.subjectCode,
+                          subjectName: item.subjectName, term: item.term, year: item.year
+                        })}
+                      >Open</button>
+                    )}
+
                     <span className="study-dashboard__activity-time">
                       {item.time}
                     </span>
@@ -570,7 +565,7 @@ export default function Dashboard({
                 <Icon name="history" />
                 <h3>Your study history starts here</h3>
                 <p>
-                  Your recorded activity will appear here when it is available.
+                  Open a paper or complete a quiz to start your activity history.
                 </p>
               </div>
             )}
@@ -591,7 +586,7 @@ export default function Dashboard({
               </span>
               <span className="study-dashboard__tool-copy">
                 <strong>Study Hub &amp; Daily Challenge</strong>
-                <span>5-Q daily challenge, flashcards &amp; AI study planner.</span>
+                <span>Daily challenge, flashcards and course cheat sheets.</span>
               </span>
               <Icon name="arrow_forward" />
             </button>
@@ -644,12 +639,12 @@ export default function Dashboard({
 
           {/* Exam Countdown & Reminders Widget */}
           <section className="study-dashboard__tools" aria-label="Exam countdown reminders">
-            <h2>Upcoming Exams</h2>
+            <h2>Exam planner</h2>
 
             <div className="study-dashboard__exam-list">
-              {exams.map((ex) => {
-                const days = getDaysRemaining(ex.date);
-                const isSample = String(ex.id || '').startsWith('exam-default-');
+              {sortedExams.length === 0 && <p className="study-dashboard__chart-hint">Add a course and date to start a countdown on this device.</p>}
+              {sortedExams.map((ex) => {
+                const days = daysUntil(ex.date);
                 const isPassed = days !== null && days < 0;
                 return (
                   <div
@@ -660,12 +655,11 @@ export default function Dashboard({
                       <strong className="study-dashboard__exam-course">{ex.course}</strong>
                       <span className="study-dashboard__exam-date">
                         {ex.date}
-                        {isSample && ' · Sample reminder: edit or remove it'}
                       </span>
                     </div>
                     <div className="study-dashboard__exam-actions">
                       <span className="study-dashboard__exam-pill tabular-nums">
-                        {days === null ? '—' : isPassed ? 'Passed' : days === 0 ? 'Today!' : `${days}d left`}
+                        {!Number.isFinite(days) ? '—' : isPassed ? 'Passed' : days === 0 ? 'Today' : `${days}d left`}
                       </span>
                       <button
                         type="button"
@@ -688,6 +682,8 @@ export default function Dashboard({
                 value={newExamCourse}
                 onChange={(e) => setNewExamCourse(e.target.value)}
                 aria-label="Exam course title"
+                required
+                maxLength={60}
                 className="study-dashboard__exam-input"
               />
               <div className="study-dashboard__exam-row">
@@ -696,34 +692,24 @@ export default function Dashboard({
                   value={newExamDate}
                   onChange={(e) => setNewExamDate(e.target.value)}
                   aria-label="Exam date"
+                  required
                   className="study-dashboard__exam-date-input"
                 />
                 <button
                   type="submit"
+                  disabled={exams.length >= 15}
                   className="study-dashboard__signout study-dashboard__exam-add"
                 >
                   Add
                 </button>
               </div>
+              {exams.length >= 15 && <p role="status">Remove an exam before adding another. The planner holds 15 exams.</p>}
             </form>
           </section>
 
-          <section className="study-dashboard__note">
-            <Icon name="edit_note" />
-            <h2>Give one topic your full attention.</h2>
-            <p>
-              Pick something you find difficult. Review one paper, attempt a few
-              questions, then write down what you still need to understand.
-            </p>
-            <span>Keep the session small. Make it useful.</span>
-          </section>
         </aside>
       </div>
 
-      <footer className="study-dashboard__footer">
-        <span>COMSATSPrepHub</span>
-        <span>Your space to prepare.</span>
-      </footer>
     </div>
   );
 }

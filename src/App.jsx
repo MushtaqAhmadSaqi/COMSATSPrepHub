@@ -1,7 +1,7 @@
 import { theme } from './utils/theme';
 import React, { useState, useEffect, useSyncExternalStore, Suspense, lazy } from 'react';
 import { flushSync } from 'react-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Navbar from './components/Navbar/Navbar';
 import Footer from './components/Footer/Footer';
 import AuthModal from './components/AuthModal/AuthModal';
@@ -104,7 +104,7 @@ function AdminGuardView({ user, onOpenAuth, onNavigate, children }) {
             heading="h1"
             icon="admin_panel_settings"
             title="Admin Access Restricted"
-            description={`Signed in as "${user.email}". This email is not in the administrator allowlist (VITE_ADMIN_EMAILS) or Supabase admin role.`}
+            description="This account does not have access to the administration workspace."
             actionLabel="Switch Account"
             onAction={onOpenAuth}
           />
@@ -126,7 +126,11 @@ function AdminGuardView({ user, onOpenAuth, onNavigate, children }) {
 }
 
 export default function App() {
-  const [activePath, setActivePath] = useState('home');
+  const [activePath, setActivePath] = useState(() => {
+    if (typeof window === 'undefined') return 'home';
+    if (isPasswordRecoveryUrl(window.location.hash, window.location.search)) return 'account';
+    return normalizeRoute(currentRoute());
+  });
   const [intent, setIntent] = useState(() => currentRoute());
   const [filterEntry, setFilterEntry] = useState(0);
   const params = routeParams(intent);
@@ -277,13 +281,12 @@ export default function App() {
   }, []);
 
   const reduceMotion = useReducedMotion();
+  const supportsViewTransition =
+    typeof document !== 'undefined' && typeof document.startViewTransition === 'function';
+  const useNativeViewTransition = supportsViewTransition && !reduceMotion;
 
   const runViewTransition = (updateFn) => {
-    if (
-      typeof document !== 'undefined' &&
-      typeof document.startViewTransition === 'function' &&
-      !reduceMotion
-    ) {
+    if (useNativeViewTransition) {
       document.startViewTransition(() => {
         flushSync(updateFn);
       });
@@ -441,6 +444,7 @@ export default function App() {
       case 'dashboard':
         return (
           <Dashboard
+            onSelectPaper={handleSelectPaper}
             user={user || undefined}
             onNavigate={handleNavigate}
             onOpenAuth={() => setIsAuthOpen(true)}
@@ -538,16 +542,17 @@ export default function App() {
     }
   };
 
-  const routeDuration = 0.22;
+  const skipMotionFade = reduceMotion || useNativeViewTransition;
+  const routeDuration = skipMotionFade ? 0 : 0.18;
 
   const pageVariants = {
-    initial: { opacity: reduceMotion ? 1 : 0 },
+    initial: { opacity: skipMotionFade ? 1 : 0 },
     animate: { opacity: 1 },
-    exit: { opacity: reduceMotion ? 1 : 0 }
+    exit: { opacity: skipMotionFade ? 1 : 0 }
   };
 
   const pageTransition = {
-    duration: reduceMotion ? 0 : routeDuration,
+    duration: routeDuration,
     ease: [0.4, 0, 0.2, 1]
   };
 
@@ -583,21 +588,27 @@ export default function App() {
         )}
 
         <main className="main-content" id="main-content" tabIndex={-1}>
-          <ErrorBoundary>
+          <ErrorBoundary onGoHome={() => handleNavigate('home')}>
             <Suspense fallback={<RouteLoadingFallback />}>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={activePath}
-                  initial="initial"
-                  animate="animate"
-                  exit="exit"
-                  variants={pageVariants}
-                  transition={pageTransition}
-                  className="main-motion-shell"
-                >
+              {skipMotionFade ? (
+                <div key={activePath} className="main-motion-shell">
                   {renderCurrentPage()}
-                </motion.div>
-              </AnimatePresence>
+                </div>
+              ) : (
+                <AnimatePresence mode="wait">
+                  <m.div
+                    key={activePath}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    variants={pageVariants}
+                    transition={pageTransition}
+                    className="main-motion-shell"
+                  >
+                    {renderCurrentPage()}
+                  </m.div>
+                </AnimatePresence>
+              )}
             </Suspense>
           </ErrorBoundary>
         </main>

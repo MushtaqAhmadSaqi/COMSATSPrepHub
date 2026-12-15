@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { m, AnimatePresence } from 'framer-motion';
 import { getAnalyticsConsent, setAnalyticsConsent, initConsentGatedAnalytics } from '../../utils/analytics';
 import AppIcon from '../ui/AppIcon';
 import './CookieNotice.css';
@@ -23,7 +23,7 @@ export default function CookieNotice({ onNavigate }) {
   return (
     <AnimatePresence>
       {consent === null && (
-        <motion.aside
+        <m.aside
           className="cookie-notice"
           role="dialog"
           aria-labelledby="cookie-notice-title"
@@ -31,7 +31,7 @@ export default function CookieNotice({ onNavigate }) {
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: 24 }}
-          transition={{ duration: 0.22 }}
+          transition={{ duration: 0.18 }}
         >
           <div className="cookie-notice__content">
             <AppIcon name="cookie" className="cookie-notice__icon" size={22} />
@@ -65,7 +65,7 @@ export default function CookieNotice({ onNavigate }) {
               Accept analytics
             </button>
           </div>
-        </motion.aside>
+        </m.aside>
       )}
     </AnimatePresence>
   );

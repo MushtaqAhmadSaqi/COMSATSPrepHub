@@ -100,6 +100,7 @@
   border: 1.5px solid var(--field-edge);
   background: var(--nav-glass-bg);
   backdrop-filter: var(--glass-filter);
+  -webkit-backdrop-filter: var(--glass-filter);
   box-shadow: var(--glass-highlight), var(--shadow-2);
   transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
 }
