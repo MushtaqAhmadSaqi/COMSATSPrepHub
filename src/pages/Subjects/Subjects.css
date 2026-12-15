@@ -7,7 +7,7 @@
   padding: var(--space-8) var(--space-6);
 }
 
-/* ─── Sticky Discovery Toolbar ──────────────────────────────────── */
+/* ─── Discovery Filter Toolbar ──────────────────────────────────── */
 .subjects-filter-panel {
   margin-bottom: var(--space-6);
   padding: var(--space-4);
@@ -15,18 +15,6 @@
   border-radius: var(--radius-lg);
   background: var(--surface);
   box-shadow: var(--shadow-1);
-}
-
-@media (min-width: 768px) {
-  .subjects-filter-panel {
-    position: sticky;
-    top: calc(var(--nav-height) + 0.5rem);
-    z-index: var(--z-sticky);
-    background: var(--nav-glass-bg);
-    backdrop-filter: var(--glass-filter);
-    -webkit-backdrop-filter: var(--glass-filter);
-    box-shadow: var(--glass-highlight), var(--shadow-2);
-  }
 }
 
 .subjects-toolbar-top {

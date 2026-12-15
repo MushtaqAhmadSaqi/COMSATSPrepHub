@@ -38,14 +38,7 @@
 
 @media (min-width: 768px) {
   .papers-container .papers-filter-shell {
-    position: sticky;
-    top: calc(var(--nav-height) + 0.5rem);
-    z-index: var(--z-sticky);
     padding: var(--space-4);
-    background: var(--nav-glass-bg);
-    backdrop-filter: var(--glass-filter);
-    -webkit-backdrop-filter: var(--glass-filter);
-    box-shadow: var(--glass-highlight), var(--shadow-2);
   }
 }
 
