@@ -17,6 +17,8 @@ async function getMermaid(isDark = false) {
     startOnLoad: false,
     theme: isDark ? 'dark' : 'neutral',
     securityLevel: 'strict',
+    // Use SVG text so diagram labels survive SVG-only sanitization.
+    htmlLabels: false,
     fontFamily: 'Inter, system-ui, sans-serif'
   });
   return instance;

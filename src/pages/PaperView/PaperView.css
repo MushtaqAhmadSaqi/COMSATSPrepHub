@@ -858,6 +858,14 @@
 /* Print Layout */
 @media print {
   .paperview-container {
+    --text: var(--print-ink);
+    --text-muted: var(--print-ink);
+    --text-subtle: var(--print-ink);
+    --brand-ink: var(--print-ink);
+    --accent-ink: var(--print-ink);
+    --surface: white;
+    --surface-2: white;
+    --border-strong: #767676;
     max-width: 100%;
     padding: 0;
   }

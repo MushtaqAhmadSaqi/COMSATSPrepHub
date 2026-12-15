@@ -365,6 +365,7 @@ export default function PaperView({
 
   useEffect(() => {
     const onKeyDown = (e) => {
+      if (e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return;
       if (e.key === 'Escape') {
         if (reportModalOpen) {
           setReportModalOpen(false);

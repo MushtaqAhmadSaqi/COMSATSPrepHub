@@ -1,3 +1,4 @@
+import { paperMatchesQuery } from '../../utils/paperSearch';
 import { routeParams, replaceRouteFilters } from '../../utils/routeState';
 import React, { useState, useEffect, useMemo } from 'react';
 import { motion } from 'framer-motion';
@@ -155,12 +156,10 @@ export default function SubjectPapers({
   }, [papers]);
 
   const filteredPapers = useMemo(() => {
-    const q = searchText.trim().toLowerCase();
     const list = papers.filter((paper) => {
       const term = String(paper.term || '').toLowerCase();
       const sem = String(paper.semester || '').toLowerCase();
       const yr = String(paper.year || '');
-      const title = String(paper.title || '').toLowerCase();
       const teacher = String(paper.instructorName || paper.teacher || '').toLowerCase();
 
       if (examFilter !== 'All' && !term.includes(examFilter.toLowerCase())) {
@@ -175,10 +174,7 @@ export default function SubjectPapers({
       if (teacherFilter !== 'All' && teacher !== teacherFilter.toLowerCase()) {
         return false;
       }
-      if (q && !title.includes(q) && !term.includes(q) && !sem.includes(q) && !teacher.includes(q) && !yr.includes(q)) {
-        return false;
-      }
-      return true;
+      return paperMatchesQuery(paper, searchText);
     });
 
     return list.sort((a, b) => {

@@ -1,3 +1,4 @@
+import { paperMatchesQuery } from '../src/utils/paperSearch.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
@@ -14,7 +15,7 @@ import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../src/utils/quiz
 import { getPaperKey, hasPaperIdentity } from '../src/utils/paperSelection.js';
 import { resolveSubjectFromRoute, getRouteSubjectCode, isPasswordRecoveryUrl } from '../src/utils/routeState.js';
 import { buildHomeSearchSuggestions, buildContinueStudyingItems, buildHomeStatistics, buildDepartmentSummaries } from '../src/utils/homeWorkspace.js';
-import { resolveQuizSource, buildQuizAnalytics } from '../src/utils/quizProvenance.js';
+import { resolveQuizSource, buildQuizAnalytics, getMissedQuizTopics } from '../src/utils/quizProvenance.js';
 import {
   DEPARTMENT_ICONS,
   getDepartmentIcon,
@@ -728,7 +729,7 @@ await runTest('Flashcards: Space flips and 1/2/3 rate without hijacking typing',
   let flipped = false;
   let rating = null;
   const context = {
-    document: { activeElement: { closest: () => null } },
+    document: { activeElement: { closest: () => null }, querySelector: () => null },
     flipped: true,
     setFlipped: (updater) => { flipped = updater(flipped); },
     handleFlashcardRating: (value) => { rating = value; }
@@ -866,7 +867,7 @@ await runTest('Quiz: Arrow keys navigate but never fire while typing', () => {
   let prev = 0;
   let prevented = 0;
   const context = {
-    document: { activeElement: { closest: () => null } },
+    document: { activeElement: { closest: () => null }, querySelector: () => null },
     questions: [{ options: ['A', 'B', 'C', 'D'] }, { options: ['A', 'B', 'C', 'D'] }],
     currentIdx: 1,
     revealed: true,
@@ -1178,7 +1179,7 @@ await runTest('UI: quiz shortcuts preserve native controls and browser shortcuts
     let selected = null;
     let prevented = 0;
     const context = {
-      document: { activeElement: { closest: () => null } },
+      document: { activeElement: { closest: () => null }, querySelector: () => null },
       questions: [{ options: ['A', 'B', 'C', 'D'] }],
       currentIdx: 0,
       revealed: true,
@@ -1198,7 +1199,7 @@ await runTest('UI: quiz shortcuts preserve native controls and browser shortcuts
     assert.equal(selected, null);
     assert.equal(prevented, 0);
     context.document.activeElement.closest = () => null;
-    for (const flag of ['defaultPrevented', 'repeat', 'ctrlKey', 'metaKey', 'altKey', 'shiftKey']) {
+    for (const flag of ['defaultPrevented', 'isComposing', 'repeat', 'ctrlKey', 'metaKey', 'altKey', 'shiftKey']) {
       handler(event('Enter', { [flag]: true }));
       handler(event('1', { [flag]: true }));
     }
@@ -1208,6 +1209,12 @@ await runTest('UI: quiz shortcuts preserve native controls and browser shortcuts
     handler(event('Enter'));
     assert.equal(next, 0);
     context.document.activeElement.isContentEditable = false;
+    context.document.querySelector = () => ({ open: true });
+    handler(event('Enter'));
+    handler(event('1'));
+    assert.equal(next, 0, 'An open dialog must suppress quiz shortcuts even before focus moves');
+    assert.equal(selected, null);
+    context.document.querySelector = () => null;
     handler(event('Enter'));
     assert.equal(next, 1, 'Unmodified Enter on the page must still advance');
     context.revealed = false;
@@ -1427,14 +1434,14 @@ await runTest('UI: contact submission prevents duplicate pending requests and pe
 await runTest('UI: paper search matches the advertised year field', () => {
   const source = readFileSync(new URL('../src/pages/SubjectPapers/SubjectPapers.jsx', import.meta.url), 'utf8');
   const predicate = source.match(/papers\.filter\((\(paper\) => \{[\s\S]*?\n    \})\);/)[1];
-  const context = { q: '2024', examFilter: 'All', semesterFilter: 'All', yearFilter: 'All', teacherFilter: 'All' };
+  const context = { paperMatchesQuery, searchText: '2024', examFilter: 'All', semesterFilter: 'All', yearFilter: 'All', teacherFilter: 'All' };
   const matches = runInNewContext(`(${predicate})`, context);
   const paper = { year: 2024, title: 'Exam', term: 'Terminal', semester: 'Fall' };
   assert.equal(matches(paper), true);
   assert.equal(matches({ ...paper, year: 2023 }), false);
-  context.q = 'terminal';
+  context.searchText = 'terminal';
   assert.equal(matches(paper), true);
-  context.q = '';
+  context.searchText = '';
   context.yearFilter = '2023';
   assert.equal(matches(paper), false);
 });
@@ -1700,6 +1707,14 @@ await runTest('Home workspace: unified search reuses fuzzy ranking and distingui
   assert.ok(depts.some((d) => d.department === 'CS & IT' && d.courseCount > 0 && d.sampleCodes.includes('CSC101')));
 });
 
+await runTest('Paper search: mixed course and metadata queries require every term', () => {
+  const paper = { subjectCode: 'CSC211', year: 2025, term: 'Midterm', instructorName: 'Dr Ali', semester: 'Fall' };
+  assert.ok(paperMatchesQuery(paper, 'csc 211 fall 2025 Ali'));
+  assert.ok(paperMatchesQuery(paper, 'CSC-211 Midterm'));
+  assert.ok(!paperMatchesQuery(paper, 'CSC211 2024'));
+  assert.ok(!paperMatchesQuery(paper, 'CSC211 Spring'));
+});
+
 await runTest('Paper explorer: department icons, levels, catalog filtering, and reader prefs', () => {
   installMemoryStorage();
   assert.equal(getDepartmentIcon('CS & IT'), DEPARTMENT_ICONS['CS & IT']);
@@ -1744,6 +1759,9 @@ await runTest('Quiz provenance & analytics: derives honest source metadata and v
   assert.equal(noTopics.flagged, 1);
   assert.equal(noTopics.accuracyPct, 33);
   assert.equal(noTopics.completionPct, 67);
+  assert.deepEqual(getMissedQuizTopics([
+    { topic: 'Sorting' }, { category: 'Sorting' }, { question: 'Untagged prompt' }, { clo: 'Trees' }
+  ], { 3: { isCorrect: true } }), ['Sorting']);
   assert.deepEqual(noTopics.topicBreakdown, [], 'Never fabricate topic analytics without metadata');
 
   const tagged = buildQuizAnalytics(

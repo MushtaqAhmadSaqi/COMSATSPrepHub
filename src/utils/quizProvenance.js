@@ -29,6 +29,22 @@ export function resolveQuizSource(questions) {
   };
 }
 
+function getQuestionTopic(question) {
+  for (const value of [question?.topic, question?.category, question?.clo]) {
+    if (typeof value === 'string' && value.trim()) return value.trim();
+  }
+  return '';
+}
+
+export function getMissedQuizTopics(questions, answers) {
+  const topics = new Set();
+  questions.forEach((question, index) => {
+    const topic = getQuestionTopic(question);
+    if (topic && !answers?.[index]?.isCorrect) topics.add(topic);
+  });
+  return [...topics];
+}
+
 /**
  * Computes verified score, completion, accuracy, flag counts, and genuine
  * topic breakdown (empty unless questions carry real topic/category/CLO tags).
@@ -55,7 +71,7 @@ export function buildQuizAnalytics(questions, userAnswers = {}, markedForReview 
     }
 
     const q = list[idx];
-    const topicLabel = String(q?.topic || q?.category || q?.clo || '').trim();
+    const topicLabel = getQuestionTopic(q);
     if (topicLabel) {
       const current = topicBuckets.get(topicLabel) || { topic: topicLabel, total: 0, correct: 0 };
       current.total += 1;

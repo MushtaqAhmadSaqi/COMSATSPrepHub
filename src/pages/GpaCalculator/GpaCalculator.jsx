@@ -1,4 +1,4 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import {
   COURSE_CREDIT_MIN,
   COURSE_CREDIT_MAX,
@@ -8,6 +8,8 @@ import {
   calcSessionalCourseResult,
   calculateRequiredSgpa,
   calculateNtsAggregate,
+  calculateSemesterGpa,
+  summarizeSavedSemesters,
 } from '../../services/gpaEngine';
 import { getSemesterGpaHistory, saveSemesterGpaEntry } from '../../utils/studyTracker';
 import { authHelper } from '../../services/supabase';
@@ -15,7 +17,6 @@ import { useToast } from '../../utils/toast';
 import AppIcon from '../../components/ui/AppIcon';
 import './GpaCalculator.css';
 
-const GRADE_BY_LETTER = new Map(GRADING_SCALE.map((item) => [item.letter, item]));
 const RETAKE_GRADES = GRADING_SCALE.slice(5);
 
 const WORKSPACE_TABS = [
@@ -90,6 +91,12 @@ export function GpaCalculator() {
   const [semesterHistory, setSemesterHistory] = useState(() => getSemesterGpaHistory());
   const [semesterLabel, setSemesterLabel] = useState('Current Sem');
 
+  useEffect(() => {
+    const refresh = () => setSemesterHistory(getSemesterGpaHistory());
+    window.addEventListener('pph:workspace-owner-changed', refresh);
+    return () => window.removeEventListener('pph:workspace-owner-changed', refresh);
+  }, []);
+
   const [sessionalInputs, setSessionalInputs] = useState({
     quizObtained: '12',
     quizTotal: '15',
@@ -123,62 +130,13 @@ export function GpaCalculator() {
     )
   );
 
-  // Single-pass course evaluation and aggregation
-  let completedCount = 0;
-  let hasInvalidCredits = false;
-  let totalCredits = 0;
-  let totalQualityPoints = 0;
-  let retakeCredits = 0;
-  let retakeOldQualityPoints = 0;
-
-  const evaluatedCourses = courses.map((course) => {
-    const parsedCredits = parseNumber(course.credits);
-    const gradeInfo = GRADE_BY_LETTER.get(course.grade);
-    const oldGradeInfo = GRADE_BY_LETTER.get(course.oldGrade);
-    const validCredits = isValidCourseCredits(parsedCredits);
-    const complete = validCredits && Boolean(gradeInfo);
-
-    if (!validCredits) hasInvalidCredits = true;
-
-    if (complete) {
-      completedCount += 1;
-      totalCredits += parsedCredits;
-      totalQualityPoints += parsedCredits * gradeInfo.point;
-      if (course.isRetake) {
-        retakeCredits += parsedCredits;
-        retakeOldQualityPoints += parsedCredits * (oldGradeInfo?.point ?? 0);
-      }
-    }
-
-    return { ...course, parsedCredits, gradeInfo, oldGradeInfo, validCredits, complete };
-  });
-
-  const ready = courses.length > 0 && completedCount === courses.length;
-  const sgpa = ready ? totalQualityPoints / totalCredits : null;
-
   const previousGpa = parseNumber(prevCgpa);
   const previousCreditCount = parseNumber(prevCredits);
-
-  const validPreviousGpa = previousGpa !== null && previousGpa >= 0 && previousGpa <= 4;
-  const validPreviousCredits =
-    previousCreditCount !== null && Number.isInteger(previousCreditCount) && previousCreditCount > 0;
-  const historyReady = validPreviousGpa && validPreviousCredits;
-
-  const netCombinedCredits = historyReady
-    ? Math.max(1, previousCreditCount + totalCredits - retakeCredits)
-    : 0;
-
-  const cgpa =
-    includeHistory && ready && historyReady
-      ? Math.min(
-          4.0,
-          Math.max(
-            0,
-            (previousGpa * previousCreditCount - retakeOldQualityPoints + totalQualityPoints) /
-              netCombinedCredits
-          )
-        )
-      : null;
+  const {
+    evaluatedCourses, ready, completedCount, hasInvalidCredits, totalCredits,
+    totalQualityPoints, retakeCredits, sgpa, validPreviousGpa, validPreviousCredits,
+    netCombinedCredits, cgpa
+  } = calculateSemesterGpa(courses, { previousGpa, previousCreditCount, includeHistory });
 
   const parsedTarget = parseNumber(targetCgpa);
   const parsedUpcomingCr = parseNumber(upcomingCredits);
@@ -292,29 +250,15 @@ export function GpaCalculator() {
     toast.success('Semester SGPA saved to your history chart.');
   }
 
-  const savedHistoryStats = semesterHistory.reduce(
-    (acc, entry) => {
-      const cr = Number(entry?.credits) || 0;
-      const s = Number(entry?.sgpa);
-      if (cr > 0 && Number.isFinite(s)) {
-        acc.credits += cr;
-        acc.qualityPoints += cr * s;
-        acc.validSemesters += 1;
-      }
-      return acc;
-    },
-    { credits: 0, qualityPoints: 0, validSemesters: 0 }
-  );
-
-  const savedHistoryCgpa =
-    savedHistoryStats.credits > 0 ? savedHistoryStats.qualityPoints / savedHistoryStats.credits : null;
+  const { semesters: validSemestersHistory, credits: savedCredits, cgpa: savedHistoryCgpa } =
+    summarizeSavedSemesters(semesterHistory);
 
   function handleUseHistoryInCgpa() {
-    if (savedHistoryCgpa === null || savedHistoryStats.credits <= 0) return;
+    if (savedHistoryCgpa === null) return;
     setIncludeHistory(true);
     setPrevCgpa(savedHistoryCgpa.toFixed(2));
-    setPrevCredits(String(savedHistoryStats.credits));
-    toast.success(`Loaded ${savedHistoryStats.credits} saved credits (${savedHistoryCgpa.toFixed(2)} CGPA).`);
+    setPrevCredits(String(savedCredits));
+    toast.success(`Loaded ${savedCredits} saved credits (${savedHistoryCgpa.toFixed(2)} CGPA).`);
   }
 
   function sumMarkEntries(entries) {
@@ -1139,7 +1083,7 @@ export function GpaCalculator() {
                   ) : null}
                 </div>
 
-                {semesterHistory.length === 0 ? (
+                {validSemestersHistory.length === 0 ? (
                   <p className="grade-workspace__muted-note">
                     No saved semesters yet. Complete your courses above and save your SGPA to start your trend.
                   </p>
@@ -1147,7 +1091,7 @@ export function GpaCalculator() {
                   <>
                     <div className="grade-workspace__history-summary tabular-nums">
                       <span>
-                        {semesterHistory.length} {semesterHistory.length === 1 ? 'semester' : 'semesters'} · {savedHistoryStats.credits} cr · {savedHistoryCgpa !== null ? `${savedHistoryCgpa.toFixed(2)} avg CGPA` : '—'}
+                        {validSemestersHistory.length} {validSemestersHistory.length === 1 ? 'semester' : 'semesters'} · {savedCredits} cr · {savedHistoryCgpa !== null ? `${savedHistoryCgpa.toFixed(2)} weighted CGPA` : '—'}
                       </span>
                       {savedHistoryCgpa !== null ? (
                         <button
@@ -1170,12 +1114,12 @@ export function GpaCalculator() {
                         <div
                           className="grade-workspace__chart-bars"
                           style={{
-                            gridTemplateColumns: `repeat(${semesterHistory.length}, minmax(3.25rem, 1fr))`,
+                            gridTemplateColumns: `repeat(${validSemestersHistory.length}, minmax(3.25rem, 1fr))`,
                           }}
                         >
-                          {semesterHistory.map((item) => {
-                            const numericSgpa = Number(item.sgpa) || 0;
-                            const heightPct = Math.max(8, Math.min(100, (numericSgpa / 4) * 100));
+                          {validSemestersHistory.map((item) => {
+                            const numericSgpa = item.sgpa;
+                            const heightPct = (numericSgpa / 4) * 100;
                             return (
                               <div
                                 key={item.id}

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { generateQuizWithGemini, AiQuizRequestError } from '../../services/aiQuizService';
 import { recordAiQuizGeneration, recordQuizAttempt, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard } from '../../utils/studyTracker';
 import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../../utils/quizSession';
-import { resolveQuizSource, buildQuizAnalytics } from '../../utils/quizProvenance';
+import { resolveQuizSource, buildQuizAnalytics, getMissedQuizTopics } from '../../utils/quizProvenance';
 import { fireConfetti } from '../../utils/confetti';
 import { useToast } from '../../utils/toast';
 import AppIcon from '../../components/ui/AppIcon';
@@ -49,6 +49,7 @@ export default function TakeAiQuiz({
   const prevStreakRef = useRef(0);
   const startedAtRef = useRef(null);
   const abortRef = useRef(null);
+  const finishedRef = useRef(false);
   const score = scoreAnswers(userAnswers);
   const sourceMeta = useMemo(() => resolveQuizSource(questions), [questions]);
 
@@ -79,6 +80,7 @@ export default function TakeAiQuiz({
       setMarkedForReview({});
       setElapsedSec(null);
       prevStreakRef.current = 0;
+      finishedRef.current = false;
 
       try {
         const generated = await generateQuizWithGemini({
@@ -133,6 +135,7 @@ export default function TakeAiQuiz({
   ]);
 
   const startSessionWithQuestions = (questionList) => {
+    finishedRef.current = false;
     setQuestions(questionList);
     setCurrentIdx(0);
     setSelectedOption(null);
@@ -188,17 +191,18 @@ export default function TakeAiQuiz({
 
   const handleNextQuestion = () => {
     if (currentIdx + 1 >= questions.length) {
+      if (finishedRef.current || questions.length === 0) return;
+      finishedRef.current = true;
       const elapsed = Math.max(0, Math.round((Date.now() - (startedAtRef.current || Date.now())) / 1000));
       setElapsedSec(elapsed);
       const pct = Math.round((score / questions.length) * 100);
-      const wrongQuestions = questions.filter((_, idx) => !userAnswers[idx]?.isCorrect);
       recordQuizAttempt({
         subject: quizParams.topic || 'AI Practice Quiz',
         subjectCode: quizParams.subjectCode || '',
         score,
         totalQuestions: questions.length,
         difficulty: quizParams.difficulty || 'Medium',
-        wrongTopics: wrongQuestions.map((wq) => wq.question.slice(0, 70))
+        wrongTopics: getMissedQuizTopics(questions, userAnswers)
       });
       if (pct >= 70) {
         fireConfetti({ count: 100, spread: 80, originY: 0.5 });
@@ -255,7 +259,8 @@ export default function TakeAiQuiz({
     if (loading || errorInfo || isFinished || questions.length === 0) return;
 
     const handleKeyDown = (e) => {
-      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (e.defaultPrevented || e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
       const activeElement = document.activeElement;
       if (activeElement?.isContentEditable || activeElement?.closest('button, a[href], input, textarea, select, [role="button"], [role="dialog"]')) return;
 
@@ -483,6 +488,20 @@ export default function TakeAiQuiz({
               </div>
             )}
           </div>
+
+          {analytics.topicBreakdown.length > 0 && (
+            <section className="quiz-topic-breakdown" aria-label="Topic performance breakdown">
+              <h3>Topic Accuracy</h3>
+              <ul className="quiz-topic-breakdown-list">
+                {analytics.topicBreakdown.map((t) => (
+                  <li key={t.topic} className="quiz-topic-breakdown-row">
+                    <span>{t.topic}</span>
+                    <span className="tabular-nums">{t.correct}/{t.total} ({t.accuracyPct}%)</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
 
           <section className="quiz-revision-review" aria-label="Answer review and Revision Deck">
             <div className="quiz-review-header">

@@ -15,13 +15,17 @@ export function normalizeCourseCode(value) {
 export function paperMatchesQuery(paper, query) {
   const raw = String(query || '').trim().toLowerCase();
   if (!raw) return true;
-  const normalized = normalizeCourseCode(raw);
   const code = normalizeCourseCode(paper.subjectCode);
-  if (normalized && code && (code.includes(normalized) || normalized.includes(code))) return true;
-  const haystack = [paper.title, paper.subjectName, paper.term, paper.semester, paper.instructorName]
-    .map((value) => String(value || '').toLowerCase())
-    .join(' ');
-  return haystack.includes(raw);
+  const haystack = [
+    paper.title, paper.subjectName, paper.term, paper.semester, paper.year,
+    paper.instructorName || paper.teacher, getPaperDepartment(paper)
+  ].map(value => String(value ?? '').toLowerCase()).join(' ');
+  const tokens = raw.replace(/\b([a-z]{2,})[ _-]+(\d{3})\b/g, '$1$2').split(/\s+/);
+  return tokens.every(token => {
+    const normalized = normalizeCourseCode(token);
+    const codeMatch = /[a-z]/.test(normalized) && code.includes(normalized);
+    return codeMatch || haystack.includes(token);
+  });
 }
 
 export function getPaperDepartment(paper) {

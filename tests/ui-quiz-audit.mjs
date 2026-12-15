@@ -251,4 +251,15 @@ export async function auditQuiz({ send, check, navigate, evaluate, wait, key, sc
     await wait("getComputedStyle(document.querySelector('.take-ai-container')).opacity === '1'");
     await screenshot('take-ai-quiz-review-dark-1280-after');
   });
+  await check('AI quiz setup survives a same-tab reload and restores the curated entry', async () => {
+    const readSetup = "JSON.parse(sessionStorage.getItem('pph_aiQuizParams'))";
+    const setup = await evaluate(readSetup);
+    assert.equal(setup.topic, 'Data Structures & Algorithms');
+    assert.equal(setup.numQuestions, 5);
+    await send('Page.reload');
+    await wait("document.querySelector('.take-ai-container .quiz-question') && document.querySelector('.ai-quiz-topic-badge').textContent.includes('Curated Bank')");
+    assert.deepEqual(await evaluate(readSetup), setup);
+    assert.equal(await evaluate("document.querySelectorAll('.ai-quiz-nav-pill').length"), 5);
+  });
+
 }

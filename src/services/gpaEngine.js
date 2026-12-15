@@ -71,6 +71,91 @@ export function isValidCourseCredits(credits) {
   );
 }
 
+const GRADE_BY_LETTER = new Map(GRADING_SCALE.map(grade => [grade.letter, grade]));
+
+function parseGpaInput(value) {
+  if (value == null || (typeof value === 'string' && !value.trim())) return null;
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const number = Number(value);
+  return Number.isFinite(number) ? number : null;
+}
+
+export function calculateSemesterGpa(courses, { previousGpa = null, previousCreditCount = null, includeHistory = false } = {}) {
+  // Single-pass course evaluation and aggregation
+  let completedCount = 0;
+  let hasInvalidCredits = false;
+  let totalCredits = 0;
+  let totalQualityPoints = 0;
+  let retakeCredits = 0;
+  let retakeOldQualityPoints = 0;
+
+  const evaluatedCourses = courses.map((course) => {
+    const parsedCredits = parseGpaInput(course.credits);
+    const gradeInfo = GRADE_BY_LETTER.get(course.grade);
+    const oldGradeInfo = GRADE_BY_LETTER.get(course.oldGrade);
+    const validCredits = isValidCourseCredits(parsedCredits);
+    const complete = validCredits && Boolean(gradeInfo);
+
+    if (!validCredits) hasInvalidCredits = true;
+
+    if (complete) {
+      completedCount += 1;
+      totalCredits += parsedCredits;
+      totalQualityPoints += parsedCredits * gradeInfo.point;
+      if (course.isRetake) {
+        retakeCredits += parsedCredits;
+        retakeOldQualityPoints += parsedCredits * (oldGradeInfo?.point ?? 0);
+      }
+    }
+
+    return { ...course, parsedCredits, gradeInfo, oldGradeInfo, validCredits, complete };
+  });
+
+  const ready = courses.length > 0 && completedCount === courses.length;
+  const sgpa = ready ? totalQualityPoints / totalCredits : null;
+
+  const validPreviousGpa = previousGpa !== null && previousGpa >= 0 && previousGpa <= 4;
+  const validPreviousCredits =
+    previousCreditCount !== null && Number.isInteger(previousCreditCount) && previousCreditCount > 0;
+  const historyReady = validPreviousGpa && validPreviousCredits;
+
+  const netCombinedCredits = historyReady
+    ? Math.max(1, previousCreditCount + totalCredits - retakeCredits)
+    : 0;
+
+  const cgpa =
+    includeHistory && ready && historyReady
+      ? Math.min(
+          4.0,
+          Math.max(
+            0,
+            (previousGpa * previousCreditCount - retakeOldQualityPoints + totalQualityPoints) /
+              netCombinedCredits
+          )
+        )
+      : null;
+
+  return {
+    evaluatedCourses, ready, completedCount, hasInvalidCredits, totalCredits, totalQualityPoints,
+    retakeCredits, sgpa, cgpa, validPreviousGpa, validPreviousCredits, netCombinedCredits
+  };
+}
+
+export function summarizeSavedSemesters(entries) {
+  const semesters = [];
+  let credits = 0;
+  let qualityPoints = 0;
+  for (const entry of entries) {
+    const sgpa = parseGpaInput(entry?.sgpa);
+    const creditHours = parseGpaInput(entry?.credits);
+    if (sgpa === null || sgpa < 0 || sgpa > 4 || !Number.isSafeInteger(creditHours) || creditHours <= 0) continue;
+    semesters.push({ ...entry, sgpa, credits: creditHours });
+    credits += creditHours;
+    qualityPoints += creditHours * sgpa;
+  }
+  return { semesters, credits, cgpa: credits > 0 ? qualityPoints / credits : null };
+}
+
 function toNum(value, fallback = 0) {
   if (value === '' || value == null) return fallback;
   const num = Number(value);

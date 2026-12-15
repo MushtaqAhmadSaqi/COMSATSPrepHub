@@ -4,7 +4,7 @@ import { fetchSubjectsFromSupabase } from '../../services/papersService';
 import { generateQuizWithGemini } from '../../services/aiQuizService';
 import { recordQuizAttempt, getStudentPrefs, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard } from '../../utils/studyTracker';
 import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../../utils/quizSession';
-import { resolveQuizSource, buildQuizAnalytics } from '../../utils/quizProvenance';
+import { resolveQuizSource, buildQuizAnalytics, getMissedQuizTopics } from '../../utils/quizProvenance';
 import { getDepartmentIcon } from '../../utils/paperExplorer';
 import { fireConfetti } from '../../utils/confetti';
 import { useToast } from '../../utils/toast';
@@ -223,6 +223,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
         startQuizWithQuestions(generatedQuestions);
       }
     } catch (err) {
+      if (controller.signal.aborted) return;
       if (err?.name === 'AbortError') {
         setStep('configure');
         return;
@@ -261,7 +262,6 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
     finishedRef.current = true;
     setElapsedSec(Math.max(0, Math.round((Date.now() - (startedAtRef.current || Date.now())) / 1000)));
 
-    const wrongQuestions = questions.filter((_, idx) => !userAnswers[idx]?.isCorrect);
     const pct = Math.round((score / questions.length) * 100);
     recordQuizAttempt({
       subject: selectedSubject?.name || 'Practice Quiz',
@@ -269,7 +269,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
       score,
       totalQuestions: questions.length,
       difficulty,
-      wrongTopics: wrongQuestions.map((wq) => wq.question.slice(0, 70))
+      wrongTopics: getMissedQuizTopics(questions, userAnswers)
     });
     if (pct >= 70) {
       fireConfetti({ count: 100, spread: 80, originY: 0.5 });
@@ -393,7 +393,8 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
     if (step !== 'playing' || questions.length === 0) return;
 
     const handleKeyDown = (e) => {
-      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (e.defaultPrevented || e.isComposing || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
+      if (document.querySelector('dialog[open], [role="dialog"][aria-modal="true"]')) return;
       const activeElement = document.activeElement;
       if (activeElement?.isContentEditable || activeElement?.closest('button, a[href], input, textarea, select, [role="button"], [role="dialog"]')) return;
 

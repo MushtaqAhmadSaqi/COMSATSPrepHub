@@ -30,9 +30,9 @@
 }
 
 .math-display-container .katex-display {
+  width: max-content;
+  min-width: 100%;
   margin: 0.25rem 0;
-  overflow-x: auto;
-  overflow-y: hidden;
   padding: 0.25rem 0;
 }
 
@@ -604,6 +604,25 @@ html.dark .math-note-callout {
     break-inside: avoid;
     page-break-inside: avoid;
     overflow: visible;
+  }
+
+  .math-text-container {
+    overflow: visible;
+  }
+
+  .math-text-container .math-table {
+    min-width: 0;
+    table-layout: fixed;
+  }
+
+  .math-text-container .math-table :is(th, td) {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .code-block-card pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .btn-copy-code {

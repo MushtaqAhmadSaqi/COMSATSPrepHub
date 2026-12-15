@@ -49,7 +49,7 @@ export async function auditPapers({ send, check, navigate, evaluate, wait, key, 
   const routes = ['subjects', 'subject-papers', 'paper-view'];
   const widths = [360, 390, 768, 1280, 1536];
 
-  for (const theme of ['light', 'dark']) {
+  for (const theme of process.env.UI_AUDIT_TARGET === 'reader' ? [] : ['light', 'dark']) {
     await setTheme(theme);
     for (const width of widths) {
       await setViewport(width);
@@ -183,50 +183,90 @@ export async function auditPapers({ send, check, navigate, evaluate, wait, key, 
     await wait("!document.documentElement.dataset.readerFocus");
   });
 
-  await check('PaperView wide math container scrolls locally without document overflow', async () => {
-    await evaluate(`(() => {
-      window.__origSelectedPaper = sessionStorage.getItem('pph_selectedPaper');
-      sessionStorage.setItem('pph_selectedPaper', JSON.stringify({
-        id: 'wide-math-audit-paper',
-        title: 'Linear Algebra Wide Matrix Probe',
-        subjectName: 'Linear Algebra',
-        subjectCode: 'MTH231',
-        department: 'Math',
-        term: 'Midterm',
-        semester: 'Fall',
-        year: 2025,
-        totalMarks: 20,
-        isSample: true,
-        questions: [{
-          id: 'wide-math-1',
-          question_number: 1,
-          marks: 20,
-          question_text: '$$\\\\begin{pmatrix} a_{11} & a_{12} & a_{13} & a_{14} & a_{15} \\\\\\\\ b_{21} & b_{22} & b_{23} & b_{24} & b_{25} \\\\end{pmatrix} = \\\\int_0^{\\\\infty} \\\\frac{x^{n-1} e^{-x}}{\\\\Gamma(n)} \\\\, dx + \\\\sum_{k=1}^{m} \\\\frac{1}{k^2}$$'
-        }]
-      }));
-    })()`);
+  await check('Reader restores saved bookmark and notes after reload', async () => {
+    await evaluate(`document.querySelector('[aria-label="Bookmark this paper"]').click()`);
+    await evaluate(`document.querySelector('[aria-label="Toggle personal study notes"]').click()`);
+    await evaluate("document.querySelector('.paperview-notes-textarea').focus()");
+    await send('Input.insertText', { text: 'Review the boundary cases.' });
+    await evaluate("document.querySelector('.paperview-btn-save-note').click()");
     await send('Page.reload');
-    await wait("document.querySelector('.math-display-container')");
-    const math = await evaluate(`(() => {
-      const el = document.querySelector('.math-display-container');
-      return {
-        tabIndex: el.getAttribute('tabindex'),
-        overflowX: getComputedStyle(el).overflowX,
-        docScrollWidth: document.documentElement.scrollWidth,
-        viewportWidth: document.documentElement.clientWidth
-      };
-    })()`);
-    assert.equal(math.tabIndex, '0');
-    assert.equal(math.overflowX, 'auto');
-    assert.ok(math.docScrollWidth <= math.viewportWidth);
-    await evaluate(`(() => {
-      if (window.__origSelectedPaper) {
-        sessionStorage.setItem('pph_selectedPaper', window.__origSelectedPaper);
+    await wait(`document.querySelector('[aria-label="Remove paper bookmark"]')`);
+    await evaluate(`document.querySelector('[aria-label="Toggle personal study notes"]').click()`);
+    await wait(`document.querySelector('.paperview-notes-textarea').value === 'Review the boundary cases.'`);
+  });
+
+  await check('Reader contains genuinely wide rendered math, diagrams, code and tables at 360 px', async () => {
+    const originalPaper = await evaluate("sessionStorage.getItem('pph_selectedPaper')");
+    const matrixRow = Array.from({ length: 8 }, (_, i) => 'a_{' + (i + 10) + '}^{2025}').join(' & ');
+    const fixture = {
+      id: 'wide-math-audit-paper',
+      title: 'Reader rendering fixture',
+      subjectCode: 'MTH231',
+      term: 'Sample',
+      isSample: true,
+      questions: [{
+        id: 'fixture-question',
+        question_number: 1,
+        question_text: [
+          'توانائی کا فارمولا $E = mc^2$ ہے۔ Use the equation and the listed data to explain the result.',
+          '',
+          '$$' + String.raw`\begin{pmatrix}` + matrixRow + String.raw`\\ ` + matrixRow +
+            String.raw`\end{pmatrix} + \int_0^1 \frac{x^2}{1+x} dx` + '$$',
+          '',
+          '| Column one | Column two | Column three | Column four | Column five |',
+          '| --- | --- | --- | --- | --- |',
+          '| Alpha | Beta | Gamma | Delta | Epsilon |',
+          '',
+          '```mermaid', 'graph TD', 'A[Input] --> B[Result]', '```',
+          '',
+          '```text', 'long_identifier_'.repeat(16), '```'
+        ].join('\n')
+      }]
+    };
+    try {
+      await setViewport(360);
+      await evaluate(`sessionStorage.setItem('pph_selectedPaper', ${JSON.stringify(JSON.stringify(fixture))})`);
+      await send('Page.reload');
+      await wait("document.querySelector('.paperview-title')?.textContent.includes('Reader rendering fixture')");
+      try {
+        await wait("document.querySelector('.math-display-container .katex') && document.querySelector('.mermaid-svg-container svg')");
+      } catch (error) {
+        const rendered = await evaluate(`({
+          formula: document.querySelector('.math-fallback-text')?.textContent,
+          diagramSource: document.querySelector('.diagram-code')?.textContent,
+          katex: document.querySelectorAll('.katex').length,
+          diagramSvg: Boolean(document.querySelector('.mermaid-svg-container svg'))
+        })`);
+        throw new Error(error.message + ' ' + JSON.stringify(rendered));
       }
-      delete window.__origSelectedPaper;
-    })()`);
-    await send('Page.reload');
-    await wait("document.querySelector('.paperview-question-card')");
+      const rendered = await evaluate(`(() => {
+        const equation = document.querySelector('.math-display-container');
+        equation.focus();
+        equation.scrollLeft = equation.scrollWidth;
+        return {
+          mathFocused: document.activeElement === equation,
+          canScroll: equation.scrollLeft > 0,
+          hasDiagramLabels: ['Input', 'Result'].every(label =>
+            Array.from(document.querySelectorAll('.mermaid-svg-container svg text')).some(node => node.textContent.trim() === label)
+          ),
+          hasTable: Boolean(document.querySelector('.math-table td')),
+          hasCode: Boolean(document.querySelector('.code-block-card pre')),
+          hasUrdu: document.querySelector('.paperview-question-content').textContent.includes('توانائی'),
+          fallback: Boolean(document.querySelector('.math-render-fallback')),
+          docFits: document.documentElement.scrollWidth <= document.documentElement.clientWidth
+        };
+      })()`);
+      assert.deepEqual(rendered, {
+        mathFocused: true, canScroll: true, hasDiagramLabels: true, hasTable: true, hasCode: true,
+        hasUrdu: true, fallback: false, docFits: true
+      });
+      await screenshot('paper-view-math-dark-360-after');
+    } finally {
+      await evaluate(`sessionStorage.setItem('pph_selectedPaper', ${JSON.stringify(originalPaper)})`);
+      await setViewport(1280);
+      await send('Page.reload');
+      await wait("document.querySelector('.paperview-question-card')");
+    }
   });
 
   await check('PaperView print media hides chrome and toolbars', async () => {
@@ -234,9 +274,10 @@ export async function auditPapers({ send, check, navigate, evaluate, wait, key, 
     const hidden = await evaluate(`(() => ({
       header: getComputedStyle(document.querySelector('.header-sticky')).display,
       footer: getComputedStyle(document.querySelector('.app-footer')).display,
-      actions: getComputedStyle(document.querySelector('.paperview-top-actions')).display
+      actions: getComputedStyle(document.querySelector('.paperview-top-actions')).display,
+      questionInk: getComputedStyle(document.querySelector('.paperview-question-content .math-text-container')).color
     }))()`);
-    assert.deepEqual(hidden, { header: 'none', footer: 'none', actions: 'none' });
+    assert.deepEqual(hidden, { header: 'none', footer: 'none', actions: 'none', questionInk: 'rgb(0, 0, 0)' });
     await send('Emulation.setEmulatedMedia', { media: 'screen' });
   });
 }

@@ -69,6 +69,16 @@
   - `UI_AUDIT_COMPARE=1`: 70/70 checks passed.
 - **Mocked / unexecuted live workflows**: Live authenticated/paid Gemini API generation and live server-side Supabase quota consumption (`401`/`429` in production) were not exercised against live credentials to avoid spending live API quota; they were verified using deterministic mocked HTTP fixtures (`200`, `401`, `429`, `503`, malformed JSON, and `AbortError`) in `tests/ui-quiz.test.jsx` alongside server security suites in `tests/security/aiQuizService.security.test.js`.
 
+### Current checkout verification · 15 December 2026
+
+Phase 6's quiz redesign was implemented in `3653dc1`. This pass updated `Quiz.jsx`, `TakeAiQuiz.jsx` and `quizProvenance.js`. Both players ignore shortcuts during text composition or while a modal is open. Quiz generation ignores a cancelled request's late failure, and AI completion writes one attempt per run. Review and new history entries use genuine topic tags where available. Untagged questions still contribute to the score and review. The scoring helpers, defaults, examination rules, AI API and curated banks retain their existing behavior.
+
+- Lint, all 87 application suites, all 57 Vitest tests including 30 security tests, and the production build passed. The existing large diagram-chunk warning remains.
+- Chrome passed 34/34 checks at 360, 390, 768, 1280 and 1536 CSS px in light and dark. It verified keyboard completion, flagging, Previous/Next, timed answer concealment and partial submission, curated labels, 44 px AI question navigation, review and same-tab recovery of AI setup. Reload restores the setup and starts a new attempt. In-progress answers are not persisted by the existing implementation.
+- Timer threshold and expiry, saved attempts, retry and HTTP 200, 401, 429, 503, malformed-response and cancellation cases ran in deterministic tests. The local browser intercepted 14 requests to exercise the curated path. Live provider calls, account quotas, and physical-device use remain unverified.
+
+[Phase 6 before captures](docs/v2/phase-06/before/) · [Current quiz captures](docs/v2/phase-06/verified/) · [Browser results](docs/v2/phase-06/verified/results.json)
+
 ## Phase 5 · Past papers explorer & reader, 14 December 2026
 
 **Implemented locally. Phase 6 awaits approval.** Upgraded the complete department discovery, past-paper explorer, signature reader workspace, and mathematical/diagram rendering accessibility on top of the Phase 2–4 design system without modifying academic data, mathematical expressions, or security parsers. No new runtime dependencies, schema edits, or deployment.
@@ -106,6 +116,16 @@
   - `UI_AUDIT_COMPARE=1`: 70/70 baseline checks passed.
   - `UI_AUDIT_GUEST=1`: 43/43 guest workflow checks passed.
 - Visual captures compared between `docs/v2/phase-05/before/` (`before` baseline: 30/30 checks, 30 PNGs) and `docs/v2/phase-05/after/`.
+
+### Current checkout verification · 15 December 2026
+
+Phase 5's explorer and reader were implemented in `5e55234`. This pass aligned the global and course-specific search predicate so a query like `CSC211 Fall 2025` requires every term to match. Display equations have one focusable scrolling container. Mermaid uses SVG text labels so the existing SVG sanitizer preserves them. The print stylesheet uses dark reading ink even when the device uses dark mode, and open dialogs take precedence over reader shortcuts.
+
+- Lint, 87 application suites, 57 Vitest tests, and the production build passed. Vite retained its large diagram-chunk warning.
+- Chrome passed 30 layout checks at 360, 390, 768, 1280 and 1536 CSS px in both themes. A separate reader run passed all six interactions. The initial wide Math fixture used a compact row separator that triggered the existing KaTeX source fallback. The rerun used a space after the row separator and verified actual overflow inside the focused 360 px matrix container, a sanitized Mermaid SVG with both node labels, a table, code and Urdu text. KaTeX limits and Mermaid strict security are unchanged.
+- Browser checks covered filter reload, warm paper and zoom, focus and outline navigation, persisted bookmarks and notes, and print-media chrome suppression with black question text. Vitest additionally covered the sample JSON, fractions, integrals, superscripts, subscripts, malformed LaTeX fallback and Urdu RTL isolation. Live Supabase catalog contents, physical devices, physical print and legacy structured graph round-trip remain unverified.
+
+[Original before captures](docs/v2/phase-05/before/) · [Latest reader captures](docs/v2/phase-05/verified/) · [Layout and interaction results](docs/v2/phase-05/verified/results.json)
 
 ## Phase 4 · Home & landing experience, 14 December 2026
 
