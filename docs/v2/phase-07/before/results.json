@@ -1,0 +1,181 @@
+{
+  "browser": "Chrome/158.0.8127.109",
+  "checks": [
+    {
+      "name": "gpa light at 360px",
+      "passed": true
+    },
+    {
+      "name": "gpa light at 390px",
+      "passed": true
+    },
+    {
+      "name": "gpa light at 768px",
+      "passed": true
+    },
+    {
+      "name": "gpa light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "gpa light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 1536px",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-light-360-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-light-390-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-light-768-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-light-1280-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-light-1536-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-dark-360-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-dark-390-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-dark-768-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-dark-1280-before.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/before/gpa-dark-1536-before.png"
+  ],
+  "blockedRequests": [],
+  "networkErrors": [],
+  "consoleErrors": [],
+  "exceptions": [],
+  "target": "gpa",
+  "stage": "before",
+  "measurements": [
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "h1Count": 1,
+      "firstCourseTop": 935,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "h1Count": 1,
+      "firstCourseTop": 884,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "h1Count": 1,
+      "firstCourseTop": 680,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "h1Count": 1,
+      "firstCourseTop": 646,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "h1Count": 1,
+      "firstCourseTop": 646,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "h1Count": 1,
+      "firstCourseTop": 935,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "h1Count": 1,
+      "firstCourseTop": 884,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "h1Count": 1,
+      "firstCourseTop": 680,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "h1Count": 1,
+      "firstCourseTop": 646,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "h1Count": 1,
+      "firstCourseTop": 646,
+      "overflowing": [],
+      "undersized": []
+    }
+  ],
+  "fontStatus": {
+    "inter": true,
+    "display": true,
+    "icons": true
+  },
+  "completed": true
+}

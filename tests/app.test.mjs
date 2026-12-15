@@ -1755,6 +1755,147 @@ await runTest('Quiz provenance & analytics: derives honest source metadata and v
   ]);
 });
 
+await runTest('GPA Engine: COMSATS scale boundaries, projections, NAT weights, and sessional rounding', () => {
+  // All 11 grading bands + boundary extremes
+  const expectedBands = [
+    [100, 'A', 4.0],
+    [85, 'A', 4.0],
+    [84, 'A-', 3.66],
+    [80, 'A-', 3.66],
+    [79, 'B+', 3.33],
+    [75, 'B+', 3.33],
+    [71, 'B', 3.0],
+    [68, 'B-', 2.66],
+    [64, 'C+', 2.33],
+    [61, 'C', 2.0],
+    [60, 'C', 2.0],
+    [59, 'C-', 1.67],
+    [57, 'C-', 1.67],
+    [54, 'D+', 1.33],
+    [53, 'D+', 1.33],
+    [50, 'D', 1.0],
+    [49, 'F', 0.0],
+    [0, 'F', 0.0],
+  ];
+  for (const [pct, letter, point] of expectedBands) {
+    const info = getGradeInfo(pct);
+    assert.equal(info.letter, letter, `Expected ${pct}% -> ${letter}`);
+    assert.equal(info.point, point, `Expected ${pct}% -> ${point}`);
+  }
+
+  // Credit validation boundaries (integers 1..6)
+  for (const valid of [1, 2, 3, 4, 5, 6]) {
+    assert.equal(isValidCourseCredits(valid), true, `Expected ${valid} credits to be valid`);
+  }
+  for (const invalid of [0, -1, 7, 2.5, Number.NaN, null, undefined]) {
+    assert.equal(isValidCourseCredits(invalid), false, `Expected ${String(invalid)} credits to be invalid`);
+  }
+
+  // Target CGPA projections
+  const achievable = calculateRequiredSgpa({
+    currentCgpa: 3.0,
+    completedCredits: 60,
+    remainingCredits: 30,
+    targetCgpa: 3.2,
+  });
+  assert.equal(achievable.status, 'feasible');
+  assert.ok(Math.abs(achievable.requiredSgpa - 3.6) < 1e-6);
+
+  const achieved = calculateRequiredSgpa({
+    currentCgpa: 3.8,
+    completedCredits: 90,
+    remainingCredits: 30,
+    targetCgpa: 2.5,
+  });
+  assert.equal(achieved.status, 'achieved');
+
+  const impossible = calculateRequiredSgpa({
+    currentCgpa: 2.0,
+    completedCredits: 90,
+    remainingCredits: 15,
+    targetCgpa: 3.5,
+  });
+  assert.equal(impossible.status, 'impossible');
+  assert.ok(impossible.requiredSgpa > 4.0);
+  assert.ok(impossible.maximumCgpa < 3.5);
+
+  const invalidProjection = calculateRequiredSgpa({
+    currentCgpa: 4.5,
+    completedCredits: 0,
+    remainingCredits: 15,
+    targetCgpa: 3.5,
+  });
+  assert.equal(invalidProjection.status, 'invalid');
+
+  // NTS NAT exact weights (10% Matric + 40% HSSC + 50% NAT)
+  assert.equal(NTS_NAT_WEIGHTS.matric, 0.1);
+  assert.equal(NTS_NAT_WEIGHTS.hssc, 0.4);
+  assert.equal(NTS_NAT_WEIGHTS.nat, 0.5);
+
+  const natValid = calculateNtsAggregate({
+    matricObtained: 990,
+    matricTotal: 1100,
+    hsscObtained: 880,
+    hsscTotal: 1100,
+    natObtained: 80,
+    natTotal: 100,
+  });
+  assert.equal(natValid.status, 'valid');
+  // 90% * 10 + 80% * 40 + 80% * 50 = 9 + 32 + 40 = 81.00
+  assert.ok(Math.abs(natValid.aggregate - 81) < 1e-6);
+
+  const natInvalid = calculateNtsAggregate({
+    matricObtained: 1200,
+    matricTotal: 1100,
+    hsscObtained: 880,
+    hsscTotal: 1100,
+    natObtained: 80,
+    natTotal: 100,
+  });
+  assert.equal(natInvalid.status, 'invalid');
+  assert.ok(Boolean(natInvalid.errors.matricObtained));
+
+  // Sessional + lab credit weighting + zero-total guard
+  const withLab = calcSessionalCourseResult({
+    quizObtained: 12,
+    quizTotal: 15,
+    assignObtained: 8,
+    assignTotal: 10,
+    midObtained: 20,
+    midTotal: 25,
+    finalObtained: 40,
+    finalTotal: 50,
+    hasLab: true,
+    labAssignObtained: 25,
+    labAssignTotal: 25,
+    labMidObtained: 25,
+    labMidTotal: 25,
+    labFinalObtained: 50,
+    labFinalTotal: 50,
+    creditHours: 4,
+  });
+  assert.equal(withLab.theoryPct, 80);
+  assert.equal(withLab.labPct, 100);
+  // 3/4 theory (60) + 1/4 lab (25) = 85 -> A / 4.00
+  assert.equal(withLab.combinedPct, 85);
+  assert.equal(withLab.letter, 'A');
+  assert.equal(withLab.point, 4.0);
+
+  const zeroTotals = calcSessionalCourseResult({
+    quizObtained: 0,
+    quizTotal: 0,
+    assignObtained: 0,
+    assignTotal: 0,
+    midObtained: 0,
+    midTotal: 0,
+    finalObtained: 0,
+    finalTotal: 0,
+    hasLab: false,
+  });
+  assert.equal(zeroTotals.theoryPct, 0);
+  assert.equal(zeroTotals.letter, 'F');
+});
+
 if (failed > 0) {
   console.error(`\n❌ ${failed} of ${passed + failed} test suites failed.`);
 } else {

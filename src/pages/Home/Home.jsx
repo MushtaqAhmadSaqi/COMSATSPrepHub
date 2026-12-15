@@ -148,7 +148,8 @@ export default function Home({
   const [papersLoaded, setPapersLoaded] = useState(false);
 
   const [workspaceSnapshot, setWorkspaceSnapshot] = useState(readLocalWorkspaceSnapshot);
-  const [remoteActivity, setRemoteActivity] = useState([]);
+  const [remoteWorkspace, setRemoteWorkspace] = useState(null);
+  const userId = user?.id;
 
   const [loadShowcase, setLoadShowcase] = useState(false);
   const showcaseHostRef = useRef(null);
@@ -206,24 +207,24 @@ export default function Home({
 
   // Read-only recent activity sync for signed-in users (without overwriting localStorage)
   useEffect(() => {
-    if (!user?.id || !isSupabaseConfigured) {
-      setRemoteActivity([]);
+    if (!userId || !isSupabaseConfigured) {
+      setRemoteWorkspace(null);
       return undefined;
     }
     let active = true;
     supabase
       .from('user_activity')
       .select('id, client_id, type, title, description, metadata, created_at')
-      .eq('user_id', user.id)
+      .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(5)
       .then(({ data, error }) => {
         if (!active || error || !Array.isArray(data)) return;
-        setRemoteActivity(data.map(mapRemoteActivity));
+        setRemoteWorkspace({ ownerId: userId, activity: data.map(mapRemoteActivity) });
       })
       .catch(() => { /* keep local workspace state */ });
     return () => { active = false; };
-  }, [user?.id]);
+  }, [userId]);
 
   // Defer Remotion showcase bundle until scrolled near or explicitly requested
   useEffect(() => {
@@ -267,13 +268,15 @@ export default function Home({
   );
 
   const mergedActivity = useMemo(() => {
-    if (remoteActivity.length === 0) return workspaceSnapshot.recentActivity;
+    if (!remoteWorkspace || remoteWorkspace.ownerId !== userId || !remoteWorkspace.activity.length) {
+      return workspaceSnapshot.recentActivity;
+    }
     const seen = new Set(workspaceSnapshot.recentActivity.map((item) => item.id));
-    const additions = remoteActivity.filter((item) => item?.id && !seen.has(item.id));
+    const additions = remoteWorkspace.activity.filter((item) => item?.id && !seen.has(item.id));
     return [...workspaceSnapshot.recentActivity, ...additions].sort(
       (a, b) => (Number(b.timestamp) || 0) - (Number(a.timestamp) || 0)
     );
-  }, [workspaceSnapshot.recentActivity, remoteActivity]);
+  }, [workspaceSnapshot.recentActivity, remoteWorkspace, userId]);
 
   const resumeItems = useMemo(
     () => buildContinueStudyingItems({
@@ -293,7 +296,7 @@ export default function Home({
     ? workspaceSnapshot.gpaHistory[workspaceSnapshot.gpaHistory.length - 1]
     : null;
 
-  const isSuggestionsOpen = !escapeDismissed && (searchFocused || heroQuery.trim().length > 0);
+  const isSuggestionsOpen = !escapeDismissed && searchFocused;
   const activeSuggestionId =
     isSuggestionsOpen && activeSuggestionIdx >= 0 && suggestions[activeSuggestionIdx]
       ? `${suggestionsListId}-opt-${activeSuggestionIdx}`
@@ -416,7 +419,7 @@ export default function Home({
                   role="combobox"
                   aria-autocomplete="list"
                   aria-expanded={isSuggestionsOpen}
-                  aria-controls={suggestionsListId}
+                  aria-controls={isSuggestionsOpen ? suggestionsListId : undefined}
                   aria-activedescendant={activeSuggestionId}
                   className="home-search-input"
                 />
@@ -435,7 +438,7 @@ export default function Home({
               >
                 {suggestions.length === 0 ? (
                   <div className="home-suggestions-empty">
-                    No matching course or paper found. Press Explore to search all subjects.
+                    {shouldLoadPapers ? 'Searching past papers…' : 'No matching results. Press Explore to search the paper library.'}
                   </div>
                 ) : (
                   suggestions.map((item, idx) => (
@@ -447,7 +450,7 @@ export default function Home({
                       aria-selected={idx === activeSuggestionIdx}
                       tabIndex={-1}
                       onClick={() => handleSelectSuggestion(item)}
-                      onMouseEnter={() => setActiveSuggestionIdx(idx)}
+                      onMouseMove={() => setActiveSuggestionIdx(idx)}
                       className={`home-suggestion-btn${idx === activeSuggestionIdx ? ' is-active' : ''}`}
                     >
                       <span className="home-suggestion-main">
@@ -458,7 +461,8 @@ export default function Home({
                           </strong>
                         )}
                         <span className="home-suggestion-label">
-                          {item.subject ? item.subject.name : item.label}
+                          {item.subject?.name || (item.subjectCode && item.label.startsWith(item.subjectCode + ' — ')
+                            ? item.label.slice(item.subjectCode.length + 3) : item.label)}
                         </span>
                       </span>
                       <span className="home-suggestion-meta tabular-nums">
@@ -525,7 +529,7 @@ export default function Home({
                 </p>
                 <p className="bento-card-meta tabular-nums">
                   {isLiveCatalog
-                    ? `${platformStats.paperCount} papers across ${platformStats.courseCount} courses`
+                    ? `${platformStats.paperCount} indexed papers across ${platformStats.courseCount} courses`
                     : `${platformStats.courseCount} courses indexed in catalog`}
                 </p>
                 <div className="bento-card-actions">
@@ -564,7 +568,7 @@ export default function Home({
                 <div>
                   <h2 className="bento-card-title">Continue studying</h2>
                   <p className="bento-card-meta">
-                    {firstName ? `Synced workspace for ${firstName}` : 'Saved locally on this device'}
+                    {firstName ? `Study workspace for ${firstName}` : 'Saved locally on this device'}
                   </p>
                 </div>
                 <button

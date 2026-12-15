@@ -92,6 +92,7 @@ export async function auditNavigation({ send, check, navigate, evaluate, wait, k
   const command = async text => {
     await open();
     await type(text);
+    await wait('document.querySelector(".cmd-palette__item--selected") && document.querySelector(".cmd-palette__input").value === ' + JSON.stringify(text));
     await key('Enter');
   };
   for (const mode of ['light', 'dark']) {

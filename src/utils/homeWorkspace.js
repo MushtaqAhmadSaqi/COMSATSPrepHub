@@ -2,8 +2,6 @@ import { DEFAULT_SUBJECTS, DEPARTMENTS } from '../constants/subjects.js';
 import { computePlatformStats } from '../constants/platformStats.js';
 import { getCommandPaletteResults } from './fuzzySearch.js';
 
-const PREFERRED_SEARCH_GROUPS = new Set(['Subjects', 'Papers', 'Quizzes', 'Resources']);
-
 /**
  * Derive unified search suggestions for the Home hero combobox using the
  * shared CommandPalette index and ranking logic.
@@ -35,7 +33,7 @@ export function buildHomeSearchSuggestions({
         id: `home-recent-${code}`,
         group: 'Recent',
         label: `${matched.code} · ${matched.name}`,
-        meta: matched.papers ? `${matched.papers} papers · Recent` : `${matched.department || 'COMSATS'} · Recent`,
+        meta: `${matched.department || 'COMSATS'} · Recent`,
         subjectCode: matched.code,
         subject: matched,
         path: 'subject-papers',
@@ -52,7 +50,7 @@ export function buildHomeSearchSuggestions({
         id: `home-subj-${code}`,
         group: 'Subjects',
         label: `${subj.code} · ${subj.name}`,
-        meta: subj.papers ? `${subj.papers} papers` : subj.department || 'COMSATS',
+        meta: subj.department || 'COMSATS',
         subjectCode: subj.code,
         subject: subj,
         path: 'subject-papers',
@@ -64,10 +62,7 @@ export function buildHomeSearchSuggestions({
     return items;
   }
 
-  const ranked = getCommandPaletteResults(trimmed, { index, subjects: subjectList });
-  const preferred = ranked.filter((item) => PREFERRED_SEARCH_GROUPS.has(item.group));
-  const secondary = ranked.filter((item) => !PREFERRED_SEARCH_GROUPS.has(item.group));
-  return [...preferred, ...secondary].slice(0, 8);
+  return getCommandPaletteResults(trimmed, { index, subjects: subjectList }).slice(0, 8);
 }
 
 /**
@@ -87,6 +82,8 @@ export function buildContinueStudyingItems({
   const subjectList = Array.isArray(subjects) && subjects.length > 0 ? subjects : DEFAULT_SUBJECTS;
   const items = [];
   const seenPaperIds = new Set();
+  const bookmarks = Array.isArray(bookmarkedPapers) ? bookmarkedPapers : [];
+  const bookmarksById = new Map(bookmarks.filter(paper => paper?.id).map(paper => [paper.id, paper]));
   const seenSubjectCodes = new Set();
   const seenRoutes = new Set();
   let hasDailyItem = false;
@@ -101,9 +98,10 @@ export function buildContinueStudyingItems({
     if (!act || !act.type) continue;
 
     if (act.type === 'paper') {
-      const paperId = act.paperId || act.id;
-      if (paperId && seenPaperIds.has(paperId)) continue;
-      if (paperId) seenPaperIds.add(paperId);
+      const paperId = act.paperId;
+      if (!paperId || seenPaperIds.has(paperId)) continue;
+      const bookmark = bookmarksById.get(paperId);
+      seenPaperIds.add(paperId);
       if (act.subjectCode) seenSubjectCodes.add(String(act.subjectCode).toUpperCase());
       pushItem({
         id: `resume-paper-${paperId || items.length}`,
@@ -113,13 +111,14 @@ export function buildContinueStudyingItems({
         title: act.title || 'Past paper',
         meta: [act.term, act.time].filter(Boolean).join(' · ') || 'Recently viewed',
         paper: {
+          ...bookmark,
           id: paperId,
-          title: act.title || 'Past paper',
-          subjectCode: act.subjectCode || '',
-          subjectName: act.subjectName || '',
-          term: act.term || 'Exam',
-          year: act.year || '',
-          isSample: String(paperId || '').startsWith('fallback-')
+          title: act.title || bookmark?.title || 'Past paper',
+          subjectCode: act.subjectCode || bookmark?.subjectCode || '',
+          subjectName: act.subjectName || bookmark?.subjectName || '',
+          term: act.term || bookmark?.term || 'Exam',
+          year: act.year || bookmark?.year || '',
+          isSample: Boolean(bookmark?.isSample) || String(paperId).startsWith('fallback-')
         }
       });
     } else if (act.type === 'quiz') {
@@ -168,7 +167,7 @@ export function buildContinueStudyingItems({
     }
   }
 
-  for (const bm of Array.isArray(bookmarkedPapers) ? bookmarkedPapers : []) {
+  for (const bm of bookmarks) {
     if (items.length >= limit) break;
     if (!bm?.id || seenPaperIds.has(bm.id)) continue;
     seenPaperIds.add(bm.id);
@@ -182,7 +181,7 @@ export function buildContinueStudyingItems({
       meta: [bm.term, 'Bookmarked'].filter(Boolean).join(' · '),
       paper: {
         ...bm,
-        isSample: String(bm.id || '').startsWith('fallback-')
+        isSample: Boolean(bm.isSample) || String(bm.id).startsWith('fallback-')
       }
     });
   }
@@ -266,11 +265,11 @@ export function buildHomeStatistics({
     return {
       isLiveCatalog: true,
       items: [
-        { id: 'papers', num: stats.paperCount, label: 'Past papers', suffix: '' },
+        { id: 'papers', num: stats.paperCount, label: 'Indexed past papers', suffix: '' },
         { id: 'courses', num: stats.courseCount, label: 'Supported courses', suffix: '' },
         { id: 'departments', num: stats.departmentCount, label: 'Academic departments', suffix: '' }
       ],
-      sourceNote: 'Live counts from the COMSATSPrepHub catalog.'
+      sourceNote: 'Counts from the loaded COMSATSPrepHub catalog.'
     };
   }
 

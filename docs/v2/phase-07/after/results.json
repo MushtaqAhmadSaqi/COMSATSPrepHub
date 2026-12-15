@@ -1,0 +1,197 @@
+{
+  "browser": "Chrome/158.0.8127.109",
+  "checks": [
+    {
+      "name": "gpa light at 360px",
+      "passed": true
+    },
+    {
+      "name": "gpa light at 390px",
+      "passed": true
+    },
+    {
+      "name": "gpa light at 768px",
+      "passed": true
+    },
+    {
+      "name": "gpa light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "gpa light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "gpa dark at 1536px",
+      "passed": true
+    },
+    {
+      "name": "Weighted SGPA, credit stepper, and retake CGPA formulas",
+      "passed": true
+    },
+    {
+      "name": "Target CGPA, Subject marks, and NAT aggregate tabs switch cleanly with >=44px controls",
+      "passed": true
+    },
+    {
+      "name": "Saved semester history persists across reload and offers multi-semester CGPA fill",
+      "passed": true
+    },
+    {
+      "name": "Keyboard Enter/arrow interaction works on segmented tabs",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-light-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-light-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-light-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-light-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-light-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-dark-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-dark-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-dark-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-dark-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/after/gpa-dark-1536-after.png"
+  ],
+  "blockedRequests": [],
+  "networkErrors": [],
+  "consoleErrors": [],
+  "exceptions": [],
+  "target": "gpa",
+  "stage": "after",
+  "measurements": [
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "h1Count": 1,
+      "firstCourseTop": 462,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "h1Count": 1,
+      "firstCourseTop": 462,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "h1Count": 1,
+      "firstCourseTop": 584,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "h1Count": 1,
+      "firstCourseTop": 469,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "h1Count": 1,
+      "firstCourseTop": 469,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "h1Count": 1,
+      "firstCourseTop": 462,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "h1Count": 1,
+      "firstCourseTop": 462,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "h1Count": 1,
+      "firstCourseTop": 584,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "h1Count": 1,
+      "firstCourseTop": 469,
+      "overflowing": [],
+      "undersized": []
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "h1Count": 1,
+      "firstCourseTop": 469,
+      "overflowing": [],
+      "undersized": []
+    }
+  ],
+  "fontStatus": {
+    "inter": true,
+    "display": true,
+    "icons": true
+  },
+  "completed": true
+}

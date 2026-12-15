@@ -115,7 +115,7 @@ describe('Home workspace integration', () => {
     rerender(<Home user={signedInUser} />);
 
     await waitFor(() => {
-      expect(screen.getByText(/Synced workspace for Ayesha/i)).toBeTruthy();
+      expect(screen.getByText(/Study workspace for Ayesha/i)).toBeTruthy();
       expect(screen.queryByText(/Guest Calculus Quiz/i)).toBeNull();
     });
   });
@@ -127,6 +127,7 @@ describe('Home workspace integration', () => {
 
     const input = screen.getByRole('combobox', { name: /Search by course code/i });
     fireEvent.focus(input);
+    expect(screen.getByRole('listbox').textContent).not.toMatch(/\d+ papers/);
     fireEvent.change(input, { target: { value: 'csc 211' } });
 
     await waitFor(() => {
@@ -137,6 +138,13 @@ describe('Home workspace integration', () => {
     fireEvent.submit(input.closest('form'));
     expect(onSelectSubject).toHaveBeenCalledWith(expect.objectContaining({ code: 'CSC211' }));
 
+    fireEvent.focus(input);
+    fireEvent.change(input, { target: { value: 'GPA' } });
+    expect(within(screen.getByRole('listbox')).getAllByRole('option')[0].textContent).toContain('GPA & CGPA Calculator');
+    fireEvent.blur(input, { relatedTarget: document.body });
+    expect(screen.queryByRole('listbox')).toBeNull();
+
+    fireEvent.focus(input);
     fireEvent.keyDown(input, { key: 'Escape' });
     fireEvent.change(input, { target: { value: 'algorithms' } });
     fireEvent.submit(input.closest('form'));

@@ -1,0 +1,2735 @@
+{
+  "browser": "Chrome/158.0.8127.109",
+  "checks": [
+    {
+      "name": "home baseline: light at 360px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: light at 360px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: light at 360px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: light at 360px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: light at 360px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: light at 360px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: light at 360px",
+      "passed": true
+    },
+    {
+      "name": "home baseline: light at 390px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: light at 390px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: light at 390px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: light at 390px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: light at 390px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: light at 390px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: light at 390px",
+      "passed": true
+    },
+    {
+      "name": "home baseline: light at 768px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: light at 768px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: light at 768px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: light at 768px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: light at 768px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: light at 768px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: light at 768px",
+      "passed": true
+    },
+    {
+      "name": "home baseline: light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "home baseline: light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "home baseline: dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "home baseline: dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "home baseline: dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "home baseline: dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "home baseline: dark at 1536px",
+      "passed": true
+    },
+    {
+      "name": "subjects baseline: dark at 1536px",
+      "passed": true
+    },
+    {
+      "name": "subject-papers baseline: dark at 1536px",
+      "passed": true
+    },
+    {
+      "name": "paper-view baseline: dark at 1536px",
+      "passed": true
+    },
+    {
+      "name": "quiz baseline: dark at 1536px",
+      "passed": true
+    },
+    {
+      "name": "study-hub baseline: dark at 1536px",
+      "passed": true
+    },
+    {
+      "name": "gpa baseline: dark at 1536px",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-light-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-light-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-light-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-light-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-light-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-light-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-light-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-light-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-light-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-light-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-light-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-light-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-light-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-light-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-light-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-light-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-light-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-light-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-light-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-light-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-light-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-light-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-light-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-light-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-light-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-light-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-light-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-light-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-light-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-light-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-light-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-light-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-light-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-light-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-light-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-dark-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-dark-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-dark-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-dark-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-dark-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-dark-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-dark-360-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-dark-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-dark-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-dark-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-dark-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-dark-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-dark-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-dark-390-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-dark-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-dark-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-dark-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-dark-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-dark-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-dark-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-dark-768-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-dark-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-dark-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-dark-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-dark-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-dark-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-dark-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-dark-1280-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/home-dark-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subjects-dark-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/subject-papers-dark-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/paper-view-dark-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/quiz-dark-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/study-hub-dark-1536-after.png",
+    "/Users/mushtaqahmad/GitHub All folder/COMSATSPrepHub/docs/v2/phase-07/compare/gpa-dark-1536-after.png"
+  ],
+  "blockedRequests": [],
+  "networkErrors": [],
+  "consoleErrors": [],
+  "exceptions": [],
+  "stage": "after",
+  "target": "comparison",
+  "origin": "http://127.0.0.1:4173",
+  "measurements": [
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 46,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        280,
+        176,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 172,
+      "textHash": "986ee3016b919048b0a077e3f199e4d38c0386bd4ed0bdc8281c7fd4ad5cb9e8"
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 48,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 136,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Data Structures & Algorithms",
+      "controls": 19,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        462,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 128,
+      "textHash": "becdc3c852779117deddf0cce307358fd848a72fb49ad2eff2a3133b5973e4b1"
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 21,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        476,
+        288,
+        308
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 120,
+      "textHash": "38f79e1bca286c4c57944ceb7c2d88f143178fd1698fff4fd2f861621404eac6"
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Practice Quiz",
+      "controls": 40,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 132,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Student Study Hub",
+      "controls": 13,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 140,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "GPA & academic calculator",
+      "controls": 22,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        462,
+        299,
+        236
+      ],
+      "fileInput": null,
+      "importButton": [
+        972,
+        265,
+        44
+      ],
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 112,
+      "textHash": "39520e6f42e9059fd8a47c79ca4d434d8f75155ae5a6a9876bc9ec9311b20140"
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 45,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "span",
+          "clientWidth": 167,
+          "scrollWidth": 205,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        280,
+        206,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 180,
+      "textHash": "2362847e25ef7bf537da8f674f7fe39c368466f70c9580c92cabf6c2eb09e31f"
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 48,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 116,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Data Structures & Algorithms",
+      "controls": 19,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        431,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 112,
+      "textHash": "becdc3c852779117deddf0cce307358fd848a72fb49ad2eff2a3133b5973e4b1"
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 21,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        452,
+        318,
+        283
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 120,
+      "textHash": "38f79e1bca286c4c57944ceb7c2d88f143178fd1698fff4fd2f861621404eac6"
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Practice Quiz",
+      "controls": 40,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 112,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Student Study Hub",
+      "controls": 13,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 120,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "GPA & academic calculator",
+      "controls": 22,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        462,
+        329,
+        236
+      ],
+      "fileInput": null,
+      "importButton": [
+        930,
+        295,
+        44
+      ],
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 116,
+      "textHash": "39520e6f42e9059fd8a47c79ca4d434d8f75155ae5a6a9876bc9ec9311b20140"
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 45,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        309,
+        526,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 112,
+      "textHash": "ddf23bf106070f1509f79f9f2197d9a3228e906789afbe4f0c845d5ba547efab"
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 48,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 108,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Data Structures & Algorithms",
+      "controls": 22,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        529,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 108,
+      "textHash": "7e9b75628679e6d1d41a28abdef79b2c5fbb785db00e593258cb846843d0fc2d"
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 25,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        428,
+        640,
+        205
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 108,
+      "textHash": "1fbf0e2bec7b41ff02c7c96afb53f15f876188f3f2894b9bae8055452cb95ca7"
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Practice Quiz",
+      "controls": 40,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 108,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Student Study Hub",
+      "controls": 13,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 100,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "GPA & academic calculator",
+      "controls": 22,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 51,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 43,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        584,
+        674,
+        129
+      ],
+      "fileInput": null,
+      "importButton": [
+        843,
+        197,
+        44
+      ],
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 128,
+      "textHash": "64d8fcfcd072b43f9e948d7736b1af997a3c5be57c6d34964ec9f441a91f034a"
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 50,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        353,
+        526,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "ddf23bf106070f1509f79f9f2197d9a3228e906789afbe4f0c845d5ba547efab"
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 53,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 184,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Data Structures & Algorithms",
+      "controls": 27,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        540,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 124,
+      "textHash": "7e9b75628679e6d1d41a28abdef79b2c5fbb785db00e593258cb846843d0fc2d"
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 35,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 181,
+          "scrollWidth": 322,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 181,
+          "scrollWidth": 325,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 173,
+          "scrollWidth": 330,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 173,
+          "scrollWidth": 334,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        390,
+        790,
+        205
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 104,
+      "textHash": "5fd8a45cef0e08ffd90288c7d814c430444f84fd14a525830a99b5fc73a721e9"
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Practice Quiz",
+      "controls": 45,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 112,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Student Study Hub",
+      "controls": 18,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 120,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "GPA & academic calculator",
+      "controls": 27,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 51,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 43,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        469,
+        691,
+        129
+      ],
+      "fileInput": null,
+      "importButton": [
+        728,
+        197,
+        44
+      ],
+      "nav": null,
+      "fcp": 100,
+      "textHash": "8b525f4782e81d30e7cb941be24e2156af6252545c2ff97dc6439d606e58c334"
+    },
+    {
+      "route": "home",
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 50,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        353,
+        526,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "ddf23bf106070f1509f79f9f2197d9a3228e906789afbe4f0c845d5ba547efab"
+    },
+    {
+      "route": "subjects",
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 53,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Data Structures & Algorithms",
+      "controls": 27,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        540,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 104,
+      "textHash": "7e9b75628679e6d1d41a28abdef79b2c5fbb785db00e593258cb846843d0fc2d"
+    },
+    {
+      "route": "paper-view",
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 35,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 181,
+          "scrollWidth": 322,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 181,
+          "scrollWidth": 325,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 173,
+          "scrollWidth": 330,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 173,
+          "scrollWidth": 334,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        390,
+        790,
+        205
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "5fd8a45cef0e08ffd90288c7d814c430444f84fd14a525830a99b5fc73a721e9"
+    },
+    {
+      "route": "quiz",
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Practice Quiz",
+      "controls": 45,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Student Study Hub",
+      "controls": 18,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "GPA & academic calculator",
+      "controls": 27,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 51,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 43,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        469,
+        691,
+        129
+      ],
+      "fileInput": null,
+      "importButton": [
+        728,
+        197,
+        44
+      ],
+      "nav": null,
+      "fcp": 104,
+      "textHash": "8b525f4782e81d30e7cb941be24e2156af6252545c2ff97dc6439d606e58c334"
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 45,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "span",
+          "clientWidth": 137,
+          "scrollWidth": 205,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        280,
+        176,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 124,
+      "textHash": "2362847e25ef7bf537da8f674f7fe39c368466f70c9580c92cabf6c2eb09e31f"
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 48,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 140,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Data Structures & Algorithms",
+      "controls": 19,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        462,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 108,
+      "textHash": "becdc3c852779117deddf0cce307358fd848a72fb49ad2eff2a3133b5973e4b1"
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 21,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        476,
+        288,
+        308
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 116,
+      "textHash": "38f79e1bca286c4c57944ceb7c2d88f143178fd1698fff4fd2f861621404eac6"
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Practice Quiz",
+      "controls": 40,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 112,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "Student Study Hub",
+      "controls": 13,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 112,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "documentScrollWidth": 354,
+      "heading": "GPA & academic calculator",
+      "controls": 22,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        462,
+        299,
+        236
+      ],
+      "fileInput": null,
+      "importButton": [
+        972,
+        265,
+        44
+      ],
+      "nav": [
+        926,
+        334,
+        64
+      ],
+      "fcp": 116,
+      "textHash": "39520e6f42e9059fd8a47c79ca4d434d8f75155ae5a6a9876bc9ec9311b20140"
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 45,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "span",
+          "clientWidth": 167,
+          "scrollWidth": 205,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        280,
+        206,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 112,
+      "textHash": "2362847e25ef7bf537da8f674f7fe39c368466f70c9580c92cabf6c2eb09e31f"
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 48,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 108,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Data Structures & Algorithms",
+      "controls": 19,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        431,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 104,
+      "textHash": "becdc3c852779117deddf0cce307358fd848a72fb49ad2eff2a3133b5973e4b1"
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 21,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        452,
+        318,
+        283
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 112,
+      "textHash": "38f79e1bca286c4c57944ceb7c2d88f143178fd1698fff4fd2f861621404eac6"
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Practice Quiz",
+      "controls": 40,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 116,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "Student Study Hub",
+      "controls": 13,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 120,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "documentScrollWidth": 384,
+      "heading": "GPA & academic calculator",
+      "controls": 22,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        462,
+        329,
+        236
+      ],
+      "fileInput": null,
+      "importButton": [
+        930,
+        295,
+        44
+      ],
+      "nav": [
+        926,
+        364,
+        64
+      ],
+      "fcp": 128,
+      "textHash": "39520e6f42e9059fd8a47c79ca4d434d8f75155ae5a6a9876bc9ec9311b20140"
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 45,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        309,
+        526,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 116,
+      "textHash": "ddf23bf106070f1509f79f9f2197d9a3228e906789afbe4f0c845d5ba547efab"
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 48,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 116,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Data Structures & Algorithms",
+      "controls": 22,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        529,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 132,
+      "textHash": "7e9b75628679e6d1d41a28abdef79b2c5fbb785db00e593258cb846843d0fc2d"
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 25,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        428,
+        640,
+        205
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 116,
+      "textHash": "1fbf0e2bec7b41ff02c7c96afb53f15f876188f3f2894b9bae8055452cb95ca7"
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Practice Quiz",
+      "controls": 40,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 104,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "Student Study Hub",
+      "controls": 13,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 104,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "documentScrollWidth": 762,
+      "heading": "GPA & academic calculator",
+      "controls": 22,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 51,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 43,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        584,
+        674,
+        129
+      ],
+      "fileInput": null,
+      "importButton": [
+        843,
+        197,
+        44
+      ],
+      "nav": [
+        926,
+        400,
+        64
+      ],
+      "fcp": 112,
+      "textHash": "64d8fcfcd072b43f9e948d7736b1af997a3c5be57c6d34964ec9f441a91f034a"
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 50,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        353,
+        526,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "ddf23bf106070f1509f79f9f2197d9a3228e906789afbe4f0c845d5ba547efab"
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 53,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 104,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Data Structures & Algorithms",
+      "controls": 27,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        540,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 100,
+      "textHash": "7e9b75628679e6d1d41a28abdef79b2c5fbb785db00e593258cb846843d0fc2d"
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 35,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 181,
+          "scrollWidth": 322,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 181,
+          "scrollWidth": 325,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 173,
+          "scrollWidth": 330,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 173,
+          "scrollWidth": 334,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        390,
+        790,
+        205
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "5fd8a45cef0e08ffd90288c7d814c430444f84fd14a525830a99b5fc73a721e9"
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Practice Quiz",
+      "controls": 45,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 112,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "Student Study Hub",
+      "controls": 18,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "documentScrollWidth": 1274,
+      "heading": "GPA & academic calculator",
+      "controls": 27,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 51,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 43,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        469,
+        691,
+        129
+      ],
+      "fileInput": null,
+      "importButton": [
+        728,
+        197,
+        44
+      ],
+      "nav": null,
+      "fcp": 104,
+      "textHash": "8b525f4782e81d30e7cb941be24e2156af6252545c2ff97dc6439d606e58c334"
+    },
+    {
+      "route": "home",
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "COMSATS Past Papers & Exam Prep",
+      "controls": 50,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": [
+        353,
+        526,
+        44
+      ],
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 112,
+      "textHash": "ddf23bf106070f1509f79f9f2197d9a3228e906789afbe4f0c845d5ba547efab"
+    },
+    {
+      "route": "subjects",
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Browse Past Papers & Courses",
+      "controls": 53,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 108,
+      "textHash": "948bb974d868dda48437c19b9b5a5e43e293356310e335067ef53429b0db5a24"
+    },
+    {
+      "route": "subject-papers",
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Data Structures & Algorithms",
+      "controls": 27,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.sr-only",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": [
+        540,
+        44,
+        44
+      ],
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 116,
+      "textHash": "7e9b75628679e6d1d41a28abdef79b2c5fbb785db00e593258cb846843d0fc2d"
+    },
+    {
+      "route": "paper-view",
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Data Structures Midterm 2025",
+      "controls": 35,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 181,
+          "scrollWidth": 322,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 181,
+          "scrollWidth": 325,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 173,
+          "scrollWidth": 330,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "span.paperview-outline-snippet",
+          "clientWidth": 173,
+          "scrollWidth": 334,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": [
+        390,
+        790,
+        205
+      ],
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 104,
+      "textHash": "5fd8a45cef0e08ffd90288c7d814c430444f84fd14a525830a99b5fc73a721e9"
+    },
+    {
+      "route": "quiz",
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Practice Quiz",
+      "controls": 45,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 100,
+      "textHash": "01475a606a83bfd16d2296a3a586b428785dbc2e5c4215fab77264be4b3ef085"
+    },
+    {
+      "route": "study-hub",
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "Student Study Hub",
+      "controls": 18,
+      "undersized": [],
+      "overflowing": [],
+      "clipped": [],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": null,
+      "fileInput": null,
+      "importButton": null,
+      "nav": null,
+      "fcp": 104,
+      "textHash": "31a0a4c5eff4a48dd975e509b4572eed1061d555750ef7238937f3cc372e28a2"
+    },
+    {
+      "route": "gpa",
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "documentScrollWidth": 1530,
+      "heading": "GPA & academic calculator",
+      "controls": 27,
+      "undersized": [
+        {
+          "element": "input",
+          "label": "",
+          "width": 16,
+          "height": 16,
+          "inlineLink": false
+        }
+      ],
+      "overflowing": [],
+      "clipped": [
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 95,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 51,
+          "overflowX": "hidden"
+        },
+        {
+          "element": "label.grade-workspace__mobile-label",
+          "clientWidth": 1,
+          "scrollWidth": 43,
+          "overflowX": "hidden"
+        }
+      ],
+      "entry": "/assets/index-C1Yood1o.js",
+      "headingCount": 1,
+      "search": null,
+      "bookmark": null,
+      "question": null,
+      "course": [
+        469,
+        691,
+        129
+      ],
+      "fileInput": null,
+      "importButton": [
+        728,
+        197,
+        44
+      ],
+      "nav": null,
+      "fcp": 100,
+      "textHash": "8b525f4782e81d30e7cb941be24e2156af6252545c2ff97dc6439d606e58c334"
+    }
+  ],
+  "fontStatus": {
+    "inter": true,
+    "display": true,
+    "icons": true
+  },
+  "completed": true
+}

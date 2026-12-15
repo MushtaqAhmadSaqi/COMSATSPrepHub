@@ -1,5 +1,40 @@
 # UI upgrade progress
 
+## Phase 7 · COMSATS GPA & CGPA calculator, 14 December 2026
+
+**Implemented locally. Phase 8 awaits approval.** Redesigned the COMSATS GPA, CGPA, target projection, sessional marks estimator, and NTS NAT calculator into a responsive numeric planning workspace while keeping `src/services/gpaEngine.js`, `src/utils/studyTracker.js`, and `api/analyze-screenshot.js` unchanged as the single source of truth. No new runtime dependencies, schema edits, or deployment.
+
+### Decisions and affected files
+
+| Area | Summary and files |
+| --- | --- |
+| Workspace layout & mobile priority | Reordered `Semester courses` in `src/pages/GpaCalculator/GpaCalculator.{jsx,css}` so manual course entry (`Add course`) appears before screenshot import, added a compact `.grade-workspace__mobile-summary` live strip below `960 px` without hiding inputs, cleared the sticky desktop Navbar (`top: calc(5.5rem + env(safe-area-inset-top, 0px))`), widened the Grade `<select>` column (`9.75rem` desktop, `8.5rem minmax(0, 1fr)` mobile) so option labels fit cleanly, and added `Export JSON` alongside `Print / PDF`. |
+| Tactile numeric controls | Applied `--shadow-inset` neumorphic treatments to the `.grade-workspace__tablist` rail (`44 px` tabs) and functional per-row `.grade-workspace__credit-stepper` controls (`-` / direct `<input type="number">` / `+`, all `>= 44×44 px`), alongside `>= 44×44 px` retake grade selectors, disclosure summaries, and history switches. Zero hardcoded hex colors in `GpaCalculator.css`. |
+| Safe OCR staging & recovery | Updated `handleSessionalImageScan` in `src/pages/GpaCalculator/GpaCalculator.jsx` so OCR scan payloads stage in `pendingScan` for explicit review (`Add subject to semester`, `Apply marks to estimator`, or `Discard`) without overwriting existing courses or estimator inputs, paired with inline `role="alert"` error banners with `Dismiss`. |
+| Grade scale & history derivation | Expanded the COMSATS grading scale reference cells (`GRADING_SCALE`) to show `{percentMin}–{percentMax}%` bands with grade points, derived saved semester summary stats (`savedHistoryStats`, `savedHistoryCgpa`) with one-click `Use saved history in CGPA`, and refined `@media print` exclusions. |
+| Regression & browser suites | Extended `tests/app.test.mjs` with `GPA Engine: COMSATS scale boundaries, projections, NAT weights, and sessional rounding` (all 11 grading bands, credit limits, target statuses, NTS NAT weights, sessional+lab); added `tests/ui-gpa.test.jsx` (registered in `vitest.config.js`); added `tests/ui-gpa-audit.mjs` wired via `UI_AUDIT_GPA=1` in `tests/.ui-audit-browser.mjs`. Captures saved in `docs/v2/phase-07/`. |
+
+### Bundle & 360 px mobile geometry comparison
+
+| Metric | Phase 7 Before | Phase 7 After | Budget / Target |
+| --- | ---: | ---: | ---: |
+| Entry CSS gzip | — | 13.04 kB | ≤14.0 kB |
+| HTML-linked total gzip (5 files) | — | 195.31 kB | ≤205.0 kB |
+| First `.grade-workspace__course-row` top (360 px) | 935 px | 462 px | <600 px |
+
+### Verification & untested workflows
+
+- `npm run lint` passed across 68 client files, 3 API files, 4 scripts, 35 syntax checks, and 7 SQL migrations.
+- `npm test` (`node tests/app.test.mjs`): all 86 test suites passed, including single-course, unequal-credit (`3 cr A + 1 cr B = 3.75`), retake (`3 cr D→A` across `30` prior credits @ `2.50` → `2.80` CGPA), target projection (`feasible`, `impossible`, `achieved`), NAT aggregate (`990/1100`, `880/1100`, `80/100` → `81.00%`), and sessional+lab (`85% → A / 4.00`) fixtures.
+- `npm run test:security`: all 6 test files (30 tests) passed.
+- Vitest UI suites (`tests/ui-foundation.test.jsx`, `tests/ui-home.test.jsx`, `tests/ui-papers.test.jsx`, `tests/ui-quiz.test.jsx`, `tests/ui-gpa.test.jsx`): 5 test files, 26 tests passed.
+- Chrome production-preview audits against `http://127.0.0.1:4173`:
+  - `UI_AUDIT_GPA=1` (`after`): 14/14 checks passed across light/dark at `360`, `390`, `768`, `1280`, and `1536 px`, plus interactive stepper/SGPA/retake, tab switching, saved-history persistence, and keyboard arrow checks (`docs/v2/phase-07/after/` vs `docs/v2/phase-07/before/`).
+  - `UI_AUDIT_GUEST=1`: 43/43 checks passed (`docs/v2/phase-07/guest/`).
+  - `UI_AUDIT_NAV=1` (`after`): 22/22 checks passed (`docs/v2/phase-07/nav/`).
+  - `UI_AUDIT_COMPARE=1`: 70/70 checks passed (`docs/v2/phase-07/compare/`).
+- **Mocked / unexecuted live workflows**: Live CUOnline screenshot OCR analysis via `/api/analyze-screenshot` and upstream Gemini vision credentials was not executed against a live backend; upload validation, HTTP `503` error recovery with `Dismiss`, `pendingScan` confirmation, and `Discard` preservation were verified using deterministic mocked `fetch` responses in `tests/ui-gpa.test.jsx` and network-isolated Chrome guest audit (`UI_AUDIT_GUEST=1`).
+
 ## Phase 6 · Quiz engine & AI quiz experience, 14 December 2026
 
 **Implemented locally. Phase 7 awaits approval.** Upgraded quiz discovery, timed examination and practice workspaces, AI quiz generator forms, error recovery, provenance clarity, and results/review across both quiz flows while preserving scoring rules (`src/utils/quizSession.js`), AI proxy security (`api/generate-quiz.js`, `api/_lib/security.js`, `src/services/aiQuizService.js`), and offline curated question banks (`src/services/geminiService.js`). No new runtime dependencies, schema edits, or deployment.
@@ -123,9 +158,48 @@
 | Returning guest · light 360 | — | [After](docs/v2/phase-04/after/home-returning-light-360-after.png) |
 | Returning guest · dark 1280 | — | [After](docs/v2/phase-04/after/home-returning-dark-1280-after.png) |
 
+## Phase 3 · Navigation and global search, verified 15 December 2026
+
+The navigation implementation is in `aeecbbd`. Verification resumed on `3653dc1` with existing calculator work in the checkout. The saved before captures predate Phase 3. The after captures also show later Home changes. Compare the shell and search overlay only. No deployment, schema, infrastructure or dependency changes.
+
+### Interaction contract
+
+- `src/components/Navbar/Navbar.{jsx,css}` uses the shared glass and opaque fallback roles. The header switches at 1024 CSS px. Quizzes opens a disclosure with native Tab order, arrows, Home, End, outside dismissal and Escape to the trigger. The mobile dock follows the requested Home, Papers, Quizzes, GPA, Search order. Study Hub and Dashboard remain available from an empty search and the footer. The shell leaves safe-area clearance and the dock hides when an editing control and a reduced visual viewport indicate a keyboard. Timed exams suppress the shell and global shortcut.
+- `src/components/CommandPalette/CommandPalette.{jsx,css}` keeps the native dialog, combobox and grouped listbox. Ctrl/Cmd+K opens search. Arrow keys and Home/End change the active result. Enter follows it and Escape restores the opener. Selection follows the result ID as catalog data arrives.
+- `src/utils/fuzzySearch.js`, `src/constants/cheatSheets.js` and `src/services/papersService.js` use course and resource metadata, recent courses and session-aware actions. Course codes ignore spaces and hyphens. Exact course matches lead code searches. Titles, departments, teacher, term, semester and year are searchable. After two characters and a 150 ms delay, search requests the existing cached paper list, capped at 400 rows ordered by year. It shares in-flight reads with Subjects. No question bank or file downloads for indexing. Older records beyond that cap may require opening the course. Sample papers remain labeled.
+- `src/App.jsx`, `src/utils/{routeState,seo}.js`, `src/components/Breadcrumbs/Breadcrumbs.{jsx,css}` and the matching JSX files in `src/pages/{Subjects,SubjectPapers,PaperView,Quiz,StudyHub}/` preserve filter keys, parent context and browser history. Examples include `#subjects?exam=Midterm`, `#subject-papers?code=CSC211&q=sample`, `#quiz?code=CSC211`, `#flashcards` and `#study-hub?tab=cheatsheets&code=CSC371`. A bare reader hash still relies on stored selection. Share the filtered course URL for a fresh tab.
+
+### Discovery paths
+
+Counts are button activations or Enter selections from Home, excluding typing and scrolling. The two-level quiz choice keeps both modes visible without separate dock slots.
+
+| Destination | Path | Activations |
+| --- | --- | ---: |
+| Papers or GPA | Header or dock | 1 |
+| Practice or AI generator | Quizzes → mode | 2 |
+| Study Hub | Desktop header or mobile Search → Study Hub | 1 or 2 |
+| Specific course or quiz setup | Search → select CSC211 or CSC211 quiz | 2 |
+| Known paper | Search → matching paper | 2 |
+| Browse a course before choosing a paper | Search → course → paper | 3 |
+
+### Evidence and checks
+
+| View | Before | After |
+| --- | --- | --- |
+| Mobile search, 360 light | [Before](docs/v2/phase-03/search-light-360-before.png) | [After](docs/v2/phase-03/search-light-360-after.png) |
+| Tablet dock, 768 dark | [Before](docs/v2/phase-03/home-dark-768-before.png) | [After](docs/v2/phase-03/home-dark-768-after.png) |
+| Desktop header, 1280 light | [Before](docs/v2/phase-03/home-light-1280-before.png) | [After](docs/v2/phase-03/home-light-1280-after.png) |
+| Desktop search, 1536 dark | [Before](docs/v2/phase-03/search-dark-1536-before.png) | [After](docs/v2/phase-03/search-dark-1536-after.png) |
+| Quiz disclosure | New interaction | [Mobile](docs/v2/phase-03/quizzes-dark-390-after.png) · [Desktop](docs/v2/phase-03/quizzes-light-1024-after.png) |
+
+- [Chrome 159 verification](docs/v2/phase-03/checks.json) passed 22/22 checks with no recorded console errors, network errors or uncaught exceptions. Verified 360, 390, 768, 1024, 1280 and 1536 px in light and dark, including the five dock actions, 44 px minimum visible header and dock targets, both quiz choices, selection, keyboard dismissal and focus return. Additional flows at 390 light and 1280 dark covered empty search, auth dialog isolation, guest admin guards, direct entry, refresh, quiz setup, Study Hub tabs, paper return, history and preserved filters. Earlier failures included checking menu focus before the next frame and pressing Enter before the selected paper was ready. The final harness waits for the intended UI state.
+- `tests/ui-navigation-audit.mjs` runs through `tests/.ui-audit-browser.mjs`. With a production preview on port 4183, run `UI_AUDIT_BASE_URL=http://127.0.0.1:4183 UI_AUDIT_NAV=1 node tests/.ui-audit-browser.mjs`. The isolated run captured 36 screenshots. The table retains ten representative files across both runs.
+- `tests/app.test.mjs` covers ranking and route contracts. `tests/ui-navigation.test.jsx`, registered in `vitest.config.js`, checks a delayed catalog response across reopen, the 400-row limit and no early paper request. Lint passed, application suites passed 86/86, Vitest passed 57/57 including all 30 security tests. The separate security run passed 30/30. Production build passed with the existing large-chunk warning. The current five linked assets sum to 200.54 kB gzip including 13.42 kB CSS.
+- Scope limits include local guest data, mocked slow service responses and desktop Chrome viewport emulation. Physical devices and mobile keyboard behavior, real signed-in sessions, privileged writes, assistive technology and live catalog completeness remain unverified.
+
 ## Phase 2 · Shared design system, 14 December 2026
 
-**Implemented locally. Phase 3 awaits approval.** Reviewed the four Phase 1 reports, design guidance, existing controls and status first. The checkout advanced from `c9b5bc7` to `e47b82d` during implementation. That commit includes the earlier audit plus the first theme, shell, Account and Tailwind edits. Review the combined changes against `c9b5bc7`, including new files. No dependency, backend, grading, scoring, question data, route or authorization change. No deployment.
+**Implemented locally. Approved for Phase 3.** Reviewed the four Phase 1 reports, design guidance, existing controls and status first. The checkout advanced from `c9b5bc7` to `e47b82d` during implementation. That commit includes the earlier audit plus the first theme, shell, Account and Tailwind edits. Review the combined changes against `c9b5bc7`, including new files. No dependency, backend, grading, scoring, question data, route or authorization change. No deployment.
 
 ### Acceptance and file ownership
 

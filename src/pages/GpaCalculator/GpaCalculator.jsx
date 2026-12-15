@@ -111,8 +111,8 @@ export function GpaCalculator() {
   const [sessionalSubjectName, setSessionalSubjectName] = useState('');
   const [scanImageName, setScanImageName] = useState('');
   const [isScanningSubject, setIsScanningSubject] = useState(false);
-  const [hasScannedSubject, setHasScannedSubject] = useState(false);
-  const [scanMarkSummary, setScanMarkSummary] = useState(null);
+  const [scanError, setScanError] = useState('');
+  const [pendingScan, setPendingScan] = useState(null);
   const sessionalImageInputRef = useRef(null);
 
   const sessionalResult = calcSessionalCourseResult(sessionalInputs);
@@ -260,6 +260,18 @@ export function GpaCalculator() {
     setCourses((current) => current.filter((course) => course.id !== id));
   }
 
+  function stepCourseCredits(id, delta) {
+    setCourses((current) =>
+      current.map((course) => {
+        if (course.id !== id) return course;
+        const parsed = parseNumber(course.credits);
+        const baseline = Number.isInteger(parsed) ? parsed : COURSE_CREDIT_MIN;
+        const next = Math.min(COURSE_CREDIT_MAX, Math.max(COURSE_CREDIT_MIN, baseline + delta));
+        return { ...course, credits: String(next) };
+      })
+    );
+  }
+
   function resetCalculator() {
     const id = nextId.current++;
     setCourses([createCourse(id)]);
@@ -280,6 +292,31 @@ export function GpaCalculator() {
     toast.success('Semester SGPA saved to your history chart.');
   }
 
+  const savedHistoryStats = semesterHistory.reduce(
+    (acc, entry) => {
+      const cr = Number(entry?.credits) || 0;
+      const s = Number(entry?.sgpa);
+      if (cr > 0 && Number.isFinite(s)) {
+        acc.credits += cr;
+        acc.qualityPoints += cr * s;
+        acc.validSemesters += 1;
+      }
+      return acc;
+    },
+    { credits: 0, qualityPoints: 0, validSemesters: 0 }
+  );
+
+  const savedHistoryCgpa =
+    savedHistoryStats.credits > 0 ? savedHistoryStats.qualityPoints / savedHistoryStats.credits : null;
+
+  function handleUseHistoryInCgpa() {
+    if (savedHistoryCgpa === null || savedHistoryStats.credits <= 0) return;
+    setIncludeHistory(true);
+    setPrevCgpa(savedHistoryCgpa.toFixed(2));
+    setPrevCredits(String(savedHistoryStats.credits));
+    toast.success(`Loaded ${savedHistoryStats.credits} saved credits (${savedHistoryCgpa.toFixed(2)} CGPA).`);
+  }
+
   function sumMarkEntries(entries) {
     if (!Array.isArray(entries)) return { obtained: 0, total: 0 };
     return entries.reduce(
@@ -296,6 +333,21 @@ export function GpaCalculator() {
     return String(Number(((mark.obtained / mark.total) * weight).toFixed(2)));
   }
 
+  function buildScaledSessionalFromScan(scan) {
+    return {
+      hasLab: false,
+      quizTotal: '15',
+      assignTotal: '10',
+      midTotal: '25',
+      finalTotal: '50',
+      quizObtained: scaleMarks(scan.quizzes, 15),
+      assignObtained: scaleMarks(scan.assignments, 10),
+      midObtained: scaleMarks(scan.mid, 25),
+      finalObtained: scaleMarks(scan.final, 50),
+      creditHours: scan.creditHours,
+    };
+  }
+
   async function handleSessionalImageScan(event) {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -303,16 +355,21 @@ export function GpaCalculator() {
 
     const allowedTypes = new Set(['image/png', 'image/jpeg', 'image/webp']);
     if (!allowedTypes.has(file.type)) {
-      toast.error('Upload a PNG, JPEG, or WebP screenshot.');
+      const msg = 'Upload a PNG, JPEG, or WebP screenshot.';
+      setScanError(msg);
+      toast.error(msg);
       return;
     }
     if (file.size > 3 * 1024 * 1024) {
-      toast.error('The screenshot must be smaller than 3 MB.');
+      const msg = 'The screenshot must be smaller than 3 MB.';
+      setScanError(msg);
+      toast.error(msg);
       return;
     }
 
+    setScanError('');
     setScanImageName(file.name);
-    setHasScannedSubject(false);
+    setPendingScan(null);
     setIsScanningSubject(true);
 
     try {
@@ -341,32 +398,87 @@ export function GpaCalculator() {
       const theory = payload.theory || {};
       const quizzes = sumMarkEntries(theory.quizzes);
       const assignments = sumMarkEntries(theory.assignments);
+      const creditHours =
+        Number.isInteger(payload.creditHours) && payload.creditHours > 0
+          ? String(payload.creditHours)
+          : '3';
 
-      setSessionalSubjectName(payload.subjectName || '');
-      setScanMarkSummary({ quizzes, assignments, mid: theory.mid, final: theory.final });
-      setSessionalInputs((current) => ({
-        ...current,
-        hasLab: false,
-        quizTotal: '15',
-        assignTotal: '10',
-        midTotal: '25',
-        finalTotal: '50',
-        quizObtained: scaleMarks(quizzes, 15),
-        assignObtained: scaleMarks(assignments, 10),
-        midObtained: scaleMarks(theory.mid, 25),
-        finalObtained: scaleMarks(theory.final, 50),
-        creditHours:
-          Number.isInteger(payload.creditHours) && payload.creditHours > 0
-            ? String(payload.creditHours)
-            : '3',
-      }));
-      setHasScannedSubject(true);
-      toast.success(payload.subjectName ? `${payload.subjectName} marks analyzed.` : 'Screenshot marks analyzed.');
+      setPendingScan({
+        fileName: file.name,
+        subjectName: payload.subjectName || '',
+        creditHours,
+        quizzes,
+        assignments,
+        mid: theory.mid || null,
+        final: theory.final || null,
+      });
+      toast.success(
+        payload.subjectName
+          ? `${payload.subjectName} marks ready for review.`
+          : 'Screenshot marks ready for review.'
+      );
     } catch (error) {
-      toast.error(error.message || 'Could not analyze this screenshot.');
+      const msg = error.message || 'Could not analyze this screenshot.';
+      setScanError(msg);
+      toast.error(msg);
     } finally {
       setIsScanningSubject(false);
     }
+  }
+
+  function upsertCourseRow({ name, credits, grade }) {
+    const hasSingleEmptyRow =
+      courses.length === 1 && courses[0].name.trim() === '' && courses[0].grade === '';
+
+    if (hasSingleEmptyRow) {
+      setCourses((current) => [
+        {
+          ...current[0],
+          name: name || current[0].name,
+          credits,
+          grade,
+        },
+      ]);
+    } else {
+      addCourse({ name, credits, grade });
+    }
+  }
+
+  function handleAddPendingScanToCourses() {
+    if (!pendingScan || !pendingScanResult || !scanHasCompleteMarks) return;
+    if (!isValidCourseCredits(parseNumber(pendingScan.creditHours))) {
+      toast.error(`Enter credit hours between ${COURSE_CREDIT_MIN} and ${COURSE_CREDIT_MAX} before adding this subject.`);
+      return;
+    }
+    const subjectName = pendingScan.subjectName.trim();
+    upsertCourseRow({
+      name: subjectName,
+      credits: pendingScan.creditHours,
+      grade: pendingScanResult.letter,
+    });
+    setPendingScan(null);
+    setScanError('');
+    setActiveTab('semester');
+    toast.success(`Added Grade ${pendingScanResult.letter} (${pendingScan.creditHours} cr) to semester courses.`);
+  }
+
+  function handleApplyPendingScanToEstimator() {
+    if (!pendingScan) return;
+    const scaled = buildScaledSessionalFromScan(pendingScan);
+    setSessionalSubjectName(pendingScan.subjectName);
+    setSessionalInputs((current) => ({
+      ...current,
+      ...scaled,
+    }));
+    setPendingScan(null);
+    setScanError('');
+    setActiveTab('sessional');
+    toast.success('Applied detected marks to the subject marks estimator.');
+  }
+
+  function handleDiscardPendingScan() {
+    setPendingScan(null);
+    setScanError('');
   }
 
   function handleApplySessionalToCourses() {
@@ -376,29 +488,63 @@ export function GpaCalculator() {
       toast.error(`Enter credit hours between ${COURSE_CREDIT_MIN} and ${COURSE_CREDIT_MAX} before adding this subject.`);
       return;
     }
-    const hasSingleEmptyRow =
-      courses.length === 1 && courses[0].name.trim() === '' && courses[0].grade === '';
-
-    if (hasSingleEmptyRow) {
-      setCourses((current) => [
-        {
-          ...current[0],
-          name: subjectName || current[0].name,
-          credits,
-          grade: sessionalResult.letter,
-        },
-      ]);
-    } else {
-      addCourse({ name: subjectName, credits, grade: sessionalResult.letter });
-    }
+    upsertCourseRow({ name: subjectName, credits, grade: sessionalResult.letter });
     setActiveTab('semester');
-    setHasScannedSubject(false);
-    setScanMarkSummary(null);
     toast.success(`Added Grade ${sessionalResult.letter} (${credits} cr) to semester courses.`);
   }
 
   function handleExportPrint() {
     window.print();
+  }
+
+  function handleExportJson() {
+    const snapshot = {
+      exportedAt: new Date().toISOString(),
+      semester: {
+        label: semesterLabel,
+        sgpa: sgpa !== null ? Number(sgpa.toFixed(4)) : null,
+        totalCredits: ready ? totalCredits : 0,
+        courses: evaluatedCourses.map((course) => ({
+          name: course.name.trim(),
+          credits: course.parsedCredits,
+          grade: course.grade || null,
+          isRetake: Boolean(course.isRetake),
+          oldGrade: course.isRetake ? course.oldGrade : null,
+        })),
+      },
+      previousRecord: includeHistory
+        ? {
+            cgpa: previousGpa,
+            completedCredits: previousCreditCount,
+            estimatedCgpa: cgpa !== null ? Number(cgpa.toFixed(4)) : null,
+          }
+        : null,
+      targetPlanner: {
+        targetCgpa: parsedTarget,
+        remainingCredits: remainingCreditCount,
+        status: targetResult.status,
+        requiredSgpa:
+          targetResult.status !== 'invalid' && Number.isFinite(targetResult.requiredSgpa)
+            ? Number(targetResult.requiredSgpa.toFixed(4))
+            : null,
+      },
+      savedSemesterHistory: semesterHistory,
+    };
+
+    try {
+      const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'comsats-gpa-plan.json';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast.success('Exported GPA plan as JSON.');
+    } catch {
+      toast.error('Could not export GPA plan JSON.');
+    }
   }
 
   function handleTabKeyDown(event, index) {
@@ -428,12 +574,142 @@ export function GpaCalculator() {
       : Math.min(100, Math.max(0, (targetResult.requiredSgpa / 4) * 100));
 
   const sessionalPct = Math.min(100, Math.max(0, Number(sessionalResult.combinedPct) || 0));
+  const pendingScanResult = pendingScan
+    ? calcSessionalCourseResult(buildScaledSessionalFromScan(pendingScan))
+    : null;
+
   const scanHasCompleteMarks = Boolean(
-    scanMarkSummary?.quizzes?.total > 0 &&
-    scanMarkSummary?.assignments?.total > 0 &&
-    scanMarkSummary?.mid?.total > 0 &&
-    scanMarkSummary?.final?.total > 0
+    pendingScan?.quizzes?.total > 0 &&
+    pendingScan?.assignments?.total > 0 &&
+    pendingScan?.mid?.total > 0 &&
+    pendingScan?.final?.total > 0
   );
+
+  function renderScanReviewFeedback(mode) {
+    return (
+      <>
+        {isScanningSubject ? (
+          <p className="grade-workspace__image-import-status" role="status">
+            Reading the marks table. This may take a few seconds.
+          </p>
+        ) : null}
+
+        {!isScanningSubject && scanImageName ? (
+          <small className="grade-workspace__image-import-hint grade-workspace__file-name" title={scanImageName}>
+            Screenshot: {scanImageName}
+          </small>
+        ) : null}
+
+        {scanError ? (
+          <div className="grade-workspace__scan-error" role="alert">
+            <div>
+              <AppIcon name="error" size={18} />
+              <span>{scanError}</span>
+            </div>
+            <button
+              type="button"
+              className="grade-workspace__btn-ghost grade-workspace__scan-dismiss"
+              onClick={() => setScanError('')}
+            >
+              Dismiss
+            </button>
+          </div>
+        ) : null}
+
+        {pendingScan ? (
+          <div className="grade-workspace__image-import-review" aria-live="polite">
+            <div className="grade-workspace__image-review-field">
+              <label htmlFor={`${componentId}-${mode}-scan-subject`}>Subject name</label>
+              <input
+                id={`${componentId}-${mode}-scan-subject`}
+                type="text"
+                value={pendingScan.subjectName}
+                onChange={(event) =>
+                  setPendingScan((current) =>
+                    current ? { ...current, subjectName: event.target.value } : null
+                  )
+                }
+                maxLength={100}
+                aria-label="Review detected subject name"
+              />
+            </div>
+            <div className="grade-workspace__image-review-field">
+              <span>Estimated grade</span>
+              <strong className="tabular-nums">
+                {scanHasCompleteMarks && pendingScanResult
+                  ? `${pendingScanResult.letter} · ${pendingScanResult.combinedPct}%`
+                  : 'Incomplete marks'}
+              </strong>
+            </div>
+            <div className="grade-workspace__image-review-field">
+              <label htmlFor={`${componentId}-${mode}-scan-credits`}>Credit hours</label>
+              <input
+                id={`${componentId}-${mode}-scan-credits`}
+                type="number"
+                min={COURSE_CREDIT_MIN}
+                max={COURSE_CREDIT_MAX}
+                step="1"
+                inputMode="numeric"
+                className="tabular-nums"
+                value={pendingScan.creditHours}
+                onChange={(event) =>
+                  setPendingScan((current) =>
+                    current ? { ...current, creditHours: event.target.value } : null
+                  )
+                }
+                aria-invalid={!isValidCourseCredits(parseNumber(pendingScan.creditHours))}
+              />
+            </div>
+            <dl className="grade-workspace__image-import-marks tabular-nums">
+              {[
+                ['Quiz marks', pendingScan.quizzes],
+                ['Assignment marks', pendingScan.assignments],
+                ['Midterm marks', pendingScan.mid],
+                ['Final exam marks', pendingScan.final],
+              ].map(([label, marks]) => (
+                <div key={label}>
+                  <dt>{label}</dt>
+                  <dd>{marks && marks.total > 0 ? `${marks.obtained} / ${marks.total}` : 'Not detected'}</dd>
+                </div>
+              ))}
+            </dl>
+            <p>
+              {scanHasCompleteMarks
+                ? 'Confirm the detected subject name and credits before applying them.'
+                : 'Some mark groups were not detected. You can adjust marks inside the estimator or upload another screenshot.'}
+            </p>
+            <div className="grade-workspace__scan-actions">
+              <button
+                type="button"
+                className="grade-workspace__btn-primary"
+                onClick={handleAddPendingScanToCourses}
+                disabled={
+                  !scanHasCompleteMarks || !isValidCourseCredits(parseNumber(pendingScan.creditHours))
+                }
+              >
+                <AppIcon name="playlist_add" size={18} />
+                <span>Add subject to semester</span>
+              </button>
+              <button
+                type="button"
+                className="grade-workspace__btn-secondary"
+                onClick={handleApplyPendingScanToEstimator}
+              >
+                <span>Apply marks to estimator</span>
+              </button>
+              <button
+                type="button"
+                className="grade-workspace__btn-ghost grade-workspace__scan-discard"
+                onClick={handleDiscardPendingScan}
+              >
+                <span>Discard</span>
+              </button>
+            </div>
+          </div>
+        ) : null}
+      </>
+    );
+  }
 
   return (
     <div className="grade-workspace">
@@ -446,6 +722,14 @@ export function GpaCalculator() {
         </div>
 
         <div className="grade-workspace__header-actions">
+          <button
+            type="button"
+            className="grade-workspace__export-btn"
+            onClick={handleExportJson}
+          >
+            <AppIcon name="download" size={18} />
+            <span>Export JSON</span>
+          </button>
           <button
             type="button"
             className="grade-workspace__print-btn"
@@ -485,6 +769,65 @@ export function GpaCalculator() {
 
       <div className="grade-workspace__layout">
         <div className="grade-workspace__main">
+          <div className="grade-workspace__mobile-summary tabular-nums" aria-label="Live GPA summary">
+            {activeTab === 'semester' ? (
+              <>
+                <div className="grade-workspace__mobile-stat">
+                  <span>SGPA</span>
+                  <strong>{formatGpa(sgpa)}</strong>
+                </div>
+                <div className="grade-workspace__mobile-stat">
+                  <span>Credits</span>
+                  <strong>{ready ? totalCredits : '—'}</strong>
+                </div>
+                <div className="grade-workspace__mobile-stat">
+                  <span>{includeHistory ? 'Est. CGPA' : 'Courses'}</span>
+                  <strong>{includeHistory ? formatGpa(cgpa) : `${completedCount}/${courses.length}`}</strong>
+                </div>
+              </>
+            ) : null}
+            {activeTab === 'planner' ? (
+              <>
+                <div className="grade-workspace__mobile-stat">
+                  <span>Required SGPA</span>
+                  <strong>{requiredDisplay}</strong>
+                </div>
+                <div className="grade-workspace__mobile-stat">
+                  <span>Current</span>
+                  <strong>{validPreviousGpa ? previousGpa.toFixed(2) : '—'}</strong>
+                </div>
+                <div className="grade-workspace__mobile-stat">
+                  <span>Remaining</span>
+                  <strong>{remainingCreditCount !== null ? `${remainingCreditCount} cr` : '—'}</strong>
+                </div>
+              </>
+            ) : null}
+            {activeTab === 'sessional' ? (
+              <>
+                <div className="grade-workspace__mobile-stat">
+                  <span>Est. Grade</span>
+                  <strong>{sessionalResult.letter}</strong>
+                </div>
+                <div className="grade-workspace__mobile-stat">
+                  <span>Score</span>
+                  <strong>{sessionalResult.combinedPct}%</strong>
+                </div>
+                <div className="grade-workspace__mobile-stat">
+                  <span>GPA</span>
+                  <strong>{sessionalResult.point.toFixed(2)}</strong>
+                </div>
+              </>
+            ) : null}
+            {activeTab === 'nat' ? (
+              <>
+                <div className="grade-workspace__mobile-stat">
+                  <span>NAT Aggregate</span>
+                  <strong>{natResult.status === 'valid' ? `${natResult.aggregate.toFixed(2)}%` : '—'}</strong>
+                </div>
+              </>
+            ) : null}
+          </div>
+
           {activeTab === 'semester' ? (
             <div
               id={`${componentId}-panel-semester`}
@@ -496,121 +839,12 @@ export function GpaCalculator() {
                 <div className="grade-workspace__panel-head">
                   <div>
                     <h2 id={`${componentId}-courses-title`}>Semester courses</h2>
-                    <p>Add each course’s credit hours and expected or earned letter grade. Your GPA updates as you enter grades.</p>
+                    <p>Add each course’s credit hours and expected or earned letter grade. Your GPA updates live.</p>
                   </div>
                   <p className="grade-workspace__meta tabular-nums">
                     {courses.length} {courses.length === 1 ? 'course' : 'courses'}
                     {totalCredits > 0 ? ` · ${totalCredits} cr` : ''}
                   </p>
-                </div>
-
-                <div className="grade-workspace__image-import">
-                  <div className="grade-workspace__image-import-copy">
-                    <span className="grade-workspace__image-import-icon" aria-hidden="true">
-                      <AppIcon name="upload_file" size={21} />
-                    </span>
-                    <div>
-                      <h3>Import marks from a screenshot</h3>
-                      <p>Upload a clear CUOnline marks screenshot. We’ll read the subject, marks, and credits, then let you review the grade before adding it.</p>
-                    </div>
-                  </div>
-                  <input
-                    ref={sessionalImageInputRef}
-                    className="grade-workspace__file-input"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handleSessionalImageScan}
-                    aria-label="Upload a subject marks screenshot"
-                  />
-                  <button
-                    type="button"
-                    className="grade-workspace__btn-secondary grade-workspace__image-import-button"
-                    onClick={() => sessionalImageInputRef.current?.click()}
-                    disabled={isScanningSubject}
-                  >
-                    <AppIcon
-                      name={isScanningSubject ? 'progress_activity' : 'upload'}
-                      className={isScanningSubject ? 'is-spinning' : ''}
-                      size={18}
-                    />
-                    <span>{isScanningSubject ? 'Analyzing screenshot…' : 'Choose screenshot'}</span>
-                  </button>
-
-                  {isScanningSubject ? (
-                    <p className="grade-workspace__image-import-status" role="status">Reading the marks table. This may take a few seconds.</p>
-                  ) : null}
-
-                  {!isScanningSubject && scanImageName ? (
-                    <small className="grade-workspace__image-import-hint grade-workspace__file-name" title={scanImageName}>
-                      Screenshot: {scanImageName}
-                    </small>
-                  ) : null}
-
-                  {hasScannedSubject ? (
-                    <div className="grade-workspace__image-import-review" aria-live="polite">
-                      <div className="grade-workspace__image-review-field">
-                        <label htmlFor={`${componentId}-scan-subject`}>Subject name</label>
-                        <input
-                          id={`${componentId}-scan-subject`}
-                          type="text"
-                          value={sessionalSubjectName}
-                          onChange={(event) => setSessionalSubjectName(event.target.value)}
-                          maxLength={100}
-                          aria-label="Review detected subject name"
-                        />
-                      </div>
-                      <div className="grade-workspace__image-review-field">
-                        <span>Estimated grade</span>
-                        <strong className="tabular-nums">
-                          {scanHasCompleteMarks ? `${sessionalResult.letter} · ${sessionalResult.combinedPct}%` : 'Incomplete marks'}
-                        </strong>
-                      </div>
-                      <div className="grade-workspace__image-review-field">
-                        <label htmlFor={`${componentId}-scan-credits`}>Credit hours</label>
-                        <input
-                          id={`${componentId}-scan-credits`}
-                          type="number"
-                          min={COURSE_CREDIT_MIN}
-                          max={COURSE_CREDIT_MAX}
-                          step="1"
-                          inputMode="numeric"
-                          value={sessionalInputs.creditHours}
-                          onChange={(event) =>
-                            setSessionalInputs((current) => ({ ...current, creditHours: event.target.value }))
-                          }
-                          aria-invalid={!isValidCourseCredits(parseNumber(sessionalInputs.creditHours))}
-                        />
-                      </div>
-                      <dl className="grade-workspace__image-import-marks tabular-nums">
-                        {[
-                          ['Quiz marks', scanMarkSummary?.quizzes],
-                          ['Assignment marks', scanMarkSummary?.assignments],
-                          ['Midterm marks', scanMarkSummary?.mid],
-                          ['Final exam marks', scanMarkSummary?.final],
-                        ].map(([label, marks]) => (
-                          <div key={label}>
-                            <dt>{label}</dt>
-                            <dd>{marks && marks.total > 0 ? `${marks.obtained} / ${marks.total}` : 'Not detected'}</dd>
-                          </div>
-                        ))}
-                      </dl>
-                      <p>
-                        {scanHasCompleteMarks
-                          ? 'Check the detected marks. Edit the subject name or credit hours if needed before adding.'
-                          : 'Some mark groups were not detected. Upload a screenshot showing quizzes, assignments, midterm, and final marks to calculate a reliable grade.'}
-                      </p>
-                      <button
-                        type="button"
-                        className="grade-workspace__btn-primary"
-                        onClick={handleApplySessionalToCourses}
-                        disabled={!scanHasCompleteMarks || !isValidCourseCredits(parseNumber(sessionalInputs.creditHours))}
-                      >
-                        <AppIcon name="playlist_add" size={18} />
-                        <span>Add subject to semester</span>
-                      </button>
-                    </div>
-                  ) : null}
-                  <small className="grade-workspace__image-import-hint">PNG, JPEG, or WebP · up to 3 MB</small>
                 </div>
 
                 {courses.length > 0 ? (
@@ -625,6 +859,7 @@ export function GpaCalculator() {
                     <div className="grade-workspace__course-list">
                       {evaluatedCourses.map((course, index) => {
                         const rowId = `${componentId}-course-${course.id}`;
+                        const parsedCr = parseNumber(course.credits);
                         return (
                           <div className="grade-workspace__course-row" key={course.id}>
                             <div className="grade-workspace__course-fields">
@@ -653,20 +888,40 @@ export function GpaCalculator() {
                                 <label className="grade-workspace__mobile-label" htmlFor={`${rowId}-credits`}>
                                   Credits
                                 </label>
-                                <input
-                                  id={`${rowId}-credits`}
-                                  type="number"
-                                  min={COURSE_CREDIT_MIN}
-                                  max={COURSE_CREDIT_MAX}
-                                  step="1"
-                                  inputMode="numeric"
-                                  className="tabular-nums"
-                                  value={course.credits}
-                                  aria-label={`Course ${index + 1} credit hours`}
-                                  aria-invalid={!course.validCredits}
-                                  aria-describedby={!course.validCredits ? `${rowId}-error` : undefined}
-                                  onChange={(event) => updateCourse(course.id, 'credits', event.target.value)}
-                                />
+                                <div className="grade-workspace__credit-stepper">
+                                  <button
+                                    type="button"
+                                    className="grade-workspace__stepper-btn"
+                                    onClick={() => stepCourseCredits(course.id, -1)}
+                                    disabled={Number.isInteger(parsedCr) && parsedCr <= COURSE_CREDIT_MIN}
+                                    aria-label={`Decrease Course ${index + 1} credits`}
+                                  >
+                                    <AppIcon name="remove" size={16} />
+                                  </button>
+                                  <input
+                                    id={`${rowId}-credits`}
+                                    type="number"
+                                    min={COURSE_CREDIT_MIN}
+                                    max={COURSE_CREDIT_MAX}
+                                    step="1"
+                                    inputMode="numeric"
+                                    className="grade-workspace__stepper-input tabular-nums"
+                                    value={course.credits}
+                                    aria-label={`Course ${index + 1} credit hours`}
+                                    aria-invalid={!course.validCredits}
+                                    aria-describedby={!course.validCredits ? `${rowId}-error` : undefined}
+                                    onChange={(event) => updateCourse(course.id, 'credits', event.target.value)}
+                                  />
+                                  <button
+                                    type="button"
+                                    className="grade-workspace__stepper-btn"
+                                    onClick={() => stepCourseCredits(course.id, 1)}
+                                    disabled={Number.isInteger(parsedCr) && parsedCr >= COURSE_CREDIT_MAX}
+                                    aria-label={`Increase Course ${index + 1} credits`}
+                                  >
+                                    <AppIcon name="add" size={16} />
+                                  </button>
+                                </div>
                               </div>
 
                               <div>
@@ -692,7 +947,7 @@ export function GpaCalculator() {
                                 type="button"
                                 className="grade-workspace__icon-btn"
                                 onClick={() => removeCourse(course.id)}
-                                aria-label={`Remove ${course.name || `course ${index + 1}`}`}
+                                aria-label={`Remove ${course.name || `Course ${index + 1}`}`}
                               >
                                 <AppIcon name="close" size={18} />
                               </button>
@@ -714,7 +969,7 @@ export function GpaCalculator() {
                                   <select
                                     value={course.oldGrade}
                                     onChange={(event) => updateCourse(course.id, 'oldGrade', event.target.value)}
-                                    aria-label={`Previous replaced grade for ${course.name || `course ${index + 1}`}`}
+                                    aria-label={`Previous replaced grade for ${course.name || `Course ${index + 1}`}`}
                                   >
                                     {RETAKE_GRADES.map((g) => (
                                       <option key={g.letter} value={g.letter}>
@@ -744,7 +999,7 @@ export function GpaCalculator() {
                 )}
 
                 <div className="grade-workspace__panel-footer">
-                  <button type="button" className="grade-workspace__btn-primary" onClick={() => addCourse()}>
+                  <button type="button" className="grade-workspace__btn-primary grade-workspace__add-btn" onClick={() => addCourse()}>
                     <AppIcon name="add" size={18} />
                     <span>Add course</span>
                   </button>
@@ -752,6 +1007,42 @@ export function GpaCalculator() {
                   <span className="grade-workspace__progress-note tabular-nums">
                     {completedCount} of {courses.length} ready
                   </span>
+                </div>
+
+                <div className="grade-workspace__image-import">
+                  <div className="grade-workspace__image-import-copy">
+                    <span className="grade-workspace__image-import-icon" aria-hidden="true">
+                      <AppIcon name="upload_file" size={21} />
+                    </span>
+                    <div>
+                      <h3>Import marks from a screenshot</h3>
+                      <p>Upload a clear CUOnline marks screenshot. We’ll read the subject, marks, and credits, then let you review before applying them.</p>
+                    </div>
+                  </div>
+                  <input
+                    ref={sessionalImageInputRef}
+                    className="grade-workspace__file-input"
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    onChange={handleSessionalImageScan}
+                    aria-label="Upload a subject marks screenshot"
+                  />
+                  <button
+                    type="button"
+                    className="grade-workspace__btn-secondary grade-workspace__image-import-button"
+                    onClick={() => sessionalImageInputRef.current?.click()}
+                    disabled={isScanningSubject}
+                  >
+                    <AppIcon
+                      name={isScanningSubject ? 'progress_activity' : 'upload'}
+                      className={isScanningSubject ? 'is-spinning' : ''}
+                      size={18}
+                    />
+                    <span>{isScanningSubject ? 'Analyzing screenshot…' : 'Choose screenshot'}</span>
+                  </button>
+
+                  {renderScanReviewFeedback('semester')}
+                  <small className="grade-workspace__image-import-hint">PNG, JPEG, or WebP · up to 3 MB</small>
                 </div>
               </section>
 
@@ -853,39 +1144,56 @@ export function GpaCalculator() {
                     No saved semesters yet. Complete your courses above and save your SGPA to start your trend.
                   </p>
                 ) : (
-                  <div className="grade-workspace__chart-wrap">
-                    <div className="grade-workspace__chart-guides tabular-nums" aria-hidden="true">
-                      {CHART_GUIDES.map((mark) => (
-                        <span key={mark}>{mark.toFixed(1)}</span>
-                      ))}
+                  <>
+                    <div className="grade-workspace__history-summary tabular-nums">
+                      <span>
+                        {semesterHistory.length} {semesterHistory.length === 1 ? 'semester' : 'semesters'} · {savedHistoryStats.credits} cr · {savedHistoryCgpa !== null ? `${savedHistoryCgpa.toFixed(2)} avg CGPA` : '—'}
+                      </span>
+                      {savedHistoryCgpa !== null ? (
+                        <button
+                          type="button"
+                          className="grade-workspace__btn-secondary"
+                          onClick={handleUseHistoryInCgpa}
+                        >
+                          <AppIcon name="history" size={16} />
+                          <span>Use saved history in CGPA</span>
+                        </button>
+                      ) : null}
                     </div>
-                    <div className="grade-workspace__chart-area">
-                      <div
-                        className="grade-workspace__chart-bars"
-                        style={{
-                          gridTemplateColumns: `repeat(${semesterHistory.length}, minmax(3.25rem, 1fr))`,
-                        }}
-                      >
-                        {semesterHistory.map((item) => {
-                          const numericSgpa = Number(item.sgpa) || 0;
-                          const heightPct = Math.max(8, Math.min(100, (numericSgpa / 4) * 100));
-                          return (
-                            <div
-                              key={item.id}
-                              className="grade-workspace__bar-col"
-                              title={`${item.label}: ${numericSgpa.toFixed(2)} SGPA (${item.credits} cr)`}
-                            >
-                              <span className="grade-workspace__bar-value tabular-nums">{numericSgpa.toFixed(2)}</span>
-                              <div className="grade-workspace__bar-track">
-                                <div className="grade-workspace__bar-fill" style={{ height: `${heightPct}%` }} />
+                    <div className="grade-workspace__chart-wrap">
+                      <div className="grade-workspace__chart-guides tabular-nums" aria-hidden="true">
+                        {CHART_GUIDES.map((mark) => (
+                          <span key={mark}>{mark.toFixed(1)}</span>
+                        ))}
+                      </div>
+                      <div className="grade-workspace__chart-area">
+                        <div
+                          className="grade-workspace__chart-bars"
+                          style={{
+                            gridTemplateColumns: `repeat(${semesterHistory.length}, minmax(3.25rem, 1fr))`,
+                          }}
+                        >
+                          {semesterHistory.map((item) => {
+                            const numericSgpa = Number(item.sgpa) || 0;
+                            const heightPct = Math.max(8, Math.min(100, (numericSgpa / 4) * 100));
+                            return (
+                              <div
+                                key={item.id}
+                                className="grade-workspace__bar-col"
+                                title={`${item.label}: ${numericSgpa.toFixed(2)} SGPA (${item.credits} cr)`}
+                              >
+                                <span className="grade-workspace__bar-value tabular-nums">{numericSgpa.toFixed(2)}</span>
+                                <div className="grade-workspace__bar-track">
+                                  <div className="grade-workspace__bar-fill" style={{ height: `${heightPct}%` }} />
+                                </div>
+                                <span className="grade-workspace__bar-label">{item.label}</span>
                               </div>
-                              <span className="grade-workspace__bar-label">{item.label}</span>
-                            </div>
-                          );
-                        })}
+                            );
+                          })}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </>
                 )}
               </section>
             </div>
@@ -1098,14 +1406,9 @@ export function GpaCalculator() {
                       />
                       <span>{isScanningSubject ? 'Analyzing…' : 'Analyze marks screenshot'}</span>
                     </button>
-                    {scanImageName ? (
-                      <small className="grade-workspace__file-name" title={scanImageName}>
-                        {scanImageName}
-                      </small>
-                    ) : (
-                      <small>PNG, JPEG, or WebP · up to 3 MB</small>
-                    )}
+                    {!scanImageName ? <small>PNG, JPEG, or WebP · up to 3 MB</small> : null}
                   </div>
+                  {renderScanReviewFeedback('sessional')}
                 </div>
 
                 <div className="grade-workspace__form-grid">
@@ -1359,7 +1662,8 @@ export function GpaCalculator() {
                 {GRADING_SCALE.map((grade) => (
                   <div className="grade-workspace__grade-cell" key={grade.letter}>
                     <strong>{grade.letter}</strong>
-                    <span>{grade.point.toFixed(2)}</span>
+                    <span>{grade.percentMin}–{grade.percentMax}%</span>
+                    <small>{grade.point.toFixed(2)}</small>
                   </div>
                 ))}
               </div>

@@ -1,0 +1,96 @@
+{
+  "browser": "Chrome/159.0.8154.59",
+  "target": "navigation",
+  "checks": [
+    {
+      "name": "light 360 shell and search",
+      "passed": true
+    },
+    {
+      "name": "light 390 shell and search",
+      "passed": true
+    },
+    {
+      "name": "light 768 shell and search",
+      "passed": true
+    },
+    {
+      "name": "light 1024 shell and search",
+      "passed": true
+    },
+    {
+      "name": "light 1280 shell and search",
+      "passed": true
+    },
+    {
+      "name": "light 1536 shell and search",
+      "passed": true
+    },
+    {
+      "name": "dark 360 shell and search",
+      "passed": true
+    },
+    {
+      "name": "dark 390 shell and search",
+      "passed": true
+    },
+    {
+      "name": "dark 768 shell and search",
+      "passed": true
+    },
+    {
+      "name": "dark 1024 shell and search",
+      "passed": true
+    },
+    {
+      "name": "dark 1280 shell and search",
+      "passed": true
+    },
+    {
+      "name": "dark 1536 shell and search",
+      "passed": true
+    },
+    {
+      "name": "light empty search and modal isolation",
+      "passed": true
+    },
+    {
+      "name": "light quiz deep link and course change",
+      "passed": true
+    },
+    {
+      "name": "light study intent, refresh, Back and Forward",
+      "passed": true
+    },
+    {
+      "name": "light course, paper, history and contextual breadcrumbs",
+      "passed": true
+    },
+    {
+      "name": "light same-route query, preserved keys and guest guards",
+      "passed": true
+    },
+    {
+      "name": "dark empty search and modal isolation",
+      "passed": true
+    },
+    {
+      "name": "dark quiz deep link and course change",
+      "passed": true
+    },
+    {
+      "name": "dark study intent, refresh, Back and Forward",
+      "passed": true
+    },
+    {
+      "name": "dark course, paper, history and contextual breadcrumbs",
+      "passed": true
+    },
+    {
+      "name": "dark same-route query, preserved keys and guest guards",
+      "passed": true
+    }
+  ],
+  "exceptions": [],
+  "consoleErrors": []
+}
