@@ -240,4 +240,11 @@ export async function auditHome({ send, check, navigate, evaluate, wait, key, sc
     await evaluate("document.querySelector('.bento-resume-item').click()");
     await wait("location.hash.startsWith('#paper-view') && document.querySelector('.paperview-container')");
   });
+
+  await navigate('');
+  await check('Returning guest can reopen quiz setup for a previously attempted course', async () => {
+    await wait("Array.from(document.querySelectorAll('.bento-resume-item')).some(item => item.textContent.includes('CSC241'))");
+    await evaluate("Array.from(document.querySelectorAll('.bento-resume-item')).find(item => item.textContent.includes('CSC241')).click()");
+    await wait("location.hash === '#quiz?code=CSC241' && document.querySelector('.quiz-selected-badge')?.textContent.includes('CSC241')");
+  });
 }

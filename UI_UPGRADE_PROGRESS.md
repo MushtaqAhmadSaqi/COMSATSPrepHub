@@ -146,6 +146,15 @@
   - `UI_AUDIT_GUEST=1`: 43/43 passed (13 screenshots, 0 errors).
 - **Authenticated & live catalog scope:** Empty-guest, returning-guest, and JSDOM authenticated/workspace-switch states (`user` prop + `setStudentWorkspaceOwner`) were verified locally. Live Supabase sign-in and live catalog reads were not exercised in headless Chrome because no local `.env` credentials exist.
 
+### Verification on the current checkout · 15 December 2026
+
+The Home redesign shipped in `8c2c5fa`. The follow-up in `8d945c7` keeps the shared search ranking, closes suggestions when focus leaves, omits unverified counts from dropdown rows, and limits remote activity to the current account. Resume cards use a real paper ID and retain available bookmark metadata. Quiz history links open the course setup for a new attempt. Fully live sign-in, catalog completeness, and physical-device behavior remain unverified. The signed-in workspace view and owner switch were exercised locally.
+
+- Lint, 86 application suites, 57 Vitest tests including 30 security tests, and the production build passed. The existing large-chunk warning remains.
+- Chrome/159.0.8154.59 passed all 15 Home checks at 360, 390, 768, 1280 and 1536 CSS px in both themes. The 360 px search was fully visible, dark placeholder contrast measured 7.04:1, and returning guests could reopen a paper and reach the correct quiz setup. The showcase stayed deferred on initial load and mounted with less than 2 px of stage height change.
+- A fresh 360 px load transferred 201,182 encoded bytes of app JS and CSS. The five HTML-linked assets total 200.63 kB gzip, including 13.42 kB CSS. Both remain within the Phase 4 budgets.
+- Reproduce with a local production preview using `UI_AUDIT_BASE_URL=http://127.0.0.1:4184 UI_AUDIT_HOME=1 node tests/.ui-audit-browser.mjs`. The [current results](docs/v2/phase-04/verified/results.json) include responsive measurements. The [mobile](docs/v2/phase-04/verified/home-light-360-after.png), [tablet](docs/v2/phase-04/verified/home-dark-768-after.png), [desktop](docs/v2/phase-04/verified/home-light-1280-after.png) and [returning-guest](docs/v2/phase-04/verified/home-returning-dark-1280-after.png) captures show the verified checkout.
+
 ### Matched screenshots
 
 | View | Before | After |

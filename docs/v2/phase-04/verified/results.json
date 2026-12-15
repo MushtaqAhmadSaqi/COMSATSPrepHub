@@ -1,0 +1,283 @@
+{
+  "browser": "Chrome/159.0.8154.59",
+  "checks": [
+    {
+      "name": "Fresh 360px Home stays under 210 kB and defers showcase chunk",
+      "passed": true
+    },
+    {
+      "name": "Home layout light at 360px",
+      "passed": true
+    },
+    {
+      "name": "Home layout light at 390px",
+      "passed": true
+    },
+    {
+      "name": "Home layout light at 768px",
+      "passed": true
+    },
+    {
+      "name": "Home layout light at 1280px",
+      "passed": true
+    },
+    {
+      "name": "Home layout light at 1536px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 360px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 390px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 768px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 1280px",
+      "passed": true
+    },
+    {
+      "name": "Home layout dark at 1536px",
+      "passed": true
+    },
+    {
+      "name": "Deferred showcase mounts cleanly without layout jump",
+      "passed": true
+    },
+    {
+      "name": "Unified Home search navigates to CSC211 on ArrowDown + Enter",
+      "passed": true
+    },
+    {
+      "name": "Returning guest Continue Studying resumes real saved paper",
+      "passed": true
+    },
+    {
+      "name": "Returning guest can reopen quiz setup for a previously attempted course",
+      "passed": true
+    }
+  ],
+  "screenshots": [
+    "home-dark-768-after.png",
+    "home-light-1280-after.png",
+    "home-light-360-after.png",
+    "home-returning-dark-1280-after.png"
+  ],
+  "blockedRequests": [],
+  "networkErrors": [],
+  "consoleErrors": [],
+  "exceptions": [],
+  "target": "home",
+  "stage": "after",
+  "measurements": [
+    {
+      "theme": "light",
+      "width": 360,
+      "viewportWidth": 354,
+      "viewportHeight": 640,
+      "documentScrollWidth": 354,
+      "searchRect": {
+        "top": 280,
+        "bottom": 324,
+        "width": 176,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": {
+        "ratio": 7.5231778122432,
+        "placeholderColor": "rgb(71, 85, 105)",
+        "boxBg": "rgba(255, 255, 255, 0.88)"
+      }
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "viewportWidth": 384,
+      "viewportHeight": 844,
+      "documentScrollWidth": 384,
+      "searchRect": {
+        "top": 280,
+        "bottom": 324,
+        "width": 206,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "light",
+      "width": 768,
+      "viewportWidth": 762,
+      "viewportHeight": 900,
+      "documentScrollWidth": 762,
+      "searchRect": {
+        "top": 309,
+        "bottom": 353,
+        "width": 526,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "light",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "viewportHeight": 900,
+      "documentScrollWidth": 1274,
+      "searchRect": {
+        "top": 353,
+        "bottom": 397,
+        "width": 526,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "light",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "viewportHeight": 900,
+      "documentScrollWidth": 1530,
+      "searchRect": {
+        "top": 353,
+        "bottom": 397,
+        "width": 526,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "dark",
+      "width": 360,
+      "viewportWidth": 354,
+      "viewportHeight": 640,
+      "documentScrollWidth": 354,
+      "searchRect": {
+        "top": 280,
+        "bottom": 324,
+        "width": 176,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": {
+        "ratio": 7.03609562052461,
+        "placeholderColor": "rgb(148, 163, 184)",
+        "boxBg": "rgba(15, 23, 42, 0.88)"
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "viewportWidth": 384,
+      "viewportHeight": 844,
+      "documentScrollWidth": 384,
+      "searchRect": {
+        "top": 280,
+        "bottom": 324,
+        "width": 206,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "dark",
+      "width": 768,
+      "viewportWidth": 762,
+      "viewportHeight": 900,
+      "documentScrollWidth": 762,
+      "searchRect": {
+        "top": 309,
+        "bottom": 353,
+        "width": 526,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "dark",
+      "width": 1280,
+      "viewportWidth": 1274,
+      "viewportHeight": 900,
+      "documentScrollWidth": 1274,
+      "searchRect": {
+        "top": 353,
+        "bottom": 397,
+        "width": 526,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    },
+    {
+      "theme": "dark",
+      "width": 1536,
+      "viewportWidth": 1530,
+      "viewportHeight": 900,
+      "documentScrollWidth": 1530,
+      "searchRect": {
+        "top": 353,
+        "bottom": 397,
+        "width": 526,
+        "height": 44
+      },
+      "overflowing": [],
+      "undersized": [],
+      "placeholder": null
+    }
+  ],
+  "initial360Network": {
+    "totalEncodedBytes": 201182,
+    "hasShowcaseChunk": false,
+    "files": [
+      {
+        "name": "theme-init.js",
+        "encodedBodySize": 563
+      },
+      {
+        "name": "index-BvgK3hsp.js",
+        "encodedBodySize": 45802
+      },
+      {
+        "name": "vendor-react-CdkWbty6.js",
+        "encodedBodySize": 45490
+      },
+      {
+        "name": "vendor-motion-BrMj_XAI.js",
+        "encodedBodySize": 42445
+      },
+      {
+        "name": "vendor-supabase-D2gm834s.js",
+        "encodedBodySize": 53465
+      },
+      {
+        "name": "index-jYzoon1t.css",
+        "encodedBodySize": 13417
+      }
+    ]
+  },
+  "fontStatus": {
+    "inter": true,
+    "display": true,
+    "icons": true
+  },
+  "completed": true
+}

@@ -1654,7 +1654,7 @@ await runTest('Home workspace: populated study states prioritize and deduplicate
       { id: 'a2', type: 'quiz', title: 'Object Oriented Programming', subjectCode: 'CSC241', description: '4/5 correct', time: 'Today' }
     ],
     bookmarkedPapers: [
-      { id: 'p1', title: 'DSA Midterm 2025', subjectCode: 'CSC211', term: 'Midterm' },
+      { id: 'p1', title: 'DSA Midterm 2025', subjectCode: 'CSC211', term: 'Midterm', file_url: 'https://example.test/paper.pdf' },
       { id: 'p2', title: 'Calculus Terminal 2024', subjectCode: 'MTH104', term: 'Terminal' }
     ],
     revisionDeckIds: ['fc-1', 'fc-2'],
@@ -1665,6 +1665,7 @@ await runTest('Home workspace: populated study states prioritize and deduplicate
   assert.equal(items.length, 5);
   assert.equal(items[0].kind, 'paper');
   assert.equal(items[0].paper.id, 'p1');
+  assert.equal(items[0].paper.file_url, 'https://example.test/paper.pdf');
   assert.equal(items[1].kind, 'route');
   assert.equal(items[1].path, 'quiz?code=CSC241');
   assert.equal(items[2].paper.id, 'p2');
