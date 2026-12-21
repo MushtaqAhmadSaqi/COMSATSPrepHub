@@ -92,8 +92,16 @@ export function verifyTrustedOrigin(req) {
   return { ok: false, status: 403, error: 'Untrusted request origin.' };
 }
 
+function getRateLimitConfig() {
+  const { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN, KV_REST_API_URL, KV_REST_API_TOKEN } = process.env;
+  if (UPSTASH_REDIS_REST_URL && UPSTASH_REDIS_REST_TOKEN) {
+    return { url: UPSTASH_REDIS_REST_URL, token: UPSTASH_REDIS_REST_TOKEN };
+  }
+  return KV_REST_API_URL && KV_REST_API_TOKEN ? { url: KV_REST_API_URL, token: KV_REST_API_TOKEN } : null;
+}
+
 export function isRateLimitConfigured() {
-  return Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN);
+  return Boolean(getRateLimitConfig());
 }
 
 /**
@@ -102,16 +110,15 @@ export function isRateLimitConfigured() {
  * turn into an unlimited endpoint.
  */
 export async function checkRateLimit({ req, scope, limit, tooManyMessage }) {
-  const url = process.env.UPSTASH_REDIS_REST_URL;
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
-
-  if (!url || !token) {
+  const config = getRateLimitConfig();
+  if (!config) {
     return {
       allowed: false,
       status: 503,
       error: 'Request rate limiting is not configured on the server.'
     };
   }
+  const { url, token } = config;
 
   try {
     const key = `ratelimit:${scope}:${getClientIp(req)}`;

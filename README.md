@@ -146,7 +146,7 @@ Then open the local URL shown by Vite.
 
 ### Production AI setup
 
-1. Connect an Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the Vercel project's Production environment.
+1. Connect an Upstash Redis database to the Vercel project's Production environment. The Marketplace integration sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`. For a manual connection, set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
 2. Verify that Production has `SUPABASE_SERVICE_ROLE_KEY` and a matching `SUPABASE_URL` or `VITE_SUPABASE_URL`. Use the same Supabase project that the browser uses. Set `GEMINI_API_KEY` for screenshot import and for Gemini-backed quizzes.
 3. Apply any pending Supabase migrations, then redeploy the Vercel production deployment so it picks up the environment variables. Sign in to the live app and generate a quiz and import a sample marks screenshot to verify both providers respond.
 
