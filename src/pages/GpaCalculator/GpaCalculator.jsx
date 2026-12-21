@@ -305,7 +305,7 @@ export function GpaCalculator() {
       return;
     }
     if (file.size > 3 * 1024 * 1024) {
-      const msg = 'The screenshot must be smaller than 3 MB.';
+      const msg = 'The screenshot must be 3 MB or smaller.';
       setScanError(msg);
       toast.error(msg);
       return;

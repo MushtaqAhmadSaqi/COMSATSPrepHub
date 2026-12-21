@@ -52,6 +52,7 @@ export default function TakeAiQuiz({
   const finishedRef = useRef(false);
   const score = scoreAnswers(userAnswers);
   const sourceMeta = useMemo(() => resolveQuizSource(questions), [questions]);
+  const quizTitle = sourceMeta.isFallback ? 'Curated Practice Quiz' : quizParams.topic || 'Practice Quiz';
 
   useEffect(() => {
     if (!loading) return undefined;
@@ -197,7 +198,7 @@ export default function TakeAiQuiz({
       setElapsedSec(elapsed);
       const pct = Math.round((score / questions.length) * 100);
       recordQuizAttempt({
-        subject: quizParams.topic || 'AI Practice Quiz',
+        subject: quizTitle,
         subjectCode: quizParams.subjectCode || '',
         score,
         totalQuestions: questions.length,
@@ -233,7 +234,7 @@ export default function TakeAiQuiz({
 
   const handleExportQuizJson = () => {
     const exportPayload = {
-      title: `${quizParams.topic} (${quizParams.difficulty})`,
+      title: `${quizTitle} (${quizParams.difficulty})`,
       source: sourceMeta.provider,
       isFallback: sourceMeta.isFallback,
       exportedAt: new Date().toISOString(),
@@ -251,7 +252,7 @@ export default function TakeAiQuiz({
 
   const handleShareWhatsApp = () => {
     const pct = Math.round((score / questions.length) * 100);
-    const text = `I scored ${score}/${questions.length} (${pct}%) on a ${sourceMeta.shareLabel} "${quizParams.topic}" quiz on COMSATSPrepHub! Try it: ${window.location.origin}/#ai-quiz-generator`;
+    const text = `I scored ${score}/${questions.length} (${pct}%) on "${quizTitle}" (${sourceMeta.shareLabel}) on COMSATSPrepHub! Try it: ${window.location.origin}/#ai-quiz-generator`;
     window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -444,7 +445,7 @@ export default function TakeAiQuiz({
           </h1>
 
           <p className="ai-quiz-finish-meta">
-            Topic: <strong>{quizParams.topic}</strong> ({quizParams.difficulty})
+            <strong>{quizTitle}</strong> ({quizParams.difficulty})
           </p>
 
           <p className="quiz-source-caption">
@@ -608,7 +609,7 @@ export default function TakeAiQuiz({
             <AppIcon name={sourceMeta.isFallback ? 'menu_book' : 'auto_awesome'} size={14} />
             {sourceMeta.badgeLabel} · {quizParams.difficulty || 'Medium'}
           </div>
-          <h1 className="ai-quiz-topic-name ai-quiz-topic-heading">{quizParams.topic || 'Practice Quiz'}</h1>
+          <h1 className="ai-quiz-topic-name ai-quiz-topic-heading">{quizTitle}</h1>
         </div>
         <div className="ai-quiz-header-meta">
           <button

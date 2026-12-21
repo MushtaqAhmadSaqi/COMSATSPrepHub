@@ -120,7 +120,7 @@ cp .env.example .env
 | `VITE_SUPABASE_ANON_KEY` | Browser | Optional | Public Supabase key (RLS enforced) |
 | `VITE_ADMIN_EMAILS` | Browser | Optional | Comma-separated admin emails |
 | `VITE_GA_MEASUREMENT_ID` | Browser | Optional | Consent-gated Google Analytics ID |
-| `GEMINI_API_KEY` | Server | Recommended | Primary AI provider |
+| `GEMINI_API_KEY` | Server | Required for screenshot import | Primary quiz provider and screenshot OCR |
 | `GROQ_API_KEY` | Server | Optional | Secondary AI fallback |
 | `OPENROUTER_API_KEY` | Server | Optional | Tertiary AI fallback |
 | `SUPABASE_SERVICE_ROLE_KEY` | Server | Required for `/api` | Server-only session verification and quota checks |
@@ -128,13 +128,13 @@ cp .env.example .env
 | `UPSTASH_REDIS_REST_URL` | Server | Required for `/api` | Distributed rate limiting |
 | `UPSTASH_REDIS_REST_TOKEN` | Server | Required for `/api` | Upstash Redis authentication |
 
-Both API routes fail closed: if server authentication or the rate limiter is not configured, they return `503` and the client falls back to the curated question bank instead of calling a paid AI provider anonymously.
+If server authentication or rate limiting is missing, both API routes return `503`. Quiz generation opens the curated question bank, and the GPA calculator still accepts manual entry.
 
 </details>
 
 ### 3. Apply the database migration
 
-Run the migrations in [`supabase/migrations/`](./supabase/migrations/) in timestamp order in the Supabase SQL Editor if you are enabling cloud features. The latest migration adds the live dashboard activity feed.
+Apply the migrations in [`supabase/migrations/`](./supabase/migrations/) in timestamp order if you are enabling cloud features. The initial schema includes the quiz quota function, and `20261106000000_user_activity.sql` creates the dashboard activity table.
 
 ### 4. Start the app
 
@@ -143,6 +143,12 @@ npm run dev
 ```
 
 Then open the local URL shown by Vite.
+
+### Production AI setup
+
+1. Connect an Upstash Redis database and set `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` in the Vercel project's Production environment.
+2. Verify that Production has `SUPABASE_SERVICE_ROLE_KEY` and a matching `SUPABASE_URL` or `VITE_SUPABASE_URL`. Use the same Supabase project that the browser uses. Set `GEMINI_API_KEY` for screenshot import and for Gemini-backed quizzes.
+3. Apply any pending Supabase migrations, then redeploy the Vercel production deployment so it picks up the environment variables. Sign in to the live app and generate a quiz and import a sample marks screenshot to verify both providers respond.
 
 ## 🛠️ Developer commands
 

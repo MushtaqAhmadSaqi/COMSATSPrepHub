@@ -154,14 +154,17 @@ await runTest('API Security (/api/generate-quiz): Rejects non-POST and missing s
   assert.ok(bodyPayload?.error);
 });
 
-await runTest('API Security (/api/analyze-screenshot): Enforces 4MB base64 payload limit (HTTP 413)', async () => {
+await runTest('API Validation (/api/analyze-screenshot): Accepts 3 MiB of image data and rejects larger uploads', async () => {
   let statusCode = 200;
   const mockRes = {
     status(c) { statusCode = c; return this; },
     json() { return this; }
   };
 
-  const hugePayload = 'A'.repeat(4 * 1024 * 1024 + 100);
+  const maxImage = `data:image/jpeg;base64,${'A'.repeat(4 * 1024 * 1024)}`;
+  assert.equal(parseImageDataUrl(maxImage).ok, true);
+
+  const hugePayload = `${maxImage}AA==`;
   await analyzeScreenshotHandler({ method: 'POST', headers: {}, body: { imageBase64: hugePayload } }, mockRes);
   assert.equal(statusCode, 413);
 });

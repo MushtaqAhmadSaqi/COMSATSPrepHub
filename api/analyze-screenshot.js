@@ -10,7 +10,8 @@ import {
 } from './_lib/security.js';
 
 const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-const MAX_BASE64_LENGTH = 4 * 1024 * 1024; // ~3 MB image max
+const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
+const MAX_DATA_URL_LENGTH = 4 * Math.ceil(MAX_IMAGE_BYTES / 3) + 'data:image/jpeg;base64,'.length;
 const ALLOWED_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 const TIMEOUT_MS = 9500;
 const RATE_LIMIT_PER_MINUTE = 5;
@@ -21,7 +22,7 @@ export function parseImageDataUrl(rawImage) {
   if (!value) {
     return { ok: false, status: 400, error: 'Screenshot image data is required.' };
   }
-  if (value.length > MAX_BASE64_LENGTH) {
+  if (value.length > MAX_DATA_URL_LENGTH) {
     return { ok: false, status: 413, error: 'Screenshot image exceeds the 3 MB size limit.' };
   }
 
