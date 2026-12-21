@@ -9,7 +9,7 @@ import {
   sendError
 } from './_lib/security.js';
 
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-3.8-flash';
 const MAX_IMAGE_BYTES = 3 * 1024 * 1024;
 const MAX_DATA_URL_LENGTH = 4 * Math.ceil(MAX_IMAGE_BYTES / 3) + 'data:image/jpeg;base64,'.length;
 const ALLOWED_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
