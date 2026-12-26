@@ -1,4 +1,4 @@
-import { paperMatchesQuery } from '../src/utils/paperSearch.js';
+import { paperMatchesQuery, normalizeExamType, getPaperDepartment, getPaperFacets, filterPapers } from '../src/utils/paperSearch.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
@@ -9,7 +9,8 @@ import { getCommandPaletteResults } from '../src/utils/fuzzySearch.js';
 import generateQuizHandler, { parseAndValidateQuiz } from '../api/generate-quiz.js';
 import analyzeScreenshotHandler, { parseImageDataUrl, validateOcrPayload } from '../api/analyze-screenshot.js';
 import { checkRateLimit, requireUser, reserveAiQuizUsage } from '../api/_lib/security.js';
-import { generateQuizWithGemini, AiQuizRequestError } from '../src/services/aiQuizService.js';
+import { generateQuizWithGemini, getCuratedPracticeQuestions, AiQuizRequestError } from '../src/services/aiQuizService.js';
+import { updatePageSeo } from '../src/utils/seo.js';
 import { resolveDisplayMath } from '../src/components/MathText/mathRenderSafety.js';
 import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../src/utils/quizSession.js';
 import { getPaperKey, hasPaperIdentity } from '../src/utils/paperSelection.js';
@@ -936,7 +937,7 @@ await runTest('Navbar: tablet widths keep the bottom nav instead of overflowing 
 
 await runTest('Service Worker: navigation refreshes the cached shell', () => {
   const sw = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8');
-  assert.ok(sw.includes("comsatsprephub-shell-v4"), 'Cache name must be bumped when shell logic changes');
+  assert.ok(/comsatsprephub-shell-v[5-9]/.test(sw), 'Cache name must be bumped when shell logic changes');
   assert.ok(
     /cache\.put\('\/index\.html', clone\)/.test(sw),
     'Successful navigations must refresh the offline shell'
@@ -1947,6 +1948,92 @@ await runTest('GPA Engine: COMSATS scale boundaries, projections, NAT weights, a
   });
   assert.equal(zeroTotals.theoryPct, 0);
   assert.equal(zeroTotals.letter, 'F');
+});
+
+await runTest('Paper metadata: normalizeExamType and getPaperDepartment unify inconsistent records', () => {
+  assert.equal(normalizeExamType('Mid Term', 'Mid Term - Fall 2024'), 'Midterm');
+  assert.equal(normalizeExamType('Mid-Term', ''), 'Midterm');
+  assert.equal(normalizeExamType('Finalterm', 'Final Term - Spring 2025'), 'Terminal');
+  assert.equal(normalizeExamType('Terminal', 'Mid Term Examination - Spring 2026'), 'Midterm');
+  assert.equal(normalizeExamType('Exam', 'Mid-Term - Fall 2023'), 'Midterm');
+  assert.equal(normalizeExamType('Sample', 'Sample Practice Paper A'), 'Sample');
+
+  assert.equal(getPaperDepartment({ subjectCode: 'MTH-104' }), 'Math');
+  assert.equal(getPaperDepartment({ subjectCode: 'EEE-241' }), 'Electrical');
+  assert.equal(getPaperDepartment({ subjectCode: 'MATH102' }), 'Math');
+  assert.equal(getPaperDepartment({ subjectCode: 'AIC 270' }), 'CS & IT');
+  assert.equal(getPaperDepartment({ subjectCode: 'CSC-211', department: 'Other' }), 'CS & IT');
+
+  const papers = [
+    { id: '1', subjectCode: 'MTH-104', term: 'Mid Term', title: 'Mid Term - Fall 2024', year: 2024, semester: 'Fall' },
+    { id: '2', subjectCode: 'CSC211', term: 'Terminal', title: 'Mid Term Examination - Spring 2026', year: 2026, semester: 'Spring' },
+    { id: '3', subjectCode: 'EEE-241', term: 'Finalterm', title: 'Finalterm - Fall 2025', year: 2025, semester: 'Fall' }
+  ];
+  const facets = getPaperFacets(papers);
+  assert.deepEqual(facets.examTypes, ['Midterm', 'Terminal']);
+  assert.deepEqual(facets.departments, ['CS & IT', 'Electrical', 'Math']);
+  assert.equal(filterPapers(papers, { examType: 'Midterm' }).length, 2);
+});
+
+await runTest('Guest Quiz: getCuratedPracticeQuestions validates input and tags Curated Bank provenance', () => {
+  assert.throws(() => getCuratedPracticeQuestions({ subject: '   ' }), /Enter a topic/);
+  assert.throws(() => getCuratedPracticeQuestions({ subject: 'DSA', numQuestions: 0 }), /1 and 20/);
+  assert.throws(() => getCuratedPracticeQuestions({ subject: 'DSA', numQuestions: 25 }), /1 and 20/);
+
+  const qs = getCuratedPracticeQuestions({
+    subject: 'Data Structures',
+    subjectCode: 'CSC211',
+    numQuestions: 5,
+    difficulty: 'Medium'
+  });
+  assert.equal(qs.length, 5);
+  assert.ok(qs.every((q) => q.provider === 'Curated Bank' && q.options.length === 4));
+});
+
+await runTest('SEO: unknown routes render 404 title and noindex robots directive', () => {
+  const prevDocument = globalThis.document;
+  const metaMap = new Map();
+  const makeMeta = (attr, key) => {
+    const el = {
+      attrs: { [attr]: key },
+      setAttribute(name, value) { this.attrs[name] = value; }
+    };
+    metaMap.set(`${attr}:${key}`, el);
+    return el;
+  };
+  globalThis.document = {
+    title: '',
+    head: { appendChild() {} },
+    querySelector(selector) {
+      const m = selector.match(/^meta\[([^=]+)="([^"]+)"\]$/);
+      if (m) return metaMap.get(`${m[1]}:${m[2]}`) || null;
+      return null;
+    },
+    createElement() {
+      return {
+        attrs: {},
+        setAttribute(name, value) {
+          this.attrs[name] = value;
+          if (name === 'name' || name === 'property') {
+            metaMap.set(`${name}:${value}`, this);
+          }
+        }
+      };
+    }
+  };
+  try {
+    makeMeta('name', 'description');
+    makeMeta('name', 'robots');
+    updatePageSeo('does-not-exist-404');
+    assert.match(globalThis.document.title, /404/);
+    assert.equal(metaMap.get('name:robots').attrs.content, 'noindex, nofollow');
+
+    updatePageSeo('privacy');
+    assert.match(globalThis.document.title, /Privacy Policy/);
+    assert.equal(metaMap.get('name:robots').attrs.content, 'index, follow');
+  } finally {
+    globalThis.document = prevDocument;
+  }
 });
 
 if (failed > 0) {

@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
 import { fetchSubjectsFromSupabase } from '../../services/papersService';
-import { generateQuizWithGemini } from '../../services/aiQuizService';
+import { generateQuizWithGemini, getCuratedPracticeQuestions, AiQuizRequestError } from '../../services/aiQuizService';
+import { authHelper } from '../../services/supabase';
 import { recordQuizAttempt, getStudentPrefs, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard } from '../../utils/studyTracker';
 import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../../utils/quizSession';
 import { resolveQuizSource, buildQuizAnalytics, getMissedQuizTopics } from '../../utils/quizProvenance';
@@ -90,7 +91,7 @@ function AnimatedOption({ letter, opt, index, selectedOption, revealed, showFeed
   );
 }
 
-export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, preferredLang }) {
+export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, preferredLang, user = null, onOpenAuth = () => {} }) {
   const [step, setStep] = useState('select');
   const [subjects, setSubjects] = useState([]);
   const [subjectsLoading, setSubjectsLoading] = useState(true);
@@ -114,6 +115,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
   const [markedForReview, setMarkedForReview] = useState({});
   const [userAnswers, setUserAnswers] = useState({});
   const [error, setError] = useState('');
+  const [showCuratedFallbackBtn, setShowCuratedFallbackBtn] = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
   const [confirmFinish, setConfirmFinish] = useState(false);
   const [elapsedSec, setElapsedSec] = useState(null);
@@ -204,6 +206,19 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
     setStep('playing');
   };
 
+  const startCuratedQuiz = () => {
+    if (!selectedSubject) return;
+    setError('');
+    setShowCuratedFallbackBtn(false);
+    const curatedQuestions = getCuratedPracticeQuestions({
+      subject: selectedSubject.name,
+      subjectCode: selectedSubject.code,
+      numQuestions,
+      difficulty
+    });
+    startQuizWithQuestions(curatedQuestions);
+  };
+
   const handleGenerateQuiz = async () => {
     if (!selectedSubject) return;
     generateAbortRef.current?.abort();
@@ -211,7 +226,15 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
     generateAbortRef.current = controller;
     setStep('loading');
     setError('');
+    setShowCuratedFallbackBtn(false);
     try {
+      const token = await authHelper.getAccessToken();
+      if (!token) {
+        if (!controller.signal.aborted) {
+          startCuratedQuiz();
+        }
+        return;
+      }
       const generatedQuestions = await generateQuizWithGemini({
         subject: selectedSubject.name,
         subjectCode: selectedSubject.code,
@@ -228,6 +251,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
         setStep('configure');
         return;
       }
+      setShowCuratedFallbackBtn(err instanceof AiQuizRequestError);
       setError(err.message || 'Failed to generate quiz. Please try again.');
       setStep('configure');
     }
@@ -472,7 +496,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
             spellCheck={false}
             autoComplete="off"
             className="quiz-search-input"
-            placeholder="Search by course name or code (e.g. CSC211)…"
+            placeholder="Search course name or code…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             aria-label="Search subjects"
@@ -539,7 +563,7 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
                   <span>{subj.department}</span>
                   <span className="quiz-subject-papers tabular-nums">
                     <AppIcon name="description" size={14} />
-                    {subj.papers} Papers
+                    {subj.papers} {subj.papers === 1 ? 'paper' : 'papers'}
                   </span>
                 </div>
               </m.button>
@@ -642,10 +666,29 @@ export default function Quiz({ onExamActiveChange, courseCode, onClearCourse, pr
             </div>
           </div>
 
+          {!user && (
+            <p className="quiz-mode-note quiz-guest-note">
+              Guest mode uses the built-in COMSATS curated question bank.{' '}
+              <button type="button" className="quiz-inline-link-btn" onClick={onOpenAuth}>
+                Sign in
+              </button>{' '}
+              for live AI-generated quizzes.
+            </p>
+          )}
+
           {error && (
             <div className="quiz-error-alert" role="alert">
               <AppIcon name="error" size={18} />
-              {error}
+              <span>{error}</span>
+              {showCuratedFallbackBtn && (
+                <button
+                  type="button"
+                  className="quiz-inline-link-btn"
+                  onClick={startCuratedQuiz}
+                >
+                  Practice with Curated Bank instead
+                </button>
+              )}
             </div>
           )}
 

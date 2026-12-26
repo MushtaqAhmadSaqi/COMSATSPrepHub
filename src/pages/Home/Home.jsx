@@ -510,7 +510,9 @@ export default function Home({
               >
                 <AppIcon name="search" size={18} />
                 <span>Quick Switcher</span>
-                <kbd className="home-kbd mono-code">Ctrl K</kbd>
+                <kbd className="home-kbd mono-code">
+                  {typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'}
+                </kbd>
               </button>
             </div>
           </div>
@@ -732,7 +734,9 @@ export default function Home({
               >
                 <div className="home-dept-top">
                   <span className="home-dept-name">{dept.department}</span>
-                  <span className="home-dept-count tabular-nums">{dept.courseCount} courses</span>
+                  <span className="home-dept-count tabular-nums">
+                    {dept.courseCount} {dept.courseCount === 1 ? 'course' : 'courses'}
+                  </span>
                 </div>
                 <div className="home-dept-codes mono-code" translate="no">
                   {dept.sampleCodes.join(' · ')}
@@ -818,7 +822,7 @@ export default function Home({
                 </section>
               )}
             >
-              <ExamLoopPlayer isDark={isDark} />
+              <ExamLoopPlayer isDark={isDark} stats={platformStats} />
             </Suspense>
           ) : (
             <section

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { m, AnimatePresence } from 'framer-motion';
-import { generateQuizWithGemini, AiQuizRequestError } from '../../services/aiQuizService';
+import { generateQuizWithGemini, getCuratedPracticeQuestions, AiQuizRequestError } from '../../services/aiQuizService';
 import { recordAiQuizGeneration, recordQuizAttempt, getRevisionDeckIds, toggleRevisionCard, quizQuestionToFlashcard } from '../../utils/studyTracker';
 import { canSubmitAnswer, scoreAnswers, getAnswerState } from '../../utils/quizSession';
 import { resolveQuizSource, buildQuizAnalytics, getMissedQuizTopics } from '../../utils/quizProvenance';
@@ -43,6 +43,7 @@ export default function TakeAiQuiz({
   const [elapsedSec, setElapsedSec] = useState(null);
   const [errorInfo, setErrorInfo] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [forceCurated, setForceCurated] = useState(Boolean(quizParams?.mode === 'curated'));
   const [revisionIds, setRevisionIds] = useState(() => getRevisionDeckIds());
 
   const toast = useToast();
@@ -61,6 +62,10 @@ export default function TakeAiQuiz({
     }, 900);
     return () => clearInterval(interval);
   }, [loading]);
+
+  useEffect(() => {
+    setForceCurated(Boolean(quizParams?.mode === 'curated'));
+  }, [quizParams?.topic, quizParams?.subjectCode, quizParams?.mode]);
 
   useEffect(() => {
     let cancelled = false;
@@ -84,15 +89,23 @@ export default function TakeAiQuiz({
       finishedRef.current = false;
 
       try {
-        const generated = await generateQuizWithGemini({
-          subject: quizParams.topic || 'General Knowledge',
-          subjectCode: quizParams.subjectCode || '',
-          topic: quizParams.topic || '',
-          questionType: quizParams.questionType || 'mcq',
-          numQuestions: quizParams.numQuestions || 10,
-          difficulty: quizParams.difficulty || 'Medium',
-          signal: controller.signal
-        });
+        const useCurated = forceCurated || quizParams?.mode === 'curated';
+        const generated = useCurated
+          ? getCuratedPracticeQuestions({
+              subject: quizParams.topic || 'General Knowledge',
+              subjectCode: quizParams.subjectCode || '',
+              numQuestions: quizParams.numQuestions || 10,
+              difficulty: quizParams.difficulty || 'Medium'
+            })
+          : await generateQuizWithGemini({
+              subject: quizParams.topic || 'General Knowledge',
+              subjectCode: quizParams.subjectCode || '',
+              topic: quizParams.topic || '',
+              questionType: quizParams.questionType || 'mcq',
+              numQuestions: quizParams.numQuestions || 10,
+              difficulty: quizParams.difficulty || 'Medium',
+              signal: controller.signal
+            });
 
         if (!cancelled) {
           const meta = resolveQuizSource(generated);
@@ -132,6 +145,8 @@ export default function TakeAiQuiz({
     quizParams.difficulty,
     quizParams.numQuestions,
     quizParams.questionType,
+    quizParams.mode,
+    forceCurated,
     reloadKey
   ]);
 
@@ -384,7 +399,11 @@ export default function TakeAiQuiz({
               <button
                 type="button"
                 className="btn-quiz-next btn-quiz-secondary"
-                onClick={() => onNavigate('quiz')}
+                onClick={() => {
+                  setForceCurated(true);
+                  setErrorInfo(null);
+                  setReloadKey((value) => value + 1);
+                }}
               >
                 <AppIcon name="menu_book" size={18} />
                 Practice Curated Quiz

@@ -716,11 +716,11 @@ export function GpaCalculator() {
           <div className="grade-workspace__mobile-summary tabular-nums" aria-label="Live GPA summary">
             {activeTab === 'semester' ? (
               <>
-                <div className="grade-workspace__mobile-stat">
+                <div className={`grade-workspace__mobile-stat${sgpa === null ? ' grade-workspace__mobile-stat--empty' : ''}`}>
                   <span>SGPA</span>
                   <strong>{formatGpa(sgpa)}</strong>
                 </div>
-                <div className="grade-workspace__mobile-stat">
+                <div className={`grade-workspace__mobile-stat${!ready ? ' grade-workspace__mobile-stat--empty' : ''}`}>
                   <span>Credits</span>
                   <strong>{ready ? totalCredits : '—'}</strong>
                 </div>
@@ -1623,7 +1623,7 @@ export function GpaCalculator() {
             <section className="grade-workspace__result-card" aria-labelledby={`${componentId}-result-title`}>
               <h2 id={`${componentId}-result-title`}>Semester GPA</h2>
 
-              <div className="grade-workspace__score tabular-nums" aria-live="polite" aria-atomic="true">
+              <div className={`grade-workspace__score tabular-nums${sgpa === null ? ' grade-workspace__score--empty' : ''}`} aria-live="polite" aria-atomic="true">
                 <strong>{formatGpa(sgpa)}</strong>
                 <span>/ 4.00</span>
               </div>
@@ -1697,7 +1697,7 @@ export function GpaCalculator() {
                     : 'Required future SGPA'}
               </h2>
 
-              <div className="grade-workspace__score tabular-nums" role="status" aria-live="polite" aria-atomic="true">
+              <div className={`grade-workspace__score tabular-nums${requiredDisplay === '—' ? ' grade-workspace__score--empty' : ''}`} role="status" aria-live="polite" aria-atomic="true">
                 <strong>{requiredDisplay}</strong>
                 <span>/ 4.00</span>
               </div>
@@ -1816,7 +1816,7 @@ export function GpaCalculator() {
             <section className="grade-workspace__result-card" aria-labelledby={`${componentId}-nat-result-title`}>
               <h2 id={`${componentId}-nat-result-title`}>Admission aggregate</h2>
 
-              <div className="grade-workspace__score tabular-nums" role="status" aria-live="polite" aria-atomic="true">
+              <div className={`grade-workspace__score tabular-nums${natResult.status !== 'valid' ? ' grade-workspace__score--empty' : ''}`} role="status" aria-live="polite" aria-atomic="true">
                 <strong>
                   {natResult.status === 'valid' ? `${natResult.aggregate.toFixed(2)}%` : '—'}
                 </strong>

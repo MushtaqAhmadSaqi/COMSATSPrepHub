@@ -1,9 +1,13 @@
 import { supabase, isSupabaseConfigured } from './supabase';
 import { DEFAULT_SUBJECTS } from '../constants/subjects';
+import { inferDepartment, normalizeExamType } from '../utils/paperSearch';
 import { logger } from '../utils/logger';
 
 const catalogByCode = new Map(
   DEFAULT_SUBJECTS.map((subj) => [subj.code.toUpperCase(), subj])
+);
+const catalogByNormalizedCode = new Map(
+  DEFAULT_SUBJECTS.map((subj) => [subj.code.toUpperCase().replace(/[\s\-_]/g, ''), subj])
 );
 
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
@@ -90,7 +94,8 @@ async function loadSubjectsFromSupabase() {
       const code = String(item.subject_code || '').trim().toUpperCase();
       if (!code) return;
 
-      const catalogMatch = catalogByCode.get(code);
+      const normalizedCode = code.replace(/[\s\-_]/g, '');
+      const catalogMatch = catalogByCode.get(code) || catalogByNormalizedCode.get(normalizedCode);
       const name = String(item.subject_name || '').trim() || catalogMatch?.name || code;
       const department =
         String(item.department || '').trim() ||
@@ -147,15 +152,19 @@ function buildFallbackPapers(subjectCode, subjectName) {
 }
 
 function mapPaperRow(item, subjectCode, subjectName) {
+  const title = item.title || item.paper_title || buildPaperTitle(item);
+  const resolvedCode = item.subject_code || subjectCode || '';
+  const resolvedName = item.subject_name || subjectName || '';
   return {
     id: item.id,
-    title: item.title || item.paper_title || buildPaperTitle(item),
-    term: item.term || item.exam_type || 'Exam',
+    title,
+    term: normalizeExamType(item.term || item.exam_type, title),
     year: item.year || new Date().getFullYear(),
     semester: item.semester || '',
+    department: String(item.department || '').trim() || inferDepartment(resolvedCode, resolvedName || title),
     file_url: item.file_url || item.pdf_url || item.url || null,
-    subjectCode: item.subject_code || subjectCode || '',
-    subjectName: item.subject_name || subjectName || '',
+    subjectCode: resolvedCode,
+    subjectName: resolvedName,
     totalMarks: item.total_marks || null,
     instructorName: item.instructor_name || item.instructor || item.teacher_name || item.teacher || item.faculty || null,
     createdAt: item.created_at || null
@@ -343,21 +352,6 @@ function buildPaperTitle(item) {
   const semester = item.semester ? `${item.semester} ` : '';
   const year = item.year || 'COMSATS';
   return `${term} - ${semester}${year}`;
-}
-
-function inferDepartment(code, name) {
-  const upper = String(code || '').toUpperCase();
-  if (upper.startsWith('SWE')) return 'Software Eng';
-  if (upper.startsWith('MTH')) return 'Math';
-  if (upper.startsWith('EEE')) return 'Electrical';
-  if (upper.startsWith('PHY')) return 'Physics & Sciences';
-  if (upper.startsWith('HUM') || upper.startsWith('MGT')) return 'Humanities & Management';
-  const text = `${code} ${name}`.toLowerCase();
-  if (text.includes('math') || text.includes('calculus') || text.includes('algebra')) return 'Math';
-  if (text.includes('software')) return 'Software Eng';
-  if (text.includes('physics')) return 'Physics & Sciences';
-  if (text.includes('english') || text.includes('management')) return 'Humanities & Management';
-  return 'CS & IT';
 }
 
 function getSubjectIcon(code, name) {

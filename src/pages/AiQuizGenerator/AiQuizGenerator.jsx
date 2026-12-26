@@ -314,7 +314,7 @@ const QUESTION_COUNTS = [
   { count: 20, time: '~16 min' }
 ];
 
-export default function AiQuizGenerator({ onStartAiQuiz = () => {} }) {
+export default function AiQuizGenerator({ onStartAiQuiz = () => {}, user = null, onOpenAuth = () => {} }) {
   const [selectedCourseCode, setSelectedCourseCode] = useState('CSC211');
   const [topic, setTopic] = useState('Binary Search Trees & AVL Rotations');
   const [difficulty, setDifficulty] = useState('Medium');
@@ -433,7 +433,8 @@ export default function AiQuizGenerator({ onStartAiQuiz = () => {} }) {
       subjectCode: selectedCourseCode,
       difficulty,
       numQuestions,
-      questionType
+      questionType,
+      mode: user ? 'ai' : 'curated'
     });
   };
 
@@ -901,23 +902,37 @@ export default function AiQuizGenerator({ onStartAiQuiz = () => {} }) {
                 <span className="ai-badge-gemini">AI or Curated Bank</span>
               </div>
               <p className="ai-summary-note">
-                Signed-in users with quota receive live AI questions; otherwise the built-in curated bank opens automatically.
+                {user
+                  ? 'Signed-in users with quota receive live AI questions; if AI servers are unavailable, the built-in curated bank opens automatically.'
+                  : 'Live AI generation requires a free account. Sign in for custom AI quizzes, or launch the built-in curated COMSATS bank immediately.'}
               </p>
             </div>
           </div>
         </div>
 
         {/* ── Launch Action Button ── */}
-        <m.button
-          type="submit"
-          className="btn-generate-ai"
-          whileHover={{ y: -2, scale: 1.01 }}
-          whileTap={{ scale: 0.98 }}
-        >
-          <AppIcon name="rocket_launch" size={19} />
-          <span>Generate Practice Quiz</span>
-          <AppIcon name="arrow_forward" size={19} />
-        </m.button>
+        <div className="ai-launch-actions">
+          <m.button
+            type="submit"
+            className="btn-generate-ai"
+            whileHover={{ y: -2, scale: 1.01 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            <AppIcon name={user ? 'rocket_launch' : 'menu_book'} size={19} />
+            <span>{user ? 'Generate Practice Quiz' : 'Practice Curated Quiz (Instant)'}</span>
+            <AppIcon name="arrow_forward" size={19} />
+          </m.button>
+          {!user && (
+            <button
+              type="button"
+              className="ai-signin-secondary-btn"
+              onClick={onOpenAuth}
+            >
+              <AppIcon name="auto_awesome" size={18} />
+              <span>Sign In for Live AI Quiz</span>
+            </button>
+          )}
+        </div>
       </form>
     </div>
   );

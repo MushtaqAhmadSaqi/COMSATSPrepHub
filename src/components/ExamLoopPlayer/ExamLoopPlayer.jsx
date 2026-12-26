@@ -11,15 +11,24 @@ const CHAPTERS = [
   { id: 'gpa', label: 'GPA Planner', frame: 255, start: 198, end: 300, icon: 'calculate' }
 ];
 
-export default function ExamLoopPlayer({ isDark = false }) {
+export default function ExamLoopPlayer({ isDark = false, stats = null }) {
   const playerRef = useRef(null);
   const prefersReduced = usePrefersReducedMotion();
   const [activeChapter, setActiveChapter] = useState('search');
   const [isPlaying, setIsPlaying] = useState(!prefersReduced);
 
   const inputProps = useMemo(
-    () => ({ theme: isDark ? 'dark' : 'light' }),
-    [isDark]
+    () => ({
+      theme: isDark ? 'dark' : 'light',
+      stats: stats
+        ? {
+            paperCount: stats.paperCount,
+            courseCount: stats.courseCount,
+            departmentCount: stats.departmentCount
+          }
+        : undefined
+    }),
+    [isDark, stats?.paperCount, stats?.courseCount, stats?.departmentCount]
   );
 
   useEffect(() => {

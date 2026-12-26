@@ -67,7 +67,6 @@ export default function About() {
               className="contributor-avatar"
               width={PHOTO_SIZE.width}
               height={PHOTO_SIZE.height}
-              loading="lazy"
               decoding="async"
               onError={(e) => {
                 e.target.onerror = null;

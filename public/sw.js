@@ -1,4 +1,4 @@
-const CACHE_NAME = 'comsatsprephub-shell-v4';
+const CACHE_NAME = 'comsatsprephub-shell-v5';
 const PRECACHE_URLS = ['/', '/index.html', '/theme-init.js', '/logo.png', '/site.webmanifest'];
 
 self.addEventListener('install', (event) => {

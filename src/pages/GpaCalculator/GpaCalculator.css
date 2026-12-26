@@ -349,6 +349,26 @@
 
 .grade-workspace select {
   cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  height: var(--target-size);
+  padding: 0 2.25rem 0 0.75rem;
+  line-height: calc(var(--target-size) - 2px);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem 1rem;
+}
+
+.grade-workspace select::picker-icon {
+  display: none;
+}
+
+html.dark .grade-workspace select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
 }
 
 .grade-workspace input[type="checkbox"] {
@@ -714,9 +734,13 @@
 
 .grade-workspace__switch input[type="checkbox"] {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
   opacity: 0;
+  cursor: pointer;
+  z-index: 1;
 }
 
 .grade-workspace__switch-track {
@@ -1364,6 +1388,18 @@
   font-variant-numeric: tabular-nums;
   letter-spacing: -0.05em;
   line-height: 1;
+}
+
+.grade-workspace__score--empty strong {
+  color: var(--gw-muted);
+  font-size: clamp(2.1rem, 4vw, 2.6rem);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.grade-workspace__mobile-stat--empty strong {
+  color: var(--gw-muted);
+  font-weight: 400;
 }
 
 .grade-workspace__result-card[data-status="achieved"]

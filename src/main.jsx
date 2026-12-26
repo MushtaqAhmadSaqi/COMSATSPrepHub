@@ -14,6 +14,25 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   </React.StrictMode>
 );
 
+// Recover cleanly when a stale deployment's lazy CSS/JS chunk fails to preload
+if (typeof window !== 'undefined') {
+  window.addEventListener('vite:preloadError', (event) => {
+    try {
+      const key = 'pph_preload_reload_at';
+      const last = Number(sessionStorage.getItem(key) || 0);
+      const now = Date.now();
+      if (now - last > 15000) {
+        sessionStorage.setItem(key, String(now));
+        event.preventDefault();
+        window.location.reload();
+      }
+    } catch {
+      event.preventDefault();
+      window.location.reload();
+    }
+  });
+}
+
 // Register PWA Service Worker in production for offline app-shell & paper caching
 if (
   typeof window !== 'undefined' &&

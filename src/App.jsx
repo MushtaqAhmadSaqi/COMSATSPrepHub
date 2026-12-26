@@ -1,5 +1,5 @@
 import { theme } from './utils/theme';
-import React, { useState, useEffect, useSyncExternalStore, Suspense, lazy } from 'react';
+import React, { useState, useEffect, useRef, useSyncExternalStore, Suspense, lazy } from 'react';
 import { flushSync } from 'react-dom';
 import { m, AnimatePresence, useReducedMotion } from 'framer-motion';
 import Navbar from './components/Navbar/Navbar';
@@ -243,12 +243,16 @@ export default function App() {
     };
   }, []);
 
+  const prevPathRef = useRef(activePath);
+
   // Listen to Browser Back / Forward & Hash changes
   useEffect(() => {
     const syncRouteFromLocation = (e) => {
       const targetPath = currentRoute();
       const path = normalizeRoute(targetPath);
       const state = window.history.state;
+      const routeChanged = prevPathRef.current !== path;
+      prevPathRef.current = path;
       setIsCmdPaletteOpen(false);
       setIntent(targetPath);
       if (path === 'subjects' || path === 'subject-papers') setFilterEntry(n => n + 1);
@@ -263,6 +267,9 @@ export default function App() {
         if (path === 'paper-view' && state?.paper) setSelectedPaper(state.paper);
       }
       setActivePath(path);
+      if (e?.type === 'hashchange' && routeChanged) {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
     };
 
     if (isPasswordRecoveryUrl(window.location.hash, window.location.search)) {
@@ -303,6 +310,7 @@ export default function App() {
       window.history.pushState({ path: normalized, ...state }, '', url);
     }
     runViewTransition(() => {
+      prevPathRef.current = normalized;
       setIntent(path);
       if (changed && (normalized === 'subjects' || normalized === 'subject-papers')) setFilterEntry(n => n + 1);
       if (state.subject) setSelectedSubject(state.subject);
@@ -419,11 +427,15 @@ export default function App() {
             onClearCourse={clearQuizCourse}
             onExamActiveChange={setExamActive}
             preferredLang={lang}
+            user={user}
+            onOpenAuth={() => setIsAuthOpen(true)}
           />
         );
       case 'ai-quiz-generator':
         return (
           <AiQuizGenerator
+            user={user}
+            onOpenAuth={() => setIsAuthOpen(true)}
             onStartAiQuiz={(params) => {
               setAiQuizParams(params);
               handleNavigate('take-ai-quiz');
@@ -434,6 +446,7 @@ export default function App() {
         return (
           <TakeAiQuiz
             quizParams={aiQuizParams || undefined}
+            user={user}
             onFinish={() => handleNavigate('ai-quiz-generator')}
             onRequireAuth={() => setIsAuthOpen(true)}
             onNavigate={handleNavigate}

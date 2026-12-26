@@ -204,7 +204,7 @@
 
 /* Dark Mode Tokens (Low-glare exam study surface) */
 html.dark {
-  --paper-surface: #1c1c20;
+  --paper-surface: #231f18;
   --field-edge: #94a3b8;
   --shadow-inset: inset 0 2px 4px rgba(0, 0, 0, 0.32);
   --warning-ink: var(--accent-ink);
@@ -239,7 +239,7 @@ html.dark {
   --success-ink:       #6ee7b7;
   --danger-ink:        #fca5a5;
   --accent-ink:        #fcd34d;
-  --paper-ink:         #f8fafc;
+  --paper-ink:         #faf5eb;
   --math-surface:      #1e293b;
   --math-diagram-text: #a5b4fc;
   --math-note-text:    #fcd34d;

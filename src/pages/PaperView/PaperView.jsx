@@ -842,7 +842,7 @@ export default function PaperView({
                   <div className="paperview-guest-gate-copy">
                     <AppIcon name="lock_open" size={22} />
                     <div>
-                      <h2>{questions.length - 2} more questions in this paper</h2>
+                      <h2>{questions.length - 2} more {questions.length - 2 === 1 ? 'question' : 'questions'} in this paper</h2>
                       <p>
                         You are reading a 2-question guest preview. Sign in free to read all questions and model answers.
                         Saved bookmarks and notes remain stored locally on this device.

@@ -60,6 +60,14 @@ const PAGE_METADATA = {
     title: 'Terms of Service — COMSATSPrepHub',
     description: 'Read the terms that apply when using COMSATSPrepHub exam-preparation resources and tools.'
   },
+  privacy: {
+    title: 'Privacy Policy — COMSATSPrepHub',
+    description: 'Learn how COMSATSPrepHub stores local study data, handles optional account sync, and respects privacy preferences.'
+  },
+  disclaimer: {
+    title: 'Copyright & Disclaimer — COMSATSPrepHub',
+    description: 'Independent educational notice and copyright takedown procedure for COMSATSPrepHub.'
+  },
   'admin-generate': {
     title: 'Admin Quiz Generator — COMSATSPrepHub',
     description: 'Administrative quiz generation tools for COMSATSPrepHub content managers.'
@@ -83,6 +91,10 @@ const PAGE_METADATA = {
   faq: {
     title: 'FAQ & Contact — COMSATSPrepHub',
     description: 'Get answers about COMSATSPrepHub and contact the student team for support or contributions.'
+  },
+  team: {
+    title: 'Meet the Team — COMSATSPrepHub',
+    description: 'Meet the students building COMSATSPrepHub, a practical exam-preparation platform for COMSATS University students.'
   },
   contact: {
     title: 'Contact the COMSATSPrepHub Team',
@@ -116,7 +128,11 @@ function setMetaTag(attribute, value, content) {
 
 export function updatePageSeo(route = 'home', context = {}) {
   const { selectedSubject, selectedPaper } = context;
-  const metadata = PAGE_METADATA[route] || PAGE_METADATA.home;
+  const isUnknownRoute = !PAGE_METADATA[route];
+  const metadata = PAGE_METADATA[route] || {
+    title: 'Page Not Found (404) — COMSATSPrepHub',
+    description: 'The requested page could not be found on COMSATSPrepHub.'
+  };
   let title = metadata.title;
   let description = metadata.description;
 
@@ -125,8 +141,6 @@ export function updatePageSeo(route = 'home', context = {}) {
   } else if (route === 'study-hub') {
     const section = { daily: 'Daily Challenge', revision: 'Revision Deck', flashcards: 'Flashcards', cheatsheets: 'Cheat Sheets' }[context.tab];
     if (section) title = `${section} · Study Hub — COMSATSPrepHub`;
-  } else if (route === 'privacy' || route === 'disclaimer') {
-    title = `${route === 'privacy' ? 'Privacy Policy' : 'Copyright & Disclaimer'} — COMSATSPrepHub`;
   } else if (route === 'subject-papers' && selectedSubject) {
     title = `${selectedSubject.name} (${selectedSubject.code}) Past Papers — COMSATSPrepHub`;
     description = `Study ${selectedSubject.name} (${selectedSubject.code}) with verified COMSATS University past papers, model solutions, and practice resources.`;
@@ -137,7 +151,7 @@ export function updatePageSeo(route = 'home', context = {}) {
 
   document.title = title;
   setMetaTag('name', 'description', description);
-  setMetaTag('name', 'robots', NOINDEX_ROUTES.has(route) ? 'noindex, nofollow' : 'index, follow');
+  setMetaTag('name', 'robots', isUnknownRoute || NOINDEX_ROUTES.has(route) ? 'noindex, nofollow' : 'index, follow');
   setMetaTag('property', 'og:title', title);
   setMetaTag('property', 'og:description', description);
   setMetaTag('property', 'og:url', SITE_URL);

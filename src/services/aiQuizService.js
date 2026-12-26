@@ -24,6 +24,32 @@ async function readServerError(response, fallbackMessage) {
   return fallbackMessage;
 }
 
+export function getCuratedPracticeQuestions({
+  subject,
+  subjectCode = '',
+  numQuestions = 10,
+  difficulty = 'Medium'
+}) {
+  const questionCount = Number(numQuestions);
+
+  if (!String(subject || '').trim()) {
+    throw new Error('Enter a topic first.');
+  }
+
+  if (
+    !Number.isInteger(questionCount) ||
+    questionCount < 1 ||
+    questionCount > 20
+  ) {
+    throw new Error('Choose between 1 and 20 questions.');
+  }
+
+  return getOfflineQuestions(subject, subjectCode, questionCount, difficulty).map((question) => ({
+    ...question,
+    provider: 'Curated Bank'
+  }));
+}
+
 export async function generateQuizWithGemini({
   subject,
   subjectCode = '',

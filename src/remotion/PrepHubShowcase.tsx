@@ -5,6 +5,11 @@ import { FONTS, SPRINGS, ThemeMode, eased, getThemeTokens } from './theme';
 
 export interface ShowcaseProps {
   theme?: ThemeMode;
+  stats?: {
+    paperCount?: number;
+    courseCount?: number;
+    departmentCount?: number;
+  };
 }
 
 const COURSES = [
@@ -30,10 +35,13 @@ function sceneAlpha(frame: number, start: number, end: number): number {
  * Interactive 3-act 16:9 study loop mounted inside Home.jsx via @remotion/player.
  * Frames: 0..102 Search | 96..202 Practice MCQ | 196..300 GPA Planner
  */
-export const PrepHubShowcase: React.FC<ShowcaseProps> = ({ theme = 'light' }) => {
+export const PrepHubShowcase: React.FC<ShowcaseProps> = ({ theme = 'light', stats }) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = getThemeTokens(theme);
+  const paperTarget = stats?.paperCount && stats.paperCount > 0 ? stats.paperCount : 120;
+  const courseTarget = stats?.courseCount && stats.courseCount > 0 ? stats.courseCount : 27;
+  const departmentTarget = stats?.departmentCount && stats.departmentCount > 0 ? stats.departmentCount : 5;
 
   const act1Alpha = sceneAlpha(frame, 0, 102);
   const act2Alpha = sceneAlpha(frame, 96, 202);
@@ -186,19 +194,19 @@ export const PrepHubShowcase: React.FC<ShowcaseProps> = ({ theme = 'light' }) =>
               <div style={{ display: 'flex', gap: 36, marginTop: 'auto', paddingTop: 8 }}>
                 <div>
                   <div style={{ fontSize: 32, fontWeight: 800, color: t.brand }}>
-                    <AnimatedCounter target={240} startFrame={30} durationFrames={28} suffix="+" />
+                    <AnimatedCounter target={paperTarget} startFrame={30} durationFrames={28} />
                   </div>
-                  <div style={{ fontSize: 15, color: t.textMuted }}>Verified Past Papers</div>
+                  <div style={{ fontSize: 15, color: t.textMuted }}>Indexed Past Papers</div>
                 </div>
                 <div>
                   <div style={{ fontSize: 32, fontWeight: 800, color: t.accent }}>
-                    <AnimatedCounter target={38} startFrame={34} durationFrames={24} />
+                    <AnimatedCounter target={courseTarget} startFrame={34} durationFrames={24} />
                   </div>
                   <div style={{ fontSize: 15, color: t.textMuted }}>COMSATS Courses</div>
                 </div>
                 <div>
                   <div style={{ fontSize: 32, fontWeight: 800, color: t.text }}>
-                    <AnimatedCounter target={4} startFrame={38} durationFrames={20} />
+                    <AnimatedCounter target={departmentTarget} startFrame={38} durationFrames={20} />
                   </div>
                   <div style={{ fontSize: 15, color: t.textMuted }}>Academic Departments</div>
                 </div>

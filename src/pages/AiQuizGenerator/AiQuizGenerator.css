@@ -801,6 +801,36 @@
   line-height: 1.45;
 }
 
+.ai-launch-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.ai-signin-secondary-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  min-height: 2.875rem;
+  padding: 0.65rem 1rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--brand-ink);
+  font: inherit;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color var(--dur-fast) var(--ease), background-color var(--dur-fast) var(--ease);
+}
+
+.ai-signin-secondary-btn:hover {
+  border-color: var(--brand);
+  background: var(--brand-soft);
+}
+
 @media (max-width: 768px) {
   .ai-presets-grid,
   .ai-style-grid,

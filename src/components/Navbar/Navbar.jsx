@@ -1,5 +1,6 @@
 import IconButton from '../ui/IconButton';
 import React, { useState, useEffect, useCallback, useRef, useId } from 'react';
+import { useToast } from '../../utils/toast';
 import AppIcon from '../ui/AppIcon';
 import './Navbar.css';
 
@@ -119,6 +120,7 @@ export default function Navbar({
   onOpenCommandPalette = () => {}
 }) {
   const [scrolled, setScrolled] = useState(false);
+  const toast = useToast();
   const dock = useRef(null);
   useEffect(() => {
     const viewport = window.visualViewport;
@@ -226,7 +228,10 @@ export default function Navbar({
               </button>
 
               <IconButton
-                onClick={onToggleLanguage}
+                onClick={() => {
+                  onToggleLanguage();
+                  toast.info(lang === 'ur' ? 'Quiz explanations switched to English' : 'Quiz explanations switched to Urdu');
+                }}
                 className="icon-circle-btn lang-toggle-btn"
                 label={lang === 'ur' ? 'Switch explanations to English' : 'Switch explanations to Urdu'}
               >

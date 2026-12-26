@@ -9,6 +9,12 @@
   overflow: hidden;
 }
 
+@media (max-width: 1023px) {
+  .app-footer {
+    padding-bottom: calc(6.25rem + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 /* Border line at top */
 .footer-border-line {
   position: absolute;

@@ -66,7 +66,7 @@ function SubjectCard({ subject, idx, searchQuery = '', onSelect }) {
         <span>{subject.department}</span>
         <span className="subject-papers-count tabular-nums">
           <AppIcon name="description" size={16} />
-          {subject.papers} Papers
+          {subject.papers} {subject.papers === 1 ? 'paper' : 'papers'}
         </span>
       </div>
     </m.button>
@@ -90,19 +90,21 @@ function SubjectListRow({ subject, searchQuery = '', onSelect }) {
         <span className="subjects-list-name">{highlightMatch(subject.name, searchQuery)}</span>
         <span className="subjects-list-dept">{subject.department}</span>
       </span>
-      <span className="subjects-list-count tabular-nums">{subject.papers} papers</span>
+      <span className="subjects-list-count tabular-nums">{subject.papers} {subject.papers === 1 ? 'paper' : 'papers'}</span>
       <AppIcon name="arrow_forward" size={18} className="subjects-list-arrow" />
     </button>
   );
 }
 
 /* ── Department Chip ── */
-function DepartmentChip({ dept, count, isSelected, onClick }) {
+function DepartmentChip({ dept, count, isSelected, disabled = false, onClick }) {
   return (
     <button
       type="button"
       onClick={onClick}
+      disabled={disabled}
       aria-pressed={isSelected}
+      title={disabled ? `No courses available in ${dept}` : undefined}
       className={`department-chip ${isSelected ? 'selected' : ''}`}
     >
       <AppIcon name={getDepartmentIcon(dept)} size={16} />
@@ -389,7 +391,7 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
                 spellCheck={false}
                 autoComplete="off"
                 className="subjects-search-bar"
-                placeholder='Try "CSC211", "Calculus", or a teacher name'
+                placeholder="Search code, course, or teacher…"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 aria-label="Search subjects and past papers"
@@ -448,15 +450,20 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
 
         <div className="subjects-filter-row">
           <div className="subjects-filter-chips" role="group" aria-label="Filter subjects by department">
-            {DEPARTMENTS.map((dept) => (
-              <DepartmentChip
-                key={dept}
-                dept={dept}
-                count={deptCounts.get(dept) ?? 0}
-                isSelected={selectedDept === dept}
-                onClick={() => setSelectedDept(dept)}
-              />
-            ))}
+            {DEPARTMENTS.map((dept) => {
+              const count = deptCounts.get(dept) ?? 0;
+              const isSelected = selectedDept === dept;
+              return (
+                <DepartmentChip
+                  key={dept}
+                  dept={dept}
+                  count={count}
+                  isSelected={isSelected}
+                  disabled={!loading && dept !== 'All' && !isSelected && count === 0}
+                  onClick={() => setSelectedDept(dept)}
+                />
+              );
+            })}
           </div>
 
           <div className="subjects-level-row">
@@ -674,7 +681,7 @@ export default function Subjects({ onSelectSubject = () => {}, onViewPaper = () 
             ? 'Loading subjects…'
             : filtered.length === 0 && hasSearch
               ? `No courses match "${debouncedQuery}"`
-              : `${filtered.length} ${filtered.length === 1 ? 'course' : 'courses'} · ${filteredPaperTotal} papers`}
+              : `${filtered.length} ${filtered.length === 1 ? 'course' : 'courses'} · ${filteredPaperTotal} ${filteredPaperTotal === 1 ? 'paper' : 'papers'}`}
         </p>
       </div>
 

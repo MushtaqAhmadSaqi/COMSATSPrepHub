@@ -820,6 +820,38 @@ html.dark .quiz-error-alert {
   justify-content: center;
 }
 
+.quiz-guest-note {
+  margin: 0 0 1rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-muted);
+  font-size: var(--fs-data);
+  line-height: 1.5;
+}
+
+.quiz-inline-link-btn {
+  display: inline;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-ink);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.quiz-inline-link-btn:hover {
+  color: var(--brand-hover);
+}
+
+.quiz-error-alert {
+  flex-wrap: wrap;
+}
+
 /* ─── Hint Toggle Button & Explanations ─────────────────────────── */
 .quiz-hint-toggle {
   background: transparent;

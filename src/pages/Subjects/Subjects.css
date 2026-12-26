@@ -67,6 +67,13 @@
   opacity: 1;
 }
 
+.subjects-search-bar::-webkit-search-cancel-button,
+.subjects-search-bar::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
 .subjects-search-clear-btn {
   position: absolute;
   right: 0.125rem;
@@ -222,6 +229,17 @@ html.dark .subject-match-mark {
   color: var(--on-brand);
   border-color: var(--brand);
   box-shadow: var(--shadow-1);
+}
+
+.department-chip:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.department-chip:disabled:hover {
+  border-color: var(--field-edge);
+  color: var(--text-muted);
 }
 
 .department-chip__count {

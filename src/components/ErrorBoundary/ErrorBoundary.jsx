@@ -22,6 +22,23 @@ export default class ErrorBoundary extends Component {
   }
 
   handleReset = () => {
+    const message = String(this.state.error?.message || this.state.error || '');
+    const isPreloadError = /unable to preload css|loading chunk|failed to fetch dynamically imported module|importing a module script failed/i.test(message);
+    if (isPreloadError && typeof window !== 'undefined') {
+      try {
+        const key = 'pph_preload_reload_at';
+        const last = Number(sessionStorage.getItem(key) || 0);
+        const now = Date.now();
+        if (now - last > 15000) {
+          sessionStorage.setItem(key, String(now));
+          window.location.reload();
+          return;
+        }
+      } catch {
+        window.location.reload();
+        return;
+      }
+    }
     this.setState({ hasError: false, error: null });
   };
 
@@ -43,7 +60,7 @@ export default class ErrorBoundary extends Component {
             <div className="error-boundary__icon">
               <AppIcon name="warning" size={48} />
             </div>
-            <h2 className="error-boundary__title">Something went wrong</h2>
+            <h1 className="error-boundary__title">Something went wrong</h1>
             <p className="error-boundary__message">
               This page could not load. Try again, reload the page, or return home.
             </p>
