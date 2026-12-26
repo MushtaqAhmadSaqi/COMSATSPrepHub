@@ -1542,9 +1542,18 @@ await runTest('UI: active mobile labels retain their gradient token with readabl
   assert.ok(rule.includes('background: var(--nav-mobile-active-bg);'));
   assert.ok(rule.includes('color: var(--nav-mobile-active-ink);'));
   const indexCss = readFileSync(new URL('../src/index.css', import.meta.url), 'utf8');
-  const ink = indexCss.match(/--nav-mobile-active-ink:\s*(#[\da-f]{6});/)[1];
-  for (const background of ['#0ea5e9', '#0d9488']) {
-    assert.ok(contrastRatio(ink, background) >= 4.5);
+  const blocks = [
+    indexCss.match(/:root\s*\{([\s\S]*?)\n\}/)?.[1] || '',
+    indexCss.match(/html\.dark\s*\{([\s\S]*?)\n\}/)?.[1] || ''
+  ];
+  for (const block of blocks) {
+    const ink = block.match(/--nav-mobile-active-ink:\s*(#[\da-f]{6});/)?.[1];
+    const bgLine = block.match(/--nav-mobile-active-bg:\s*([^;]+);/)?.[1] || '';
+    const stops = bgLine.match(/#[\da-f]{6}/gi) || [];
+    assert.ok(ink && stops.length > 0, 'Active mobile ink and gradient stops must be defined');
+    for (const background of stops) {
+      assert.ok(contrastRatio(ink, background) >= 4.5);
+    }
   }
 });
 

@@ -92,11 +92,11 @@
   --nav-active-bg:         #ffffff;
   --nav-active-text:       #1d4ed8;
   --nav-active-border:     rgba(191, 219, 254, 0.9);
-  --mobile-tint:           rgba(10, 18, 35, 0.95);
-  --nav-mobile-border:     rgba(255, 255, 255, 0.12);
-  --nav-mobile-text:       #cbd5e1;
-  --nav-mobile-active-bg:  linear-gradient(135deg, #0ea5e9, #0d9488);
-  --nav-mobile-active-ink: #0f172a;
+  --mobile-tint:           rgba(255, 255, 255, 0.94);
+  --nav-mobile-border:     rgba(203, 213, 225, 0.9);
+  --nav-mobile-text:       #475569;
+  --nav-mobile-active-bg:  linear-gradient(135deg, #1e40af, #2563eb);
+  --nav-mobile-active-ink: #ffffff;
   --btn-gradient: linear-gradient(135deg, var(--brand), var(--brand-hover));
   --btn-gradient-ink:      var(--on-brand);
   --brand-highlight-grad:  linear-gradient(135deg, #0ea5e9 0%, #2563eb 55%, #0d9488 100%);
@@ -136,7 +136,7 @@
   --glass-highlight: inset 0 1px rgba(255, 255, 255, 0.55);
   --glass-filter: none;
   --nav-glass-bg: var(--surface-elevated);
-  --nav-mobile-bg: var(--code-bg);
+  --nav-mobile-bg: var(--surface-elevated);
 
   /* Focus ring */
   --ring: rgba(37, 99, 235, 0.28);
@@ -250,6 +250,11 @@ html.dark {
   --nav-active-bg:     rgba(37, 99, 235, 0.25);
   --nav-active-text:   #93c5fd;
   --nav-active-border: rgba(96, 165, 250, 0.3);
+  --mobile-tint:       rgba(15, 23, 42, 0.94);
+  --nav-mobile-border: rgba(255, 255, 255, 0.12);
+  --nav-mobile-text:   #cbd5e1;
+  --nav-mobile-active-bg:  linear-gradient(135deg, #2563eb, #1d4ed8);
+  --nav-mobile-active-ink: #ffffff;
   --preview-gradient:  linear-gradient(110deg, #111827, #1e293b);
   --preview-border:    rgba(255, 255, 255, 0.12);
   --alert-error-bg:    rgba(239, 68, 68, 0.12);
