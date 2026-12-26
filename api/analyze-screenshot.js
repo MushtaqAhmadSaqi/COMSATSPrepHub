@@ -151,10 +151,24 @@ Return ONLY valid JSON matching this schema:
 }`;
 
   try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+    const isGemini3 = /^gemini-3/i.test(GEMINI_MODEL);
+    const generationConfig = isGemini3
+      ? {
+          responseMimeType: 'application/json',
+          thinkingConfig: { thinkingLevel: 'LOW' }
+        }
+      : {
+          responseMimeType: 'application/json',
+          temperature: 0.1
+        };
+
     const response = await fetch(endpoint, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey
+      },
       body: JSON.stringify({
         contents: [
           {
@@ -164,16 +178,15 @@ Return ONLY valid JSON matching this schema:
             ]
           }
         ],
-        generationConfig: {
-          responseMimeType: 'application/json',
-          temperature: 0.1
-        }
+        generationConfig
       }),
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
 
     if (!response.ok) {
-      throw new Error(`Upstream OCR HTTP ${response.status}`);
+      const errText = await response.text().catch(() => '');
+      const detail = sanitizeField(errText, 240);
+      throw new Error(`Upstream OCR HTTP ${response.status}${detail ? `: ${detail}` : ''}`);
     }
 
     const result = await response.json();

@@ -47,17 +47,35 @@ Return ONLY valid JSON with no markdown fences:
 }
 
 async function callGemini(prompt, apiKey) {
-  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${apiKey}`;
+  const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+  const isGemini3 = /^gemini-3/i.test(GEMINI_MODEL);
+  const generationConfig = isGemini3
+    ? {
+        responseMimeType: 'application/json',
+        thinkingConfig: { thinkingLevel: 'LOW' }
+      }
+    : {
+        responseMimeType: 'application/json',
+        temperature: 0.6
+      };
+
   const res = await fetch(endpoint, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': apiKey
+    },
     body: JSON.stringify({
       contents: [{ parts: [{ text: prompt }] }],
-      generationConfig: { responseMimeType: 'application/json', temperature: 0.6 }
+      generationConfig
     }),
     signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS)
   });
-  if (!res.ok) throw new Error(`Gemini HTTP ${res.status}`);
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    const detail = sanitizeField(errText, 240);
+    throw new Error(`Gemini HTTP ${res.status}${detail ? `: ${detail}` : ''}`);
+  }
   const data = await res.json();
   return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
 }
